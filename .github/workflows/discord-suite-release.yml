@@ -3,30 +3,42 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Published suite tag to announce
+        description: Verified Playable release family
         required: true
         type: string
 permissions:
   contents: read
 concurrency:
-  group: discord-suite-release-${{ inputs.tag }}
+  group: discord-playable-jazz-6254
   cancel-in-progress: false
 jobs:
   announce:
+    if: github.ref == 'refs/heads/ops/announce-playable-6254' && inputs.tag == 'playable'
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Read published release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag }}
-        run: gh release view "$RELEASE_TAG" --json name,tagName,url,isDraft,isPrerelease,assets > release.json
-      - name: Post download links
+      - name: Verify public packages and post to configured Discord channel
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-        run: node .github/scripts/discord-suite-release.mjs release.json
+        run: |
+          node --input-type=module <<'JS'
+          await (async function(){
+          const g=[["JAZZ","c4b8a2f0131fed1359ac0bf4695878c9c0d9215c",2],["JAZZ-assets","d0ad36b5f580dfcb28192cc6ad4b6b9106c7dce0",3],["JAZZ-maps","341b82e39a8086f3c41619d73ecab28ce3332b46",1],["JAZZ-units","c7ce55ba8ce9f72370d52da012aecd72d89b08fa",1]];
+          const lines=[];
+          for(const [name,sha,count] of g){
+          const root="https://api.github.com/repos/Kpoji4er/"+name;
+          const out=await Promise.all(["/releases/tags/playable","/git/ref/tags/playable","/commits/main"].map(async p=>{const r=await fetch(root+p,{headers:{"User-Agent":"jazz-playable-verify"}});if(!r.ok)throw Error(name+" HTTP "+r.status);return r.json()}));
+          const [rel,tag,main]=out;
+          const assets=rel.assets.filter(a=>a.name.endsWith(".zip"));
+          if(rel.draft || tag.object.sha!==sha || main.sha!==sha || !rel.body.includes(sha) || assets.length!==count || assets.some(a=>a.state!=="uploaded"||a.size<=0||!a.browser_download_url.startsWith("https://github.com/Kpoji4er/"+name+"/releases/download/playable/")))throw Error("Unexpected release: "+name);
+          for(const a of assets){const r=await fetch(a.browser_download_url,{method:"HEAD",redirect:"manual"});if(![200,302].includes(r.status))throw Error("Public ZIP unavailable: "+ a.name)}
+          lines.push("**"+name+":** "+assets.map((a,i)=>"["+(count===1?"ZIP":"часть "+(i+1))+"]("+a.browser_download_url+")").join(" · "));
+          }
+          const description=["Актуальная сборка: карта Grand Chien 3.0 и обновлённые списки лута и снаряжения.","",...lines,"","Распакуйте все части в одну папку `Mods`, объединяя папки. Склеивать архивы не нужно. Свежие ZIP находятся в Playable, а не в Latest."].join("\n");
+          const hook=new URL(process.env.DISCORD_WEBHOOK_URL);if(hook.protocol!=="https:"||!["discord.com","discordapp.com"].includes(hook.hostname)||!hook.pathname.startsWith("/api/webhooks/")) throw Error("Invalid configured webhook");
+          hook.searchParams.set("wait","true");
+          const r=await fetch(hook,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({allowed_mentions:{parse:[]},embeds:[{title:"JAZZ 0.20-6254: актуальные архивы",description,url:"https://github.com/Kpoji4er/JAZZ/releases/tag/playable",color:0xb49a60}]})});
+          if(!r.ok)throw Error("Discord HTTP "+r.status);
+          const m=await r.json();if(!m.id||!m.channel_id)throw Error("Missing delivery receipt");console.log(JSON.stringify({status:"sent",message_id:m.id,channel_id:m.channel_id,guild_id:m.guild_id??null}));
+          })();
+          JS
