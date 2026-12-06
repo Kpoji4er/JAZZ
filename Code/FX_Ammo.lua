@@ -3,6 +3,7 @@
 -- JAZZ calibers map to the closest vanilla shell size/frame.
 
 local shell_frame_by_caliber = {
+	JAZZ_Caliber_127x55 = point(1, 1),
 	-- row 1: shotgun
 	JAZZ_Caliber_12gauge = point(2, 1), -- Buckshot frame
 	JAZZ_Caliber_50BMG = point(1, 1), -- largest available (Breacher-sized)
@@ -45,6 +46,7 @@ end
 
 -- { ammo_class, caliber }
 local ammo_cartridge = {
+	{ "JAZZ_AMMO_127x55_STs130", "JAZZ_Caliber_127x55" },
 	{ "JAZZ_AMMO_12gauge_APSlug", "JAZZ_Caliber_12gauge" },
 	{ "JAZZ_AMMO_12gauge_Birdshot", "JAZZ_Caliber_12gauge" },
 	{ "JAZZ_AMMO_12gauge_Buckshot", "JAZZ_Caliber_12gauge" },

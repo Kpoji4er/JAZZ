@@ -91,12 +91,16 @@ JAZZ_RailRules = {
 	Winchester1894 = { rail = "JAZZ_Rail_Winchester", scope = "rail" },
 	AA12 = { rail = "JAZZ_Rail_AA12", scope = "rail", side = "rail" },
 	Ithaca = { rail = "JAZZ_Rail_Ithaca", scope = "rail" },
-	R870 = { rail = "JAZZ_Rail_R870", scope = "rail", side = "rail" },
+	R870 = { conv = "JAZZ_R870_TacticalKit", conv_any = true },
 	UMP45 = { rail = "JAZZ_Rail_UMP", scope = "rail" },
-	MP5K = { rail = "JAZZ_Rail_MP5K", scope = "rail" },
+	MP5 = { rail = "JAZZ_Rail_MP5K", scope = "rail", handguard = "JAZZ_MP5_HandguardRIS", side = "handguard", grips = "handguard" },
+	MP5A2 = { rail = "JAZZ_Rail_MP5K", scope = "rail", handguard = "JAZZ_MP5_HandguardRIS", side = "handguard", grips = "handguard" },
+	MP5A4 = { rail = "JAZZ_Rail_MP5K", scope = "rail", handguard = "JAZZ_MP5_HandguardRIS", side = "handguard", grips = "handguard" },
+	MP5K = { rail = "JAZZ_Rail_MP5K", scope = "rail", handguard = "JAZZ_MP5_HandguardRIS", side = "handguard", grips = "handguard" },
+	MP5SD = { rail = "JAZZ_Rail_MP5K", scope = "rail", handguard = "JAZZ_MP5_HandguardRIS", side = "handguard", grips = "handguard" },
 	UZI = { rail = "JAZZ_Rail_UZI", scope = "rail" },
 	MicroUZI = { rail = "JAZZ_Rail_MicroUZI", scope = "rail", side = "rail" },
-	M14SAW = { conv = "JAZZ_M14_SniperKit", conv_any = true },
+	M14SAW = { conv = "JAZZ_M14_SniperKit", rail = "JAZZ_Rail_M14", conv_any = true },
 	M21 = { rail = "JAZZ_Rail_M21", scope = "rail", side = "rail", grips = "rail" },
 	JAZZ_M14_MkIII = { rail = "JAZZ_Rail_MkIII", scope = "rail", side = "rail", grips = "rail" },
 	M1A = { rail = "JAZZ_Rail_M1A", handguard = "JAZZ_HandguardM1ARail", scope = "rail", side = "handguard", grips = "handguard" },
@@ -112,7 +116,7 @@ JAZZ_RailRules = {
 	SVT40 = { conv = "JAZZ_Conversion_SVT", conv_scopes = { JAZZ_Scope_PU = true } },
 	G43 = { conv = "JAZZ_Conversion_G43", conv_scopes = { JAZZ_Scope_ZF4 = true } },
 	Springfield = { conv = "JAZZ_Conversion_Springfield", conv_scopes = { JAZZ_Scope_Springfield = true } },
-	Gewehr98 = { conv = "JAZZ_Conversion_Gewehr", conv_any = true },
+	Gewehr98 = { historic = "JAZZ_Conversion_Gewehr", modern = "JAZZ_K98_ModernKit" },
 	STG44 = { conv = "JAZZ_Conversion_STG", conv_scopes = { JAZZ_Scope_ZF4 = true } },
 	M1Garand = { conv = "JAZZ_Conversion_Garand", conv_scopes = { JAZZ_Reflex_Garand = true, JAZZ_Scope_Garand = true } },
 }
@@ -121,6 +125,8 @@ local function jazz_scope_req(rule, scope)
 	if not rule or jazz_is_iron(scope) then
 		return nil
 	end
+	if rule.historic then return scope == "JAZZ_K98_ZF39" and "historic" or "modern" end
+	if rule.conv and rule.rail then return "rail" end
 	if rule.conv then
 		if rule.conv_any or (rule.conv_scopes and rule.conv_scopes[scope]) then
 			return "conv"
@@ -147,6 +153,7 @@ end
 
 local function jazz_req_met(weapon, rule, req)
 	local components = weapon.components or empty_table
+	if req == "historic" or req == "modern" then return components.Conversion == rule[req] end
 	if req == "dove" then
 		-- AK-74M / AK-105 / VSS / AS Val: no purchased dovetail. Eastern optics
 		-- sit with no Dovetail component. factory + a real dove id still
@@ -234,6 +241,11 @@ function JAZZ_RailReject(weapon, slot, id)
 		return false
 	end
 	local components = weapon.components or empty_table
+	-- REVIEW-008: the kit enables a separate rail; neither grants an optic.
+	if weapon.class == "M14SAW" then
+		if slot == "Rail" and part ~= "" and components.Conversion ~= rule.conv then return true, rule.conv end
+		if slot == "Conversion" and part ~= rule.conv and (components.Rail or "") ~= "" then return true, components.Rail end
+	end
 	if part ~= "" then
 		local req
 		if slot == "Scope" then
@@ -769,6 +781,9 @@ local function JazzHealMagazineSizeSetEverywhere()
 				if item.components and item.components[slot] ~= id then
 					item:SetWeaponComponent(slot, id, "init")
 				end
+			end
+			if item.class == "M14SAW" and item.components and (item.components.Muzzle or "") ~= "" then
+				item:SetWeaponComponent("Muzzle", "", "init")
 			end
 			if item.class == "M14SAW" and item.components
 				and (item.components.Under or "") ~= ""

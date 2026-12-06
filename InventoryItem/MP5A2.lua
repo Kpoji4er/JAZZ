@@ -4,41 +4,94 @@ DefineClass.MP5A2 = {
 	__generated_by_class = "ModItemInventoryItemCompositeDef",
 
 
-	comment = "Tier 2-4",
+	MaxAimActions = 3,
+	comment = "Tier 2-5",
 	object_class = "SubmachineGun",
 	ScrapParts = 8,
 	RepairCost = 12,
-	Reliability = 85,
-	Icon = "Mod/e6L4ECj/WeaponIcons/MP5A2.png",
+	Reliability = 90,
+	Icon = "Mod/e6L4ECj/WeaponIcons/MP5_Standard_Fixed_30.png",
 	DisplayName = T(626772068936, --[[ModItemInventoryItemCompositeDef MP5A2 DisplayName]] "MP5A2"),
 	DisplayNamePlural = T(617919327732, --[[ModItemInventoryItemCompositeDef MP5A2 DisplayNamePlural]] "MP5A2"),
 	Description = T(249894199741, --[[ModItemInventoryItemCompositeDef MP5A2 Description]] "Устаревший вариант немецкого автомата MP5, с УСМ без отсечки стрельбы по три выстрела. Один из самых распространенных полицейских автоматов в мире до сих пор. Отличный выбор для специальных операций любого толка, тысячи обезвреженных террористов по всему миру не дадут соврать."),
 	AdditionalHint = T(850293537191, --[[ModItemInventoryItemCompositeDef MP5A2 AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Удобный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Точный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Надежный "),
 	LargeItem = 1,
 	UnitStat = "Marksmanship",
-	Cost = 7250,
-	CanAppearInShop = true,
-	Tier = 3,
-	RestockWeight = 70,
+	Cost = 8500,
+	CanAppearInShop = false,
+	Tier = 4,
+	RestockWeight = 50,
 	CategoryPair = "SubmachineGuns",
 	Caliber = "JAZZ_Caliber_9x19",
 	Damage = 23,
 	ObjDamageMod = 20,
-	AimAccuracy = 12,
+	AimAccuracy = 13,
 	MagazineSize = 30,
 	WeaponRange = 30,
 	OverwatchAngle = 4320,
 	Noise = 28,
 	HandSlot = "TwoHanded",
-	Entity = "MP5A2",
+	Entity = "JAZZ_MP5_Standard",
 	ComponentSlots = {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Barrel",
+			'AvailableComponents', {
+				"JAZZ_MP5_BarrelNormal",
+				"JAZZ_MP5_BarrelShort",
+				"JAZZ_MP5_BarrelSD",
+			},
+			'DefaultComponent', "JAZZ_MP5_BarrelNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Conversion",
+			'AvailableComponents', {
+				"JAZZ_MP5_TriggerA2",
+				"JAZZ_MP5_TriggerA4",
+			},
+			'DefaultComponent', "JAZZ_MP5_TriggerA2",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Handguard",
+			'AvailableComponents', {
+				"JAZZ_MP5_HandguardStandard",
+				"JAZZ_MP5_HandguardRIS",
+			},
+			'DefaultComponent', "JAZZ_MP5_HandguardStandard",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Stock",
+			'AvailableComponents', {
+				"JAZZ_MP5_StockFixed",
+				"JAZZ_MP5_StockSliding",
+				"JAZZ_MP5_StockRetracted",
+				"JAZZ_MP5_StockCap",
+			},
+			'DefaultComponent', "JAZZ_MP5_StockFixed",
+		}),
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Magazine",
 			'AvailableComponents', {
 				"JAZZ_MagNormal",
 				"JAZZ_MagSmall30_15_MP5",
+				"JAZZ_MagDrum_30_50",
 			},
 			'DefaultComponent', "JAZZ_MagNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Muzzle",
+			'AvailableComponents', {
+				"JAZZ_MP5_Muzzle",
+				"JAZZ_PistolSuppressor",
+				"JAZZ_SuppressorIntegrated",
+			},
+			'DefaultComponent', "JAZZ_MP5_Muzzle",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Rail",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Rail_MP5K",
+			},
 		}),
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Scope",
@@ -55,10 +108,20 @@ DefineClass.MP5A2 = {
 			},
 		}),
 		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Muzzle",
+			'SlotType', "Side",
 			'CanBeEmpty', true,
 			'AvailableComponents', {
-				"JAZZ_PistolSuppressor",
+				"JAZZ_Flashlight",
+				"JAZZ_FlashlightOff",
+				"JAZZ_LaserDot",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Under",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_VerticalGrip",
+				"JAZZ_TacGrip",
 			},
 		}),
 	},
@@ -81,9 +144,9 @@ DefineClass.MP5A2 = {
 	CloseRange = 3,
 	CloseRangeFactor = 95,
 	BulletDropRange = 10,
-	Grouping = 62,
+	Grouping = 72,
 	BaseJamChance = -30,
-	WeaponResource = 5000,
+	WeaponResource = 5500,
 	CanAppearUsed = false,
 }
 

@@ -63,16 +63,7 @@ DefineClass.M14SAW = {
 				"JAZZ_Bipod_Under",
 			},
 		}),
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Muzzle",
-			'AvailableComponents', {
-				"JAZZ_M14_Default_Muzzle",
-				"JAZZ_Compensator",
-				"JAZZ_ImprovisedSuppressor",
-				"JAZZ_Suppressor",
-			},
-			'DefaultComponent', "JAZZ_M14_Default_Muzzle",
-		}),
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Side",
 			'CanBeEmpty', true,

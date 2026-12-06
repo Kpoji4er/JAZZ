@@ -13052,6 +13052,103 @@ Speck",,jazz:items.lua:MERC_QuitWarning
 890000000034120,Штатный пламегаситель SCAR,Standard SCAR flash hider,,jazz:items.lua:119250
 890000000034121,"Модульная винтовка FN SCAR. Комплекты L/H меняют калибр, стволы — длину и характеристики. SSR — боевая винтовка под 7,62×51 мм с одиночным огнём.",A modular FN SCAR rifle. L/H kits change caliber; barrels change length and handling. SSR is a semi-automatic 7.62x51 mm battle-rifle configuration.,,jazz:InventoryItem/SCAR.lua:16 | jazz:items.lua:119337
 990003124,Sniper Kit,Sniper Kit,,jazz:items.lua
+890000000035101,G36,G36,,G36 modular components
+890000000035102,Дальность: -5,Range: -5,,G36 modular components
+890000000035103,Отдача: +5,Recoil: +5,,G36 modular components
+890000000035104,Прицеливание: -1,Aim accuracy: -1,,G36 modular components
+890000000035105,"Стоимость атаки, ОД: -1",Attack AP: -1,,G36 modular components
+890000000035106,"Масса, кг: -0.6","Mass, kg: -0.6",,G36 modular components
+890000000035107,Ресурс: -1300,Service life: -1300,,G36 modular components
+890000000035108,Надёжность: +5,Reliability: +5,,G36 modular components
+890000000035109,Шум: +2,Noise: +2,,G36 modular components
+890000000035110,Ближняя зона: -3,Close range: -3,,G36 modular components
+890000000035111,Множитель ближней зоны: +5,Close-range factor: +5,,G36 modular components
+890000000035112,Настильность: -2,Flatness: -2,,G36 modular components
+890000000035113,G36C,G36C,,G36 modular components
+890000000035114,Дальность: +4,Range: +4,,G36 modular components
+890000000035115,Отдача: -2,Recoil: -2,,G36 modular components
+890000000035116,Кучность: +3,Grouping: +3,,G36 modular components
+890000000035117,"Стоимость атаки, ОД: +1",Attack AP: +1,,G36 modular components
+890000000035118,"Масса, кг: +0.6","Mass, kg: +0.6",,G36 modular components
+890000000035119,Ресурс: +2200,Service life: +2200,,G36 modular components
+890000000035120,Короткая очередь: +2,Burst shots: +2,,G36 modular components
+890000000035121,Длинная очередь: +4,Auto shots: +4,,G36 modular components
+890000000035122,MG36,MG36,,G36 modular components
+890000000035123,Открытый прицел G36C,G36C iron sights,,G36 modular components
+890000000035124,РЁС‚Р°С‚РЅС‹Р№ РїР»Р°РјРµРіР°СЃРёС‚РµР»СЊ G36,Standard G36 flash hider,,G36 modular components
+890000000031101,G3A3,G3A3,,G3 modular family
+890000000031102,Дальность: -16,Range: -16,,G3 modular family
+890000000031103,Отдача: +6,Recoil: +6,,G3 modular family
+890000000031104,Прицеливание: +1,Aim accuracy: +1,,G3 modular family
+890000000031105,"Стоимость атаки, ОД: -1",Attack AP: -1,,G3 modular family
+890000000031106,"Масса, кг: -0.7","Mass, kg: -0.7",,G3 modular family
+890000000031107,Ресурс: -1000,Service life: -1000,,G3 modular family
+890000000031108,Шум: +6,Noise: +6,,G3 modular family
+890000000031109,Кучность: -5,Grouping: -5,,G3 modular family
+890000000031110,Ближняя зона: -5,Close range: -5,,G3 modular family
+890000000031111,Множитель ближней зоны: +10,Close-range factor: +10,,G3 modular family
+890000000031112,Настильность: -5,Flatness: -5,,G3 modular family
+890000000031113,HK51,HK51,,G3 modular family
+890000000031114,Дальность: +4,Range: +4,,G3 modular family
+890000000031115,Отдача: -5,Recoil: -5,,G3 modular family
+890000000031116,Критический шанс: +20,Critical chance: +20,,G3 modular family
+890000000031117,"Масса, кг: +1.1","Mass, kg: +1.1",,G3 modular family
+890000000031118,Ресурс: -2000,Service life: -2000,,G3 modular family
+890000000031119,Кучность: -1,Grouping: -1,,G3 modular family
+890000000031120,Ближняя зона: +5,Close range: +5,,G3 modular family
+890000000031121,Множитель ближней зоны: -10,Close-range factor: -10,,G3 modular family
+890000000031122,Угол контроля: -60,Overwatch angle: -60,,G3 modular family
+890000000031123,Короткая очередь: -3,Burst shots: -3,,G3 modular family
+890000000031124,Длинная очередь: -6,Auto shots: -6,,G3 modular family
+890000000031125,Темп стрельбы: -550,Cyclic rate: -550,,G3 modular family
+890000000031126,G3SG1,G3SG1,,G3 modular family
+890000000031127,Прицеливание: -3,Aim accuracy: -3,,G3 modular family
+890000000031128,Отдача: +1,Recoil: +1,,G3 modular family
+890000000031129,"Масса, кг: -0.1","Mass, kg: -0.1",,G3 modular family
+890000000031130,Телескопический приклад,Telescopic stock,,G3 modular family
+890000000031131,Прицеливание: -5,Aim accuracy: -5,,G3 modular family
+890000000031132,Телескопический приклад (сдвинут),Telescopic stock (retracted),,G3 modular family
+890000000031133,Постоянный приклад G3,G3 fixed stock,,G3 modular family
+890000000031134,Штатный пламегаситель G3,Standard G3 flash hider,,G3 modular family
+890000000039101,"Штатный прицел F2000 (1,5x)",F2000 integral sight (1.5x),,JAZZ-WEAPON-F2000-001
+890000000039102,Открытый прицел F2000 Tactical,F2000 Tactical iron sights,,JAZZ-WEAPON-F2000-001
+890000000039103,F2000,F2000,,JAZZ-WEAPON-F2000-001
+890000000039104,"Бельгийская винтовка схемы булл-пап под 5,56×45 мм. Штатную оптику можно заменить тактической верхней частью с открытым или внешним прицелом.",A Belgian 5.56x45 mm bullpup rifle. Its integral optic can be replaced with a tactical upper carrying iron sights or an external sight.,,JAZZ-WEAPON-F2000-001
+890000000037101,MP5,MP5,,MP5 modular family
+890000000037102,Дальность: -10,Range: -10,,MP5 modular family
+890000000037103,Урон: -1,Damage: -1,,MP5 modular family
+890000000037104,Отдача: +4,Recoil: +4,,MP5 modular family
+890000000037105,Прицеливание: -1,Aim accuracy: -1,,MP5 modular family
+890000000037106,Длинная очередь: +1,Auto shots: +1,,MP5 modular family
+890000000037107,Темп стрельбы: +100,Cyclic rate: +100,,MP5 modular family
+890000000037108,Надёжность: -5,Reliability: -5,,MP5 modular family
+890000000037109,Настильность: -2,Flatness: -2,,MP5 modular family
+890000000037110,"Масса, кг: -0.1","Mass, kg: -0.1",,MP5 modular family
+890000000037111,Кучность: +6,Grouping: +6,,MP5 modular family
+890000000037112,Ресурс: -1000,Service life: -1000,,MP5 modular family
+890000000037113,Шум: +2,Noise: +2,,MP5 modular family
+890000000037114,Угол контроля: +360,Overwatch angle: +360,,MP5 modular family
+890000000037115,MP5K,MP5K,,MP5 modular family
+890000000037116,Отдача: -1,Recoil: -1,,MP5 modular family
+890000000037117,Надёжность: -2,Reliability: -2,,MP5 modular family
+890000000037118,Настильность: +1,Flatness: +1,,MP5 modular family
+890000000037119,"Масса, кг: +0.3","Mass, kg: +0.3",,MP5 modular family
+890000000037120,Кучность: -2,Grouping: -2,,MP5 modular family
+890000000037121,Шум: -25,Noise: -25,,MP5 modular family
+890000000037122,MP5SD,MP5SD,,MP5 modular family
+890000000037123,Кучность: -10,Grouping: -10,,MP5 modular family
+890000000037124,Ресурс: -500,Service life: -500,,MP5 modular family
+890000000037125,A2,A2,,MP5 modular family
+890000000037126,A4,A4,,MP5 modular family
+890000000037127,Постоянный приклад,Fixed stock,,MP5 modular family
+890000000037128,Выдвижной приклад,Sliding stock,,MP5 modular family
+890000000037129,Сдвинутый приклад,Retracted stock,,MP5 modular family
+890000000037130,Затыльник MP5K,MP5K end cap,,MP5 modular family
+890000000037131,Штатный дульный узел MP5,Standard MP5 muzzle,,MP5 modular family
+890000000037132,Штатное цевьё MP5,Standard MP5 foreend,,MP5 modular family
+890000000037133,Цевьё MP5 с планками,MP5 railed foreend,,MP5 modular family
+890000000037134,"Модульный пистолет-пулемёт MP5: стандартный, укороченный MP5K или бесшумный MP5SD. Сменные приклады, магазины, цевьё и спусковые группы A2/A4.","Modular MP5 submachine gun: standard, compact MP5K or suppressed MP5SD. Interchangeable stocks, magazines, foreends and A2/A4 trigger groups.",,MP5 modular family
+890000000037135,Один пистолет-пулемёт — несколько конфигураций. Для оптики требуется планка.,"One submachine gun, multiple configurations. Optics require a rail.",,MP5 modular family
 920000000094,Серега,Seryoga,,jazz-units:Code/Rebels.lua:96
 920000000095,Серый,Seryy,,jazz-units:Code/Rebels.lua:97
 920000000096,Сега,Sega,,jazz-units:Code/Rebels.lua:98
@@ -13074,3 +13171,159 @@ Speck",,jazz:items.lua:MERC_QuitWarning
 920000002008,Баюныч,Bayunych,,jazz-units:Code/Rebels.lua:224
 920000002009,Кот Баюн,Cat Bayun,,jazz-units:Code/Rebels.lua:225
 920000002010,Баюнчик,Bayunchik,,jazz-units:Code/Rebels.lua:226
+890000000038101,SG550,SG550,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038102,Смена класса: карабин,Changes class: carbine,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038103,Дальность: -4,Range: -4,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038104,Масса: -0.5,Mass: -0.5,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038105,Отдача: +2,Recoil: +2,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038106,Прицеливание: -2,Aim accuracy: -2,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038107,SG551,SG551,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038108,Дальность: -8,Range: -8,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038109,Масса: -0.9,Mass: -0.9,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038110,Отдача: +6,Recoil: +6,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038111,Прицеливание: -4,Aim accuracy: -4,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038112,SG553,SG553,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038113,Смена класса: снайперская винтовка; только одиночный огонь,Changes class: sniper rifle; single fire only,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038114,Дальность: +12,Range: +12,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038115,Масса: +1.2,Mass: +1.2,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038116,Кучность: +15,Grouping: +15,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038117,Прицеливание: +3,Aim accuracy: +3,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038118,Стоимость атаки: +1,Attack AP: +1,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038119,SG550-1,SG550-1,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038120,Штатный приклад комплекта SIG,SIG kit stock,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038121,Магазин SIG штатный (30),SIG standard magazine (30),,JAZZ-WEAPON-SIG-BERYL-001
+890000000038122,Планка SIG,SIG optic rail,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038123,Сошки SIG,SIG bipod,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038124,SIG SG550,SIG SG550,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038125,"Модульное семейство SIG: SG550, SG551, SG553 и снайперский SG550-1. Комплект меняет класс оружия и характеристики; оптика устанавливается отдельно.","Modular SIG family: SG550, SG551, SG553 and SG550-1 sniper configuration. Kits change weapon class and statistics; optics are installed separately.",,JAZZ-WEAPON-SIG-BERYL-001
+890000000038126,Комплект определяет класс оружия. Оптика устанавливается отдельно.,The kit determines weapon class. Optics are installed separately.,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038127,Beryl,Beryl,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038128,Дальность: -10,Range: -10,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038129,Отдача: +5,Recoil: +5,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038130,Кучность: -4,Grouping: -4,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038131,Настильность: -2,Flatness: -2,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038132,Mini-Beryl,Mini-Beryl,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038133,Телескопический приклад Beryl,Beryl telescopic stock,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038134,Рамочный приклад Beryl,Beryl frame stock,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038135,Магазин Beryl штатный (30),Beryl standard magazine (30),,JAZZ-WEAPON-SIG-BERYL-001
+890000000038136,Магазин Beryl полимерный (30),Beryl polymer magazine (30),,JAZZ-WEAPON-SIG-BERYL-001
+890000000038137,Планка Beryl,Beryl optic rail,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038138,Сошки Beryl,Beryl bipod,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038139,Штатное цевьё Beryl,Beryl standard foreend,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038140,Цевьё Beryl RIS,Beryl RIS foreend,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038141,Передняя рукоятка Beryl,Beryl foregrip,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038142,Подствольный гранатомёт Beryl,Beryl underslung grenade launcher,,JAZZ-WEAPON-SIG-BERYL-001
+890000000038143,"Польское модульное семейство под 5,56×45 мм: Beryl и Mini-Beryl. Сменные приклады, цевья, магазины, планка, рукоятка, сошки и подствольник для полноразмерной конфигурации.","Polish modular 5.56x45 mm family: Beryl and Mini-Beryl. Interchangeable stocks, foreends, magazines, rail, grip, bipod and a launcher for the full-length configuration.",,JAZZ-WEAPON-SIG-BERYL-001
+890000000043101,Штатный прицел ВКС,VKS standard scope,,JAZZ-WEAPON-VKS-001
+890000000043102,"Магазин ВКС, 5 патронов",VKS 5-round magazine,,JAZZ-WEAPON-VKS-001
+890000000043103,ВКС «Выхлоп»,VKS Vykhlop,,JAZZ-WEAPON-VKS-001
+890000000043104,"Бесшумная крупнокалиберная винтовка под патрон 12,7×55 мм СЦ-130. Ручное перезаряжание, магазин на 5 патронов. Штатная комплектация с оптическим прицелом и глушителем.","A suppressed large-caliber rifle chambered for 12.7x55 mm STs-130 ammunition. Manually operated, with a 5-round magazine, standard scope and suppressor.",,JAZZ-WEAPON-VKS-001
+890000000043105,"12,7×55 мм СЦ-130",12.7x55 mm STs-130,,JAZZ-WEAPON-VKS-001
+890000000043106,"12,7×55 мм, СЦ-130","12.7x55 mm, STs-130",,JAZZ-WEAPON-VKS-001
+890000000043107,Дозвуковой патрон для винтовки ВКС «Выхлоп». Несовместим с оружием под .50 BMG.,Subsonic ammunition for the VKS Vykhlop rifle. Not compatible with .50 BMG weapons.,,JAZZ-WEAPON-VKS-001
+890000000044101,Штатные сошки пулемёта,Integral machine-gun bipod,,JAZZ-WEAPON-MG-FOUR-001
+890000000044102,Штатная передняя рукоятка,Integral foregrip,,JAZZ-WEAPON-MG-FOUR-001
+890000000044103,"Лента MG3, 50 патронов",MG3 50-round belt,,JAZZ-WEAPON-MG-FOUR-001
+890000000044104,MG3,MG3,,JAZZ-WEAPON-MG-FOUR-001
+890000000044105,"Единый пулемёт под 7,62×51 мм. Высокий темп огня, лента на 50 патронов и штатные сошки. Открытый прицел.","A 7.62x51 mm general-purpose machine gun. High cyclic rate, 50-round belt and integral bipod. Iron sights.",,JAZZ-WEAPON-MG-FOUR-001
+890000000044106,"Лента MG4, 100 патронов",MG4 100-round belt,,JAZZ-WEAPON-MG-FOUR-001
+890000000044107,Оптический прицел MG4,MG4 optic,,JAZZ-WEAPON-MG-FOUR-001
+890000000044108,MG4,MG4,,JAZZ-WEAPON-MG-FOUR-001
+890000000044109,"Ручной пулемёт под 5,56×45 мм с ленточным питанием на 100 патронов. Штатный оптический прицел снимается вместе с рукояткой; сошки входят в комплектацию.",A belt-fed 5.56x45 mm light machine gun with a 100-round ammunition pouch. The standard optic and its carry handle can be removed together; an integral bipod is included.,,JAZZ-WEAPON-MG-FOUR-001
+890000000044110,"Лента MG5, 100 патронов",MG5 100-round belt,,JAZZ-WEAPON-MG-FOUR-001
+890000000044111,Оптический прицел MG5,MG5 optic,,JAZZ-WEAPON-MG-FOUR-001
+890000000044112,MG5,MG5,,JAZZ-WEAPON-MG-FOUR-001
+890000000044113,"Единый пулемёт под 7,62×51 мм с лентой на 100 патронов, передней рукояткой и сошками. На верхнее крепление устанавливается оптический прицел.","A 7.62x51 mm general-purpose machine gun with a 100-round belt, foregrip and bipod. An optic fits the upper mount.",,JAZZ-WEAPON-MG-FOUR-001
+890000000044114,"Лента Negev, 150 патронов",Negev 150-round belt,,JAZZ-WEAPON-MG-FOUR-001
+890000000044115,Negev,Negev,,JAZZ-WEAPON-MG-FOUR-001
+890000000044116,"Ручной пулемёт Negev под 5,56×45 мм. Лента на 150 патронов, передняя рукоятка и открытый прицел.","A 5.56x45 mm Negev light machine gun with a 150-round belt, foregrip and iron sights.",,JAZZ-WEAPON-MG-FOUR-001
+890000000045101,Историческое боковое крепление K98,K98 historical side mount,,K98 modular weapon
+890000000045102,K98: глубокая модернизация,K98: modernized configuration,,K98 modular weapon
+890000000045103,Меняет ложу и устанавливает верхнюю планку. Открывает современную оптику; прицел покупается отдельно. Калибр и ручное перезаряжание сохраняются.,"Replaces the stock and adds a top rail. Enables modern optics, purchased separately. Retains the caliber and bolt action.",,K98 modular weapon
+890000000045104,Прицел ZF39 для K98,K98 ZF39 scope,,K98 modular weapon
+890000000045105,Современный прицел K98,K98 modern scope,,K98 modular weapon
+890000000046101,84 мм M2,84 mm M2,,JAZZ launchers
+890000000046102,84 мм M2 — выстрел,84 mm M2 round,,JAZZ launchers
+890000000046103,Боеприпас для Карл Густав M2.,Ammunition for Carl Gustaf M2.,,JAZZ launchers
+890000000046104,Карл Густав M2,Carl Gustaf M2,,JAZZ launchers
+890000000046105,Карл Густав M2: 84 мм M2. Использует совместимые выстрелы; перезаряжается.,Carl Gustaf M2: 84 mm M2. Reloadable with compatible ammunition.,,JAZZ launchers
+890000000046106,43 мм ГМ-94,43 mm GM-94,,JAZZ launchers
+890000000046107,43 мм ГМ-94 — выстрел,43 mm GM-94 round,,JAZZ launchers
+890000000046108,Боеприпас для ГМ-94.,Ammunition for GM-94.,,JAZZ launchers
+890000000046109,ГМ-94,GM-94,,JAZZ launchers
+890000000046110,ГМ-94: 43 мм ГМ-94. Использует совместимые выстрелы; перезаряжается.,GM-94: 43 mm GM-94. Reloadable with compatible ammunition.,,JAZZ launchers
+890000000046111,HK69A1,HK69A1,,JAZZ launchers
+890000000046112,HK69A1: 40 мм. Использует совместимые выстрелы; перезаряжается.,HK69A1: 40 mm. Reloadable with compatible ammunition.,,JAZZ launchers
+890000000046113,60 мм M1A1,60 mm M1A1,,JAZZ launchers
+890000000046114,60 мм M1A1 — выстрел,60 mm M1A1 round,,JAZZ launchers
+890000000046115,Боеприпас для M1A1 Bazooka.,Ammunition for M1A1 Bazooka.,,JAZZ launchers
+890000000046116,M1A1 Bazooka,M1A1 Bazooka,,JAZZ launchers
+890000000046117,M1A1 Bazooka: 60 мм M1A1. Использует совместимые выстрелы; перезаряжается.,M1A1 Bazooka: 60 mm M1A1. Reloadable with compatible ammunition.,,JAZZ launchers
+890000000046118,66 мм LAW,66 mm LAW,,JAZZ launchers
+890000000046119,66 мм LAW — выстрел,66 mm LAW round,,JAZZ launchers
+890000000046120,Боеприпас для M72 LAW.,Ammunition for M72 LAW.,,JAZZ launchers
+890000000046121,M72 LAW,M72 LAW,,JAZZ launchers
+890000000046122,M72 LAW: 66 мм LAW. Одноразовая труба со встроенным зарядом.,M72 LAW: 66 mm LAW. Disposable tube with an integral round.,,JAZZ launchers
+890000000046123,66 мм FLASH,66 mm FLASH,,JAZZ launchers
+890000000046124,66 мм FLASH зажигательный,66 mm FLASH incendiary,,JAZZ launchers
+890000000046125,Боеприпас для M202 FLASH. Поджигает цели и землю.,Ammunition for M202 FLASH. Ignites targets and the ground.,,JAZZ launchers
+890000000046126,M202 FLASH,M202 FLASH,,JAZZ launchers
+890000000046127,M202 FLASH: 66 мм FLASH. Зажигательная пусковая установка. Собственный боезапас; поджигает цели и землю.,M202 FLASH: 66 mm FLASH. Incendiary launcher with dedicated ammunition; ignites targets and the ground.,,JAZZ launchers
+890000000046128,Выстрел Pzf 3,Pzf 3 round,,JAZZ launchers
+890000000046129,Выстрел Pzf 3 — выстрел,Pzf 3 round round,,JAZZ launchers
+890000000046130,Боеприпас для Panzerfaust 3.,Ammunition for Panzerfaust 3.,,JAZZ launchers
+890000000046131,Panzerfaust 3,Panzerfaust 3,,JAZZ launchers
+890000000046132,Panzerfaust 3: Выстрел Pzf 3. Использует совместимые выстрелы; перезаряжается.,Panzerfaust 3: Pzf 3 round. Reloadable with compatible ammunition.,,JAZZ launchers
+890000000046133,"72,5 мм РПГ-22",72.5 mm RPG-22,,JAZZ launchers
+890000000046134,"72,5 мм РПГ-22 — выстрел",72.5 mm RPG-22 round,,JAZZ launchers
+890000000046135,Боеприпас для РПГ-22.,Ammunition for RPG-22.,,JAZZ launchers
+890000000046136,РПГ-22,RPG-22,,JAZZ launchers
+890000000046137,"РПГ-22: 72,5 мм РПГ-22. Одноразовая труба со встроенным зарядом.",RPG-22: 72.5 mm RPG-22. Disposable tube with an integral round.,,JAZZ launchers
+890000000047101,Штатный ствол R870,R870 standard barrel,,JAZZ shotguns
+890000000047102,Короткий ствол R870,R870 short barrel,,JAZZ shotguns
+890000000047103,Приклад R870,R870 stock,,JAZZ shotguns
+890000000047104,Пистолетная рукоять R870,R870 pistol grip,,JAZZ shotguns
+890000000047105,Цевьё R870,R870 foreend,,JAZZ shotguns
+890000000047106,R870: тактический комплект,R870 tactical kit,,JAZZ shotguns
+890000000047107,КС-23,KS-23,,JAZZ shotguns
+890000000047108,КС-23. Собственный боезапас 23 мм.,KS-23. Uses dedicated 23 mm ammunition.,,JAZZ shotguns
+890000000047109,Mossberg 500 Cruiser,Mossberg 500 Cruiser,,JAZZ shotguns
+890000000047110,Mossberg 500 Cruiser. Дробовик 12-го калибра.,Mossberg 500 Cruiser. A 12-gauge shotgun.,,JAZZ shotguns
+890000000047111,Сайга-12,Saiga-12,,JAZZ shotguns
+890000000047112,Сайга-12. Дробовик 12-го калибра.,Saiga-12. A 12-gauge shotgun.,,JAZZ shotguns
+890000000047113,Winchester Model 1887,Winchester Model 1887,,JAZZ shotguns
+890000000047114,Winchester Model 1887. Дробовик 12-го калибра.,Winchester Model 1887. A 12-gauge shotgun.,,JAZZ shotguns
+890000000047115,"23 мм, картечь",23 mm buckshot,,JAZZ shotguns
+890000000047116,Боеприпас КС-23. Несовместим с 12-м калибром.,KS-23 ammunition. Incompatible with 12 gauge.,,JAZZ shotguns
+890000000047117,"23 мм, пуля",23 mm slug,,JAZZ shotguns
+890000000047118,Боеприпас КС-23. Несовместим с 12-м калибром.,KS-23 ammunition. Incompatible with 12 gauge.,,JAZZ shotguns
+890000000047119,23 мм КС-23,23 mm KS-23,,JAZZ shotguns
+890000000048101,ВОГ-25,VOG-25,,JAZZ launcher ammo
+890000000048102,Фугасный.,High explosive.,,JAZZ launcher ammo
+890000000048103,ВОГ-25П,VOG-25P,,JAZZ launcher ammo
+890000000048104,Подскок после контакта и воздушный подрыв.,Bounces after contact and detonates in the air.,,JAZZ launcher ammo
+890000000048105,Гвоздь (7Г21),Gvozd (7G21),,JAZZ launcher ammo
+890000000048106,Слезоточивый газ.,Tear gas.,,JAZZ launcher ammo
+890000000048107,ВДГ-40,VDG-40,,JAZZ launcher ammo
+890000000048108,Дымовая завеса.,Smoke screen.,,JAZZ launcher ammo
+890000000048109,M406,M406,,JAZZ launcher ammo
+890000000048110,Фугасный.,High explosive.,,JAZZ launcher ammo
+890000000048111,M433 HEDP,M433 HEDP,,JAZZ launcher ammo
+890000000048112,Кумулятивный.,HEAT.,,JAZZ launcher ammo
+890000000048113,M576 — картечь,M576 — buckshot,,JAZZ launcher ammo
+890000000048114,Направленное картечное поражение на короткой дистанции.,Directional buckshot at short range.,,JAZZ launcher ammo
+890000000048115,M583A1,M583A1,,JAZZ launcher ammo
+890000000048116,Освещение без взрывного урона.,Illumination without explosive damage.,,JAZZ launcher ammo
+890000000048117,ВГМ93.100,VGM93.100,,JAZZ launcher ammo
+890000000048118,Фугасный.,High explosive.,,JAZZ launcher ammo
+890000000048119,ВГМ93.400,VGM93.400,,JAZZ launcher ammo
+890000000048120,Слезоточивый газ.,Tear gas.,,JAZZ launcher ammo
+890000000048121,ПГ-7В,PG-7V,,JAZZ launcher ammo
+890000000048122,Кумулятивный.,HEAT.,,JAZZ launcher ammo
+890000000048123,ПГ-7ВЛ,PG-7VL,,JAZZ launcher ammo
+890000000048124,Кумулятивный.,HEAT.,,JAZZ launcher ammo
+890000000048125,ОГ-7,OG-7,,JAZZ launcher ammo
+890000000048126,Фугасный.,High explosive.,,JAZZ launcher ammo
+890000000048127,ТБГ-7,TBG-7,,JAZZ launcher ammo
+890000000048128,Термобарический: увеличенная зона поражения.,Thermobaric: expanded blast area.,,JAZZ launcher ammo
+890000000048129,40 мм ВОГ (ГП-25),40 mm VOG (GP-25),,JAZZ launcher ammo

@@ -4,12 +4,15 @@ DefineClass.G3A4 = {
 	__generated_by_class = "ModItemInventoryItemCompositeDef",
 
 
+	WeaponSizeClass = "Long",
+	BurstShots = 3,
+	CritChanceScaled = 10,
 	comment = "Tier 2-5",
 	object_class = "BattleRifle",
 	ScrapParts = 10,
 	RepairCost = 13,
 	Reliability = 80,
-	Icon = "Mod/e6L4ECj/WeaponIcons/G3A4.png",
+	Icon = "Mod/e6L4ECj/WeaponIcons/G3_Standard_Telescopic.png",
 	DisplayName = T(555464992529, --[[ModItemInventoryItemCompositeDef G3A4 DisplayName]] "G3A4"),
 	DisplayNamePlural = T(690529267847, --[[ModItemInventoryItemCompositeDef G3A4 DisplayNamePlural]] "G3A4"),
 	Description = T(384221107329, --[[ModItemInventoryItemCompositeDef G3A4 Description]] "Та же G3A3, но с раздвижным телескопическим прикладом, призванным хоть как-то сократить габариты громоздкой винтовки."),
@@ -17,27 +20,64 @@ DefineClass.G3A4 = {
 	LargeItem = 1,
 	UnitStat = "Marksmanship",
 	Valuable = 1,
-	Cost = 10250,
-	CanAppearInShop = true,
+	Cost = 9750,
+	CanAppearInShop = false,
 	Tier = 4,
+	MaxStock = 1,
 	RestockWeight = 50,
 	CategoryPair = "AssaultRifles",
 	Caliber = "JAZZ_Caliber_762x51",
 	Damage = 35,
 	ObjDamageMod = 80,
-	AimAccuracy = 10,
+	AimAccuracy = 13,
 	MagazineSize = 20,
 	WeaponRange = 58,
 	OverwatchAngle = 960,
 	Noise = 62,
 	HandSlot = "TwoHanded",
-	Entity = "G3A4",
+	Entity = "JAZZ_G3_Standard",
 	ComponentSlots = {
 		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Bipod",
+			'SlotType', "Barrel",
+			'AvailableComponents', {
+				"JAZZ_G3_BarrelNormal",
+				"JAZZ_G3_BarrelShort",
+				"JAZZ_G3_BarrelSniper",
+			},
+			'DefaultComponent', "JAZZ_G3_BarrelNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Stock",
+			'AvailableComponents', {
+				"JAZZ_G3_StockFixed",
+				"JAZZ_G3_StockTelescopic",
+				"JAZZ_G3_StockRetracted",
+			},
+			'DefaultComponent', "JAZZ_G3_StockTelescopic",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'AvailableComponents', {
+				"JAZZ_MagNormal",
+				"JAZZ_MagSmall20_10_G3",
+				"JAZZ_MagDrum_30_50",
+			},
+			'DefaultComponent', "JAZZ_MagNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Muzzle",
+			'AvailableComponents', {
+				"JAZZ_G3_Muzzle",
+				"JAZZ_Compensator",
+				"JAZZ_SuppressorImproved",
+			},
+			'DefaultComponent', "JAZZ_G3_Muzzle",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Rail",
 			'CanBeEmpty', true,
 			'AvailableComponents', {
-				"JAZZ_Bipod",
+				"JAZZ_Rail_G3",
 			},
 		}),
 		PlaceObj('WeaponComponentSlot', {
@@ -58,40 +98,13 @@ DefineClass.G3A4 = {
 			},
 		}),
 		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Stock",
-			'Modifiable', false,
-			'AvailableComponents', {
-				"JAZZ_StockLightFolded",
-				"JAZZ_StockLightUnFolded",
-			},
-			'DefaultComponent', "JAZZ_StockLightUnFolded",
-		}),
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Muzzle",
+			'SlotType', "Bipod",
 			'CanBeEmpty', true,
 			'AvailableComponents', {
-				"JAZZ_DefMuzzle",
-				"JAZZ_Compensator",
-				"JAZZ_SuppressorImproved",
+				"JAZZ_Bipod",
 			},
 		}),
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Magazine",
-			'AvailableComponents', {
-				"JAZZ_MagNormal",
-				"JAZZ_MagSmall20_10_G3",
-			},
-			'DefaultComponent', "JAZZ_MagNormal",
-		}),
-	
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Rail",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Rail_G3",
-			},
-		}),
-},
+	},
 	HolsterSlot = "Shoulder",
 	AvailableAttacks = {
 		"BurstFire",
@@ -102,9 +115,9 @@ DefineClass.G3A4 = {
 	},
 	ShootAP = 7000,
 	ReloadAP = 7000,
-	Recoil = 28,
+	Recoil = 27,
 	AutoShots = 6,
-	WeaponMass = 43,
+	WeaponMass = 44,
 	CyclicRPM = 550,
 	BurstLimiter = 3,
 	CloseRange = 11,

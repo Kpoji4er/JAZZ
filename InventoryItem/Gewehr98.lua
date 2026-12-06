@@ -34,11 +34,12 @@ DefineClass.Gewehr98 = {
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Scope",
 			'AvailableComponents', {
+				"JAZZ_IronSight",
+				"JAZZ_K98_ZF39",
+				"JAZZ_K98_ModernScope",
 				"JAZZ_CombatScope_2x",
 				"JAZZ_Scope_Scout",
 				"JAZZ_Scope_DA15_6x",
-				"JAZZ_IronSight",
-				"JAZZ_Scope_ZF4",
 			},
 			'DefaultComponent', "JAZZ_IronSight",
 		}),
@@ -49,15 +50,15 @@ DefineClass.Gewehr98 = {
 				"JAZZ_ImprovisedSuppressor",
 			},
 		}),
-	
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Conversion",
 			'CanBeEmpty', true,
 			'AvailableComponents', {
 				"JAZZ_Conversion_Gewehr",
+				"JAZZ_K98_ModernKit",
 			},
 		}),
-},
+	},
 	HolsterSlot = "Shoulder",
 	ModifyRightHandGrip = true,
 	AvailableAttacks = {

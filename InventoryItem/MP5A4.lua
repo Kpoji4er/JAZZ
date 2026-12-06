@@ -4,12 +4,13 @@ DefineClass.MP5A4 = {
 	__generated_by_class = "ModItemInventoryItemCompositeDef",
 
 
+	MaxAimActions = 3,
 	comment = "Tier 2-5",
 	object_class = "SubmachineGun",
 	ScrapParts = 8,
 	RepairCost = 12,
 	Reliability = 90,
-	Icon = "Mod/e6L4ECj/WeaponIcons/MP5A4.png",
+	Icon = "Mod/e6L4ECj/WeaponIcons/MP5_Standard_Fixed_30.png",
 	DisplayName = T(123316525310, --[[ModItemInventoryItemCompositeDef MP5A4 DisplayName]] "MP5A4"),
 	DisplayNamePlural = T(897337319220, --[[ModItemInventoryItemCompositeDef MP5A4 DisplayNamePlural]] "MP5A4"),
 	Description = T(903859276526, --[[ModItemInventoryItemCompositeDef MP5A4 Description]] "Современный вариант автомата MP5, допускающий стрельбу как с отсечкой по три выстрела, так и полностью автоматический огонь. Все остальное осталось практически без изменений, автомат сразу хорошим получился."),
@@ -17,7 +18,7 @@ DefineClass.MP5A4 = {
 	LargeItem = 1,
 	UnitStat = "Marksmanship",
 	Cost = 8500,
-	CanAppearInShop = true,
+	CanAppearInShop = false,
 	Tier = 4,
 	RestockWeight = 50,
 	CategoryPair = "SubmachineGuns",
@@ -30,15 +31,67 @@ DefineClass.MP5A4 = {
 	OverwatchAngle = 4320,
 	Noise = 28,
 	HandSlot = "TwoHanded",
-	Entity = "MP5A4",
+	Entity = "JAZZ_MP5_Standard",
 	ComponentSlots = {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Barrel",
+			'AvailableComponents', {
+				"JAZZ_MP5_BarrelNormal",
+				"JAZZ_MP5_BarrelShort",
+				"JAZZ_MP5_BarrelSD",
+			},
+			'DefaultComponent', "JAZZ_MP5_BarrelNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Conversion",
+			'AvailableComponents', {
+				"JAZZ_MP5_TriggerA2",
+				"JAZZ_MP5_TriggerA4",
+			},
+			'DefaultComponent', "JAZZ_MP5_TriggerA4",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Handguard",
+			'AvailableComponents', {
+				"JAZZ_MP5_HandguardStandard",
+				"JAZZ_MP5_HandguardRIS",
+			},
+			'DefaultComponent', "JAZZ_MP5_HandguardStandard",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Stock",
+			'AvailableComponents', {
+				"JAZZ_MP5_StockFixed",
+				"JAZZ_MP5_StockSliding",
+				"JAZZ_MP5_StockRetracted",
+				"JAZZ_MP5_StockCap",
+			},
+			'DefaultComponent', "JAZZ_MP5_StockFixed",
+		}),
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Magazine",
 			'AvailableComponents', {
 				"JAZZ_MagNormal",
 				"JAZZ_MagSmall30_15_MP5",
+				"JAZZ_MagDrum_30_50",
 			},
 			'DefaultComponent', "JAZZ_MagNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Muzzle",
+			'AvailableComponents', {
+				"JAZZ_MP5_Muzzle",
+				"JAZZ_PistolSuppressor",
+				"JAZZ_SuppressorIntegrated",
+			},
+			'DefaultComponent', "JAZZ_MP5_Muzzle",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Rail",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Rail_MP5K",
+			},
 		}),
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Scope",
@@ -55,29 +108,21 @@ DefineClass.MP5A4 = {
 			},
 		}),
 		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Muzzle",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_PistolSuppressor",
-			},
-		}),
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Stock",
-			'AvailableComponents', {
-				"JAZZ_StockLightFolded",
-				"JAZZ_StockLightUnFolded",
-				"JAZZ_StockNormal",
-			},
-			'DefaultComponent', "JAZZ_StockNormal",
-		}),
-		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Side",
 			'CanBeEmpty', true,
 			'AvailableComponents', {
 				"JAZZ_Flashlight",
 				"JAZZ_FlashlightOff",
+				"JAZZ_LaserDot",
 			},
-			'DefaultComponent', "JAZZ_Flashlight",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Under",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_VerticalGrip",
+				"JAZZ_TacGrip",
+			},
 		}),
 	},
 	HolsterSlot = "Shoulder",

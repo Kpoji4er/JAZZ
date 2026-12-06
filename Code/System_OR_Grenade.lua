@@ -1,3 +1,29 @@
+-- JAZZ-LAUNCHER-AMMO-001: append a collision-tested upward leg after impact.
+local function jazz_vog25p_trajectory(trajectory)
+ if not trajectory or #trajectory<2 then return trajectory end
+ local last=trajectory[#trajectory]
+ -- Native water hits stay at contact; no artificial bounce out of water.
+ for _,step in ipairs(trajectory) do if step.water then return trajectory end end
+ local duration=400
+ local height=const.SlabSizeZ/2
+ local velocity=MulDivRound(height,1000,duration)+MulDivRound(const.Combat.Gravity,duration,2000)
+ local rise=CalcBounceParabolaTrajectory(last.pos+point(0,0,10),point(0,0,velocity),const.Combat.Gravity,duration,20,0,0)
+ if not rise or #rise==0 then return trajectory end
+ local out={}
+ for _,step in ipairs(trajectory) do
+  local copy={};for k,v in pairs(step) do copy[k]=v end
+  if step==last then copy.bounce=true end
+  out[#out+1]=copy
+ end
+ for _,step in ipairs(rise) do
+  if step.t>0 then
+   local copy={};for k,v in pairs(step) do copy[k]=v end
+   copy.t=last.t+step.t;out[#out+1]=copy
+  end
+ end
+ return out
+end
+
 function Grenade:CalcTrajectory(attack_args, target_pos, angle, max_bounces)
 	local attacker = attack_args.obj
 	local anim_phase = attacker:GetAnimMoment(attack_args.anim, "hit") or 0
@@ -127,7 +153,7 @@ function Grenade:GetAttackResults(action, attack_args)
 				end,
 			})
 		end
-		
+
 
 		trajectory = self:GetTrajectory(attack_args, attack_pos, target_pos, mishap)
 		if #trajectory > 0 then
@@ -135,7 +161,7 @@ function Grenade:GetAttackResults(action, attack_args)
 		end
 		explosion_pos = self:ValidatePos(explosion_pos, attack_args)
 	end
-	
+
 	local results
 	if explosion_pos then
 		local aoe_params = self:GetAreaAttackParams(action.id, attacker, explosion_pos, attack_args.step_pos)
@@ -159,7 +185,7 @@ function Grenade:GetAttackResults(action, attack_args)
 			hit.weapon = hit.weapon or self
 			local obj = hit.obj
 			if not obj or hit.damage == 0 then goto continue end
-			
+
 			local dist = hit.obj:GetDist(explosion_voxel_pos)
 			if IsKindOf(obj, "Unit") then
 				if not obj:IsDead() then
@@ -182,7 +208,7 @@ function Grenade:GetAttackResults(action, attack_args)
 	results.weapon = self
 	results.mishap = mishap
 	results.no_damage = IsKindOf(self, "Flare")
-	
+
 	return results
 end
 
@@ -205,6 +231,8 @@ function HeavyWeapon:GetAttackResults(action, attack_args)
 	local lof_data = (attack_args.lof or empty_table)[lof_idx or 1]
 	local target_pos = attack_args.target_pos or lof_data and lof_data.target_pos or (IsValid(attack_args.target) and attack_args.target:GetPos())
 	local ordnance = self.ammo
+	local buckshot = ordnance and ordnance.class == "JAZZ_AMMO_M576"
+	local trajectory_type = buckshot and "line" or self.trajectory_type
 
 	if not target_pos:IsValidZ() then
 		target_pos = target_pos:SetTerrainZ()
@@ -213,7 +241,7 @@ function HeavyWeapon:GetAttackResults(action, attack_args)
 	-- mishap & stealth kill checks
 	local mishap
 	if not prediction and not attack_args.explosion_pos and IsKindOf(self, "MishapProperties") then
-		local use_validate = self.trajectory_type == "parabola"
+		local use_validate = trajectory_type == "parabola"
 		target_pos, mishap = self:ApplyImpactDeviation(attacker, target_pos, attack_args, {
 			action = action,
 			max_tries = use_validate and 5 or 1,
@@ -224,7 +252,7 @@ function HeavyWeapon:GetAttackResults(action, attack_args)
 		})
 	end
 
-	if self.trajectory_type == "line" then
+	if trajectory_type == "line" then
 		attack_args.max_pierced_objects = 0
 		attack_args.can_use_covers = false
 		if not prediction then
@@ -253,19 +281,20 @@ function HeavyWeapon:GetAttackResults(action, attack_args)
 				{ pos = hit_pos, t = time },
 			}
 		end
-	elseif self.trajectory_type == "parabola" then
+	elseif trajectory_type == "parabola" then
 		attack_args.can_bounce = ordnance and ordnance.CanBounce
 		trajectory = Grenade:GetTrajectory(attack_args, nil, target_pos, mishap)
-	elseif self.trajectory_type == "bombard" then
+		if ordnance and ordnance.class == "JAZZ_AMMO_VOG25P" and not attack_args.explosion_pos then trajectory = jazz_vog25p_trajectory(trajectory) end
+	elseif trajectory_type == "bombard" then
 		-- no parabola for bombard
 	else
 		assert(false, string.format("unknown trajectory type '%s' used in heavy weapon '%s' of class %s", tostring(self.trajectory_type), self.class, self.class))
 	end
-	
-	if not attack_args.explosion_pos and ((not trajectory or #trajectory == 0) and self.trajectory_type ~= "bombard" or not self.ammo or self.ammo.Amount <= 0) then
+
+	if not attack_args.explosion_pos and ((not trajectory or #trajectory == 0) and trajectory_type ~= "bombard" or not self.ammo or self.ammo.Amount <= 0) then
 		return {}
 	end
-	
+
 	local jammed, condition = false, false
 	if prediction then
 		attack_args.jam_roll = 0
@@ -275,12 +304,19 @@ function HeavyWeapon:GetAttackResults(action, attack_args)
 		attack_args.condition_roll = attack_args.condition_roll or (1 + attacker:Random(100))
 		jammed, condition = self:ReliabilityCheck(attacker, 1, attack_args.jam_roll, attack_args.condition_roll)
 	end
-	
+
 	if jammed then
 		return {jammed = true, condition = condition}
 	end
 	local impact_pos = attack_args.explosion_pos or (trajectory and #trajectory > 0 and trajectory[#trajectory].pos) or target_pos
 	local aoe_params = self:GetAreaAttackParams(action.id, attacker, impact_pos)
+	if buckshot then
+		aoe_params.step_pos = (trajectory and trajectory[1] and trajectory[1].pos) or attack_args.step_pos
+		aoe_params.target_pos = target_pos
+		aoe_params.min_range = 0;aoe_params.max_range = 12;aoe_params.center_range = 0
+		aoe_params.cone_angle = 20*60;aoe_params.cone_length = 12*const.SlabSizeX
+		aoe_params.explosion = false;aoe_params.explosion_fly = false
+	end
 	aoe_params.stealth_kill = stealth_kill
 	if attack_args.stealth_attack then
 		aoe_params.stealth_attack_roll = not prediction and attacker:Random(100) or 100
@@ -301,19 +337,19 @@ function HeavyWeapon:GetAttackResults(action, attack_args)
 		hit.aoe_type = stamped_aoe
 		hit.weapon = hit.weapon or ordnance or self
 	end
-	if self.trajectory_type == "bombard" then
+	if trajectory_type == "bombard" then
 		results.explosion_pos = target_pos
 		if not jammed then
 			results.fired = Min(attack_args.bombard_shots, ordnance.Amount)
 		end
-	elseif self.trajectory_type == "line" then
+	elseif trajectory_type == "line" and IsKindOf(self, "RocketLauncher") then
 		-- add cone aoe behind attacker
 		assert(#trajectory > 1)
-		
+
 		local range = self.BackfireRange
 		local step_pos = attack_args.step_pos
 		local target_pos = step_pos + SetLen(trajectory[1].pos - trajectory[2].pos, range * const.SlabSizeX)	
-		
+
 		local cone_params = {
 			can_be_damaged_by_attack = false,			
 			cone_angle = self.BackfireConeAngle,
@@ -328,10 +364,10 @@ function HeavyWeapon:GetAttackResults(action, attack_args)
 			attribute_bonus = 0,
 			prediction = prediction,
 		}
-		
-		
+
+
 		local cone_results = GetAreaAttackResults(cone_params)
-		
+
 		-- merge results from the cone attack into 'results'
 		for _, hit in ipairs(cone_results) do
 			hit.backfire = true
@@ -341,7 +377,7 @@ function HeavyWeapon:GetAttackResults(action, attack_args)
 			results.hit_objs = results.hit_objs or {}
 			table.insert_unique(results.hit_objs, obj)
 		end
-		
+
 		results.total_damage = (results.total_damage or 0) + (cone_results.total_damage or 0)
 		results.friendly_fire_dmg = (results.friendly_fire_dmg or 0) + (cone_results.friendly_fire_dmg or 0)
 	end

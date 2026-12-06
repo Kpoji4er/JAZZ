@@ -169,7 +169,7 @@ N,AnchorID,SourceText,Russian,Notes
 168,799798287692,FR F2,FR F2,technical-copy
 169,933103009214,G3 SG,G3 SG,technical-copy
 170,164978166764,G36c,G36c,technical-copy
-171,179839012718,G3A3,G3A3,technical-copy
+8859,890000000031101,G3A3,G3A3,technical-copy
 172,555464992529,G3A4,G3A4,technical-copy
 173,890000000000973,G43,G43,technical-copy
 174,890000000000033,Get out of here,Убирайся отсюда,manual-translation
@@ -217,7 +217,7 @@ N,AnchorID,SourceText,Russian,Notes
 216,566971066898,M60E3,M60E3,technical-copy
 217,403738538284,M60E4,M60E4,technical-copy
 218,539019407378,M700,M700,technical-copy
-219,162495707543,M72 LAW,M72 LAW,technical-copy
+9023,890000000046121,M72 LAW,M72 LAW,technical-copy
 220,971400395106,M79,M79,technical-copy
 221,354142133889,Mac 2429,Mac 2429,technical-copy
 222,890000000001150,MAC Mle 1950,MAC Mle 1950,technical-copy
@@ -230,7 +230,7 @@ N,AnchorID,SourceText,Russian,Notes
 229,362204247435,Morale,Боевой дух,manual-translation
 230,617919327732,MP5A2,MP5A2,technical-copy
 231,123316525310,MP5A4,MP5A4,technical-copy
-232,440607563310,MP5SD,MP5SD,technical-copy
+8918,890000000037122,MP5SD,MP5SD,technical-copy
 233,150579573516,MP7,MP7,technical-copy
 234,890000000000949,Normal,Обычный,manual-translation
 235,968093564193,Not enough money to pay for boat travel.,Недостаточно денег для оплаты поездки на лодке.,manual-translation
@@ -6762,8 +6762,8 @@ N,AnchorID,SourceText,Russian,Notes
 6761,516026181508,Количество патрон в режиме автоогня,Количество выстрелов в режиме автоматического огня,manual-reviewed-google
 6762,518221619774,Штаны Спектра,Штаны СПЕКТРА,manual-reviewed-google
 6763,734743271825,Штаны Спектра,Штаны СПЕКТРА,manual-reviewed-google
-6764,520121604271,ПГ-7В,ПГ-7В,manual-reviewed-google
-6765,938082134003,ПГ-7В,ПГ-7В,manual-reviewed-google
+9079,890000000048121,ПГ-7В,ПГ-7В,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9079,890000000048121,ПГ-7В,ПГ-7В,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
 6766,521194187625,Советская штурмовая броня второй мировой войны,Советская штурмовая броня времён Второй мировой войны,manual-reviewed-google
 6767,524823952227,"Современный защитный шлем из сверхплотного высокомолекулярного полиэтилена (СВМПЭ). Производителем заявляется, что шлемы рекомендованы для проведения Ночных Операций.",Современный защитный шлем из сверхвысокомолекулярного полиэтилена (СВМПЭ). Производитель рекомендует его для ночных операций.,manual-reviewed-google
 6768,526646910743,"Бронежилет Тварон, Тяжелый",Тяжёлый бронежилет из тварона,manual-reviewed-google
@@ -9077,3 +9077,234 @@ Cuatro, cinco, seis
 8832,890000000034119,Длинный ствол SCAR,Длинный ствол SCAR,manual-translation; JAZZ-WEAPON-SCAR-001
 8833,890000000034120,Штатный пламегаситель SCAR,Штатный пламегаситель SCAR,manual-translation; JAZZ-WEAPON-SCAR-001
 8834,890000000034121,"Модульная винтовка FN SCAR. Комплекты L/H меняют калибр, стволы — длину и характеристики. SSR — боевая винтовка под 7,62×51 мм с одиночным огнём.","Модульная винтовка FN SCAR. Комплекты L/H меняют калибр, стволы — длину и характеристики. SSR — боевая винтовка под 7,62×51 мм с одиночным огнём.",manual-translation; JAZZ-WEAPON-SCAR-001
+8835,890000000035101,G36,G36,technical-copy
+8836,890000000035102,Дальность: -5,Дальность: -5,manual-translation; JAZZ-WEAPON-G36-001
+8960,890000000038129,Отдача: +5,Отдача: +5,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8901,890000000037105,Прицеливание: -1,Прицеливание: -1,manual-translation; JAZZ-WEAPON-MP5-001
+8863,890000000031105,"Стоимость атаки, ОД: -1","Стоимость атаки, ОД: -1",manual-translation; JAZZ-WEAPON-G3-001
+8840,890000000035106,"Масса, кг: -0.6","Масса, кг: -0.6",manual-translation; JAZZ-WEAPON-G36-001
+8841,890000000035107,Ресурс: -1300,Ресурс: -1300,manual-translation; JAZZ-WEAPON-G36-001
+8842,890000000035108,Надёжность: +5,Надёжность: +5,manual-translation; JAZZ-WEAPON-G36-001
+8909,890000000037113,Шум: +2,Шум: +2,manual-translation; JAZZ-WEAPON-MP5-001
+8844,890000000035110,Ближняя зона: -3,Ближняя зона: -3,manual-translation; JAZZ-WEAPON-G36-001
+8845,890000000035111,Множитель ближней зоны: +5,Множитель ближней зоны: +5,manual-translation; JAZZ-WEAPON-G36-001
+8962,890000000038131,Настильность: -2,Настильность: -2,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8847,890000000035113,G36C,G36C,technical-copy
+8872,890000000031114,Дальность: +4,Дальность: +4,manual-translation; JAZZ-WEAPON-G3-001
+8849,890000000035115,Отдача: -2,Отдача: -2,manual-translation; JAZZ-WEAPON-G36-001
+8850,890000000035116,Кучность: +3,Кучность: +3,manual-translation; JAZZ-WEAPON-G36-001
+8851,890000000035117,"Стоимость атаки, ОД: +1","Стоимость атаки, ОД: +1",manual-translation; JAZZ-WEAPON-G36-001
+8852,890000000035118,"Масса, кг: +0.6","Масса, кг: +0.6",manual-translation; JAZZ-WEAPON-G36-001
+8853,890000000035119,Ресурс: +2200,Ресурс: +2200,manual-translation; JAZZ-WEAPON-G36-001
+8854,890000000035120,Короткая очередь: +2,Короткая очередь: +2,manual-translation; JAZZ-WEAPON-G36-001
+8855,890000000035121,Длинная очередь: +4,Длинная очередь: +4,manual-translation; JAZZ-WEAPON-G36-001
+8856,890000000035122,MG36,MG36,technical-copy
+8857,890000000035123,Открытый прицел G36C,Открытый прицел G36C,manual-translation; JAZZ-WEAPON-G36-001
+8858,890000000035124,РЁС‚Р°С‚РЅС‹Р№ РїР»Р°РјРµРіР°СЃРёС‚РµР»СЊ G36,РЁС‚Р°С‚РЅС‹Р№ РїР»Р°РјРµРіР°СЃРёС‚РµР»СЊ G36,manual-translation; JAZZ-WEAPON-G36-001
+8860,890000000031102,Дальность: -16,Дальность: -16,manual-translation; JAZZ-WEAPON-G3-001
+8941,890000000038110,Отдача: +6,Отдача: +6,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8862,890000000031104,Прицеливание: +1,Прицеливание: +1,manual-translation; JAZZ-WEAPON-G3-001
+8864,890000000031106,"Масса, кг: -0.7","Масса, кг: -0.7",manual-translation; JAZZ-WEAPON-G3-001
+8908,890000000037112,Ресурс: -1000,Ресурс: -1000,manual-translation; JAZZ-WEAPON-MP5-001
+8866,890000000031108,Шум: +6,Шум: +6,manual-translation; JAZZ-WEAPON-G3-001
+8867,890000000031109,Кучность: -5,Кучность: -5,manual-translation; JAZZ-WEAPON-G3-001
+8868,890000000031110,Ближняя зона: -5,Ближняя зона: -5,manual-translation; JAZZ-WEAPON-G3-001
+8869,890000000031111,Множитель ближней зоны: +10,Множитель ближней зоны: +10,manual-translation; JAZZ-WEAPON-G3-001
+8870,890000000031112,Настильность: -5,Настильность: -5,manual-translation; JAZZ-WEAPON-G3-001
+8871,890000000031113,HK51,HK51,technical-copy
+8873,890000000031115,Отдача: -5,Отдача: -5,manual-translation; JAZZ-WEAPON-G3-001
+8874,890000000031116,Критический шанс: +20,Критический шанс: +20,manual-translation; JAZZ-WEAPON-G3-001
+8875,890000000031117,"Масса, кг: +1.1","Масса, кг: +1.1",manual-translation; JAZZ-WEAPON-G3-001
+8876,890000000031118,Ресурс: -2000,Ресурс: -2000,manual-translation; JAZZ-WEAPON-G3-001
+8877,890000000031119,Кучность: -1,Кучность: -1,manual-translation; JAZZ-WEAPON-G3-001
+8878,890000000031120,Ближняя зона: +5,Ближняя зона: +5,manual-translation; JAZZ-WEAPON-G3-001
+8879,890000000031121,Множитель ближней зоны: -10,Множитель ближней зоны: -10,manual-translation; JAZZ-WEAPON-G3-001
+8880,890000000031122,Угол контроля: -60,Угол контроля: -60,manual-translation; JAZZ-WEAPON-G3-001
+8881,890000000031123,Короткая очередь: -3,Короткая очередь: -3,manual-translation; JAZZ-WEAPON-G3-001
+8882,890000000031124,Длинная очередь: -6,Длинная очередь: -6,manual-translation; JAZZ-WEAPON-G3-001
+8883,890000000031125,Темп стрельбы: -550,Темп стрельбы: -550,manual-translation; JAZZ-WEAPON-G3-001
+8884,890000000031126,G3SG1,G3SG1,technical-copy
+8885,890000000031127,Прицеливание: -3,Прицеливание: -3,manual-translation; JAZZ-WEAPON-G3-001
+8886,890000000031128,Отдача: +1,Отдача: +1,manual-translation; JAZZ-WEAPON-G3-001
+8906,890000000037110,"Масса, кг: -0.1","Масса, кг: -0.1",manual-translation; JAZZ-WEAPON-MP5-001
+8888,890000000031130,Телескопический приклад,Телескопический приклад,manual-translation; JAZZ-WEAPON-G3-001
+8889,890000000031131,Прицеливание: -5,Прицеливание: -5,manual-translation; JAZZ-WEAPON-G3-001
+8890,890000000031132,Телескопический приклад (сдвинут),Телескопический приклад (сдвинут),manual-translation; JAZZ-WEAPON-G3-001
+8891,890000000031133,Постоянный приклад G3,Постоянный приклад G3,manual-translation; JAZZ-WEAPON-G3-001
+8892,890000000031134,Штатный пламегаситель G3,Штатный пламегаситель G3,manual-translation; JAZZ-WEAPON-G3-001
+8893,890000000039101,"Штатный прицел F2000 (1,5x)","Штатный прицел F2000 (1,5x)",manual-translation; JAZZ-WEAPON-F2000-001
+8894,890000000039102,Открытый прицел F2000 Tactical,Открытый прицел F2000 Tactical,manual-translation; JAZZ-WEAPON-F2000-001
+8895,890000000039103,F2000,F2000,technical-copy
+8896,890000000039104,"Бельгийская винтовка схемы булл-пап под 5,56×45 мм. Штатную оптику можно заменить тактической верхней частью с открытым или внешним прицелом.","Бельгийская винтовка схемы булл-пап под 5,56×45 мм. Штатную оптику можно заменить тактической верхней частью с открытым или внешним прицелом.",manual-translation; JAZZ-WEAPON-F2000-001
+8897,890000000037101,MP5,MP5,technical-copy
+8959,890000000038128,Дальность: -10,Дальность: -10,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8899,890000000037103,Урон: -1,Урон: -1,manual-translation; JAZZ-WEAPON-MP5-001
+8900,890000000037104,Отдача: +4,Отдача: +4,manual-translation; JAZZ-WEAPON-MP5-001
+8902,890000000037106,Длинная очередь: +1,Длинная очередь: +1,manual-translation; JAZZ-WEAPON-MP5-001
+8903,890000000037107,Темп стрельбы: +100,Темп стрельбы: +100,manual-translation; JAZZ-WEAPON-MP5-001
+8904,890000000037108,Надёжность: -5,Надёжность: -5,manual-translation; JAZZ-WEAPON-MP5-001
+8907,890000000037111,Кучность: +6,Кучность: +6,manual-translation; JAZZ-WEAPON-MP5-001
+8910,890000000037114,Угол контроля: +360,Угол контроля: +360,manual-translation; JAZZ-WEAPON-MP5-001
+8911,890000000037115,MP5K,MP5K,technical-copy
+8912,890000000037116,Отдача: -1,Отдача: -1,manual-translation; JAZZ-WEAPON-MP5-001
+8913,890000000037117,Надёжность: -2,Надёжность: -2,manual-translation; JAZZ-WEAPON-MP5-001
+8914,890000000037118,Настильность: +1,Настильность: +1,manual-translation; JAZZ-WEAPON-MP5-001
+8915,890000000037119,"Масса, кг: +0.3","Масса, кг: +0.3",manual-translation; JAZZ-WEAPON-MP5-001
+8916,890000000037120,Кучность: -2,Кучность: -2,manual-translation; JAZZ-WEAPON-MP5-001
+8917,890000000037121,Шум: -25,Шум: -25,manual-translation; JAZZ-WEAPON-MP5-001
+8919,890000000037123,Кучность: -10,Кучность: -10,manual-translation; JAZZ-WEAPON-MP5-001
+8920,890000000037124,Ресурс: -500,Ресурс: -500,manual-translation; JAZZ-WEAPON-MP5-001
+8921,890000000037125,A2,A2,technical-copy
+8922,890000000037126,A4,A4,technical-copy
+8923,890000000037127,Постоянный приклад,Постоянный приклад,manual-translation; JAZZ-WEAPON-MP5-001
+8924,890000000037128,Выдвижной приклад,Выдвижной приклад,manual-translation; JAZZ-WEAPON-MP5-001
+8925,890000000037129,Сдвинутый приклад,Сдвинутый приклад,manual-translation; JAZZ-WEAPON-MP5-001
+8926,890000000037130,Затыльник MP5K,Затыльник MP5K,manual-translation; JAZZ-WEAPON-MP5-001
+8927,890000000037131,Штатный дульный узел MP5,Штатный дульный узел MP5,manual-translation; JAZZ-WEAPON-MP5-001
+8928,890000000037132,Штатное цевьё MP5,Штатное цевьё MP5,manual-translation; JAZZ-WEAPON-MP5-001
+8929,890000000037133,Цевьё MP5 с планками,Цевьё MP5 с планками,manual-translation; JAZZ-WEAPON-MP5-001
+8930,890000000037134,"Модульный пистолет-пулемёт MP5: стандартный, укороченный MP5K или бесшумный MP5SD. Сменные приклады, магазины, цевьё и спусковые группы A2/A4.","Модульный пистолет-пулемёт MP5: стандартный, укороченный MP5K или бесшумный MP5SD. Сменные приклады, магазины, цевьё и спусковые группы A2/A4.",manual-translation; JAZZ-WEAPON-MP5-001
+8931,890000000037135,Один пистолет-пулемёт — несколько конфигураций. Для оптики требуется планка.,Один пистолет-пулемёт — несколько конфигураций. Для оптики требуется планка.,manual-translation; JAZZ-WEAPON-MP5-001
+8932,890000000038101,SG550,SG550,technical-copy
+8933,890000000038102,Смена класса: карабин,Смена класса: карабин,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8934,890000000038103,Дальность: -4,Дальность: -4,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8935,890000000038104,Масса: -0.5,Масса: -0.5,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8936,890000000038105,Отдача: +2,Отдача: +2,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8937,890000000038106,Прицеливание: -2,Прицеливание: -2,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8938,890000000038107,SG551,SG551,technical-copy
+8939,890000000038108,Дальность: -8,Дальность: -8,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8940,890000000038109,Масса: -0.9,Масса: -0.9,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8942,890000000038111,Прицеливание: -4,Прицеливание: -4,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8943,890000000038112,SG553,SG553,technical-copy
+8944,890000000038113,Смена класса: снайперская винтовка; только одиночный огонь,Смена класса: снайперская винтовка; только одиночный огонь,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8945,890000000038114,Дальность: +12,Дальность: +12,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8946,890000000038115,Масса: +1.2,Масса: +1.2,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8947,890000000038116,Кучность: +15,Кучность: +15,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8948,890000000038117,Прицеливание: +3,Прицеливание: +3,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8949,890000000038118,Стоимость атаки: +1,Стоимость атаки: +1,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8950,890000000038119,SG550-1,SG550-1,technical-copy
+8951,890000000038120,Штатный приклад комплекта SIG,Штатный приклад комплекта SIG,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8952,890000000038121,Магазин SIG штатный (30),Магазин SIG штатный (30),manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8953,890000000038122,Планка SIG,Планка SIG,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8954,890000000038123,Сошки SIG,Сошки SIG,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8955,890000000038124,SIG SG550,SIG SG550,technical-copy
+8956,890000000038125,"Модульное семейство SIG: SG550, SG551, SG553 и снайперский SG550-1. Комплект меняет класс оружия и характеристики; оптика устанавливается отдельно.","Модульное семейство SIG: SG550, SG551, SG553 и снайперский SG550-1. Комплект меняет класс оружия и характеристики; оптика устанавливается отдельно.",manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8957,890000000038126,Комплект определяет класс оружия. Оптика устанавливается отдельно.,Комплект определяет класс оружия. Оптика устанавливается отдельно.,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8958,890000000038127,Beryl,Beryl,technical-copy
+8961,890000000038130,Кучность: -4,Кучность: -4,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8963,890000000038132,Mini-Beryl,Mini-Beryl,technical-copy
+8964,890000000038133,Телескопический приклад Beryl,Телескопический приклад Beryl,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8965,890000000038134,Рамочный приклад Beryl,Рамочный приклад Beryl,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8966,890000000038135,Магазин Beryl штатный (30),Магазин Beryl штатный (30),manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8967,890000000038136,Магазин Beryl полимерный (30),Магазин Beryl полимерный (30),manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8968,890000000038137,Планка Beryl,Планка Beryl,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8969,890000000038138,Сошки Beryl,Сошки Beryl,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8970,890000000038139,Штатное цевьё Beryl,Штатное цевьё Beryl,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8971,890000000038140,Цевьё Beryl RIS,Цевьё Beryl RIS,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8972,890000000038141,Передняя рукоятка Beryl,Передняя рукоятка Beryl,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8973,890000000038142,Подствольный гранатомёт Beryl,Подствольный гранатомёт Beryl,manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8974,890000000038143,"Польское модульное семейство под 5,56×45 мм: Beryl и Mini-Beryl. Сменные приклады, цевья, магазины, планка, рукоятка, сошки и подствольник для полноразмерной конфигурации.","Польское модульное семейство под 5,56×45 мм: Beryl и Mini-Beryl. Сменные приклады, цевья, магазины, планка, рукоятка, сошки и подствольник для полноразмерной конфигурации.",manual-translation; JAZZ-WEAPON-SIG-BERYL-001
+8975,890000000043101,Штатный прицел ВКС,Штатный прицел ВКС,manual-translation; JAZZ-WEAPON-VKS-001
+8976,890000000043102,"Магазин ВКС, 5 патронов","Магазин ВКС, 5 патронов",manual-translation; JAZZ-WEAPON-VKS-001
+8977,890000000043103,ВКС «Выхлоп»,ВКС «Выхлоп»,manual-translation; JAZZ-WEAPON-VKS-001
+8978,890000000043104,"Бесшумная крупнокалиберная винтовка под патрон 12,7×55 мм СЦ-130. Ручное перезаряжание, магазин на 5 патронов. Штатная комплектация с оптическим прицелом и глушителем.","Бесшумная крупнокалиберная винтовка под патрон 12,7×55 мм СЦ-130. Ручное перезаряжание, магазин на 5 патронов. Штатная комплектация с оптическим прицелом и глушителем.",manual-translation; JAZZ-WEAPON-VKS-001
+8979,890000000043105,"12,7×55 мм СЦ-130","12,7×55 мм СЦ-130",manual-translation; JAZZ-WEAPON-VKS-001
+8980,890000000043106,"12,7×55 мм, СЦ-130","12,7×55 мм, СЦ-130",manual-translation; JAZZ-WEAPON-VKS-001
+8981,890000000043107,Дозвуковой патрон для винтовки ВКС «Выхлоп». Несовместим с оружием под .50 BMG.,Дозвуковой патрон для винтовки ВКС «Выхлоп». Несовместим с оружием под .50 BMG.,manual-translation; JAZZ-WEAPON-VKS-001
+8982,890000000044101,Штатные сошки пулемёта,Штатные сошки пулемёта,manual-translation; JAZZ-WEAPON-MG-FOUR-001
+8983,890000000044102,Штатная передняя рукоятка,Штатная передняя рукоятка,manual-translation; JAZZ-WEAPON-MG-FOUR-001
+8984,890000000044103,"Лента MG3, 50 патронов","Лента MG3, 50 патронов",manual-translation; JAZZ-WEAPON-MG-FOUR-001
+8985,890000000044104,MG3,MG3,technical-copy
+8986,890000000044105,"Единый пулемёт под 7,62×51 мм. Высокий темп огня, лента на 50 патронов и штатные сошки. Открытый прицел.","Единый пулемёт под 7,62×51 мм. Высокий темп огня, лента на 50 патронов и штатные сошки. Открытый прицел.",manual-translation; JAZZ-WEAPON-MG-FOUR-001
+8987,890000000044106,"Лента MG4, 100 патронов","Лента MG4, 100 патронов",manual-translation; JAZZ-WEAPON-MG-FOUR-001
+8988,890000000044107,Оптический прицел MG4,Оптический прицел MG4,manual-translation; JAZZ-WEAPON-MG-FOUR-001
+8989,890000000044108,MG4,MG4,technical-copy
+8990,890000000044109,"Ручной пулемёт под 5,56×45 мм с ленточным питанием на 100 патронов. Штатный оптический прицел снимается вместе с рукояткой; сошки входят в комплектацию.","Ручной пулемёт под 5,56×45 мм с ленточным питанием на 100 патронов. Штатный оптический прицел снимается вместе с рукояткой; сошки входят в комплектацию.",manual-translation; JAZZ-WEAPON-MG-FOUR-001
+8991,890000000044110,"Лента MG5, 100 патронов","Лента MG5, 100 патронов",manual-translation; JAZZ-WEAPON-MG-FOUR-001
+8992,890000000044111,Оптический прицел MG5,Оптический прицел MG5,manual-translation; JAZZ-WEAPON-MG-FOUR-001
+8993,890000000044112,MG5,MG5,technical-copy
+8994,890000000044113,"Единый пулемёт под 7,62×51 мм с лентой на 100 патронов, передней рукояткой и сошками. На верхнее крепление устанавливается оптический прицел.","Единый пулемёт под 7,62×51 мм с лентой на 100 патронов, передней рукояткой и сошками. На верхнее крепление устанавливается оптический прицел.",manual-translation; JAZZ-WEAPON-MG-FOUR-001
+8995,890000000044114,"Лента Negev, 150 патронов","Лента Negev, 150 патронов",manual-translation; JAZZ-WEAPON-MG-FOUR-001
+8996,890000000044115,Negev,Negev,technical-copy
+8997,890000000044116,"Ручной пулемёт Negev под 5,56×45 мм. Лента на 150 патронов, передняя рукоятка и открытый прицел.","Ручной пулемёт Negev под 5,56×45 мм. Лента на 150 патронов, передняя рукоятка и открытый прицел.",manual-translation; JAZZ-WEAPON-MG-FOUR-001
+8998,890000000045101,Историческое боковое крепление K98,Историческое боковое крепление K98,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+8999,890000000045102,K98: глубокая модернизация,K98: глубокая модернизация,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9000,890000000045103,Меняет ложу и устанавливает верхнюю планку. Открывает современную оптику; прицел покупается отдельно. Калибр и ручное перезаряжание сохраняются.,Меняет ложу и устанавливает верхнюю планку. Открывает современную оптику; прицел покупается отдельно. Калибр и ручное перезаряжание сохраняются.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9001,890000000045104,Прицел ZF39 для K98,Прицел ZF39 для K98,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9002,890000000045105,Современный прицел K98,Современный прицел K98,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9003,890000000046101,84 мм M2,84 мм M2,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9004,890000000046102,84 мм M2 — выстрел,84 мм M2 — выстрел,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9005,890000000046103,Боеприпас для Карл Густав M2.,Боеприпас для Карл Густав M2.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9006,890000000046104,Карл Густав M2,Карл Густав M2,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9007,890000000046105,Карл Густав M2: 84 мм M2. Использует совместимые выстрелы; перезаряжается.,Карл Густав M2: 84 мм M2. Использует совместимые выстрелы; перезаряжается.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9008,890000000046106,43 мм ГМ-94,43 мм ГМ-94,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9009,890000000046107,43 мм ГМ-94 — выстрел,43 мм ГМ-94 — выстрел,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9010,890000000046108,Боеприпас для ГМ-94.,Боеприпас для ГМ-94.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9011,890000000046109,ГМ-94,ГМ-94,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9012,890000000046110,ГМ-94: 43 мм ГМ-94. Использует совместимые выстрелы; перезаряжается.,ГМ-94: 43 мм ГМ-94. Использует совместимые выстрелы; перезаряжается.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9013,890000000046111,HK69A1,HK69A1,technical-copy
+9014,890000000046112,HK69A1: 40 мм. Использует совместимые выстрелы; перезаряжается.,HK69A1: 40 мм. Использует совместимые выстрелы; перезаряжается.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9015,890000000046113,60 мм M1A1,60 мм M1A1,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9016,890000000046114,60 мм M1A1 — выстрел,60 мм M1A1 — выстрел,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9017,890000000046115,Боеприпас для M1A1 Bazooka.,Боеприпас для M1A1 Bazooka.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9018,890000000046116,M1A1 Bazooka,M1A1 Bazooka,technical-copy
+9019,890000000046117,M1A1 Bazooka: 60 мм M1A1. Использует совместимые выстрелы; перезаряжается.,M1A1 Bazooka: 60 мм M1A1. Использует совместимые выстрелы; перезаряжается.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9020,890000000046118,66 мм LAW,66 мм LAW,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9021,890000000046119,66 мм LAW — выстрел,66 мм LAW — выстрел,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9022,890000000046120,Боеприпас для M72 LAW.,Боеприпас для M72 LAW.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9024,890000000046122,M72 LAW: 66 мм LAW. Одноразовая труба со встроенным зарядом.,M72 LAW: 66 мм LAW. Одноразовая труба со встроенным зарядом.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9025,890000000046123,66 мм FLASH,66 мм FLASH,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9026,890000000046124,66 мм FLASH зажигательный,66 мм FLASH зажигательный,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9027,890000000046125,Боеприпас для M202 FLASH. Поджигает цели и землю.,Боеприпас для M202 FLASH. Поджигает цели и землю.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9028,890000000046126,M202 FLASH,M202 FLASH,technical-copy
+9029,890000000046127,M202 FLASH: 66 мм FLASH. Зажигательная пусковая установка. Собственный боезапас; поджигает цели и землю.,M202 FLASH: 66 мм FLASH. Зажигательная пусковая установка. Собственный боезапас; поджигает цели и землю.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9030,890000000046128,Выстрел Pzf 3,Выстрел Pzf 3,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9031,890000000046129,Выстрел Pzf 3 — выстрел,Выстрел Pzf 3 — выстрел,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9032,890000000046130,Боеприпас для Panzerfaust 3.,Боеприпас для Panzerfaust 3.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9033,890000000046131,Panzerfaust 3,Panzerfaust 3,technical-copy
+9034,890000000046132,Panzerfaust 3: Выстрел Pzf 3. Использует совместимые выстрелы; перезаряжается.,Panzerfaust 3: Выстрел Pzf 3. Использует совместимые выстрелы; перезаряжается.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9035,890000000046133,"72,5 мм РПГ-22","72,5 мм РПГ-22",manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9036,890000000046134,"72,5 мм РПГ-22 — выстрел","72,5 мм РПГ-22 — выстрел",manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9037,890000000046135,Боеприпас для РПГ-22.,Боеприпас для РПГ-22.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9038,890000000046136,РПГ-22,РПГ-22,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9039,890000000046137,"РПГ-22: 72,5 мм РПГ-22. Одноразовая труба со встроенным зарядом.","РПГ-22: 72,5 мм РПГ-22. Одноразовая труба со встроенным зарядом.",manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9040,890000000047101,Штатный ствол R870,Штатный ствол R870,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9041,890000000047102,Короткий ствол R870,Короткий ствол R870,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9042,890000000047103,Приклад R870,Приклад R870,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9043,890000000047104,Пистолетная рукоять R870,Пистолетная рукоять R870,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9044,890000000047105,Цевьё R870,Цевьё R870,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9045,890000000047106,R870: тактический комплект,R870: тактический комплект,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9046,890000000047107,КС-23,КС-23,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9047,890000000047108,КС-23. Собственный боезапас 23 мм.,КС-23. Собственный боезапас 23 мм.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9048,890000000047109,Mossberg 500 Cruiser,Mossberg 500 Cruiser,technical-copy
+9049,890000000047110,Mossberg 500 Cruiser. Дробовик 12-го калибра.,Mossberg 500 Cruiser. Дробовик 12-го калибра.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9050,890000000047111,Сайга-12,Сайга-12,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9051,890000000047112,Сайга-12. Дробовик 12-го калибра.,Сайга-12. Дробовик 12-го калибра.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9052,890000000047113,Winchester Model 1887,Winchester Model 1887,technical-copy
+9053,890000000047114,Winchester Model 1887. Дробовик 12-го калибра.,Winchester Model 1887. Дробовик 12-го калибра.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9054,890000000047115,"23 мм, картечь","23 мм, картечь",manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9057,890000000047118,Боеприпас КС-23. Несовместим с 12-м калибром.,Боеприпас КС-23. Несовместим с 12-м калибром.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9056,890000000047117,"23 мм, пуля","23 мм, пуля",manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9058,890000000047119,23 мм КС-23,23 мм КС-23,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9059,890000000048101,ВОГ-25,ВОГ-25,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9084,890000000048126,Фугасный.,Фугасный.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9061,890000000048103,ВОГ-25П,ВОГ-25П,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9062,890000000048104,Подскок после контакта и воздушный подрыв.,Подскок после контакта и воздушный подрыв.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9063,890000000048105,Гвоздь (7Г21),Гвоздь (7Г21),manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9078,890000000048120,Слезоточивый газ.,Слезоточивый газ.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9065,890000000048107,ВДГ-40,ВДГ-40,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9066,890000000048108,Дымовая завеса.,Дымовая завеса.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9067,890000000048109,M406,M406,technical-copy
+9069,890000000048111,M433 HEDP,M433 HEDP,technical-copy
+9082,890000000048124,Кумулятивный.,Кумулятивный.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9071,890000000048113,M576 — картечь,M576 — картечь,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9072,890000000048114,Направленное картечное поражение на короткой дистанции.,Направленное картечное поражение на короткой дистанции.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9073,890000000048115,M583A1,M583A1,technical-copy
+9074,890000000048116,Освещение без взрывного урона.,Освещение без взрывного урона.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9075,890000000048117,ВГМ93.100,ВГМ93.100,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9077,890000000048119,ВГМ93.400,ВГМ93.400,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9081,890000000048123,ПГ-7ВЛ,ПГ-7ВЛ,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9083,890000000048125,ОГ-7,ОГ-7,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9085,890000000048127,ТБГ-7,ТБГ-7,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9086,890000000048128,Термобарический: увеличенная зона поражения.,Термобарический: увеличенная зона поражения.,manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001
+9087,890000000048129,40 мм ВОГ (ГП-25),40 мм ВОГ (ГП-25),manual-translation; JAZZ-WEAPON-K98-LAUNCHERS-001

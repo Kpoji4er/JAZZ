@@ -55,10 +55,7 @@ function JAZZ_M14MigrateM21(weapon)
 	weapon.components = weapon.components or {}
 	weapon.components.Conversion = KIT
 	if weapon.components.Rail == "JAZZ_Rail_M21" then
-		weapon.components.Rail = nil
-	end
-	if (weapon.components.Scope or "") == "" then
-		weapon.components.Scope = ART
+		weapon.components.Rail = "JAZZ_Rail_M14"
 	end
 	weapon.class = "M14SAW"
 	if g_Classes and g_Classes.M14SAW then
@@ -73,12 +70,8 @@ function M14SAW:Setcomponents(components)
 end
 
 function M14SAW:SetWeaponComponent(slot, id, is_init)
-	local had_scope = self.components and (self.components.Scope or "") ~= ""
+	if slot == "Muzzle" and id and id ~= "" then return false end
 	FirearmBase.SetWeaponComponent(self, slot, id, is_init)
-	local kit = self.components and self.components.Conversion == KIT
-	if kit and slot == "Conversion" and not had_scope and (self.components.Scope or "") == "" then
-		FirearmBase.SetWeaponComponent(self, "Scope", ART, is_init)
-	end
 	JAZZ_M14ApplyPresentation(self)
 	if ObjModified then
 		ObjModified(self)

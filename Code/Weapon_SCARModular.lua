@@ -20,8 +20,9 @@ local function presentation(w)
     ancestors.AssaultRifle, ancestors.Carbine, ancestors.BattleRifle = nil, nil, nil
     ancestors[class] = true
     w.__ancestors = ancestors
-    w.AvailableAttacks = family == "SSR" and { "SingleShot" }
-        or { "SingleShot", "BurstFire", "AutoFire", class == "Carbine" and "RunAndGun_Carbine" or "JAZZ_TargetSweep" }
+    w.AvailableAttacks = family == "SSR" and { "SingleShot", "JAZZ_Salvo" }
+        or class == "Carbine" and { "SingleShot", "BurstFire", "AutoFire", "RunAndGun_Carbine", "JAZZ_TargetSweep" }
+        or { "SingleShot", "BurstFire", "AutoFire", "JAZZ_ManeuverAR", "JAZZ_ControllableBurst", "JAZZ_LargeAutoFire" }
     w.WeaponSizeClass = family == "SSR" and "Long" or barrel == "Short" and "Carbine" or "Long"
     local suffix = family == "SSR" and "SSR" or family .. "_" .. barrel
     w.Entity = "JAZZ_SCAR_" .. suffix
@@ -75,6 +76,22 @@ function SCAR:UpdateVisualObj(vis)
     FirearmBase.UpdateVisualObj(self, vis)
     local family, barrel = config(self)
     local parts = vis.parts or empty_table
+    -- Movable sight leaves are exported separately; their bases stay on the
+    -- receiver. Keep the same attachment through scope changes and reattach
+    -- after changing the host entity (caliber/barrel conversion).
+    local irons = parts.SCARIrons
+    if family == "L" and IsValidEntity("JAZZ_SCAR_L_Irons") then
+        if not IsValid(irons) then
+            irons = PlaceObject("AttachmentVisual")
+            irons:ChangeEntity("JAZZ_SCAR_L_Irons")
+            parts.SCARIrons = irons
+        end
+        vis:Attach(irons, vis:GetSpotBeginIndex("Barrel"))
+        irons:SetVisible((self.components.Scope or "") == "")
+    elseif IsValid(irons) then
+        DoneObject(irons)
+        parts.SCARIrons = nil
+    end
     if IsValid(parts.Magazine) then
         parts.Magazine:ChangeEntity("JAZZ_SCAR_" .. (family == "L" and "L" or "H") .. "_Magazine")
     end
@@ -95,5 +112,9 @@ function SCAR:UpdateVisualObj(vis)
     if IsValid(parts.Side) then
         parts.Side:SetAttachAxis(point(4096, 0, 0))
         parts.Side:SetAttachAngle(-5400)
+    end
+    if IsValid(parts.Under) then
+        -- The two native grip clamps have different heights above origin.
+        parts.Under:SetAttachOffset(point(0, 0, self.components.Under == "JAZZ_TacGrip" and 4 or 0))
     end
 end

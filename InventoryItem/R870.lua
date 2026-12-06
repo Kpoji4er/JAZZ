@@ -9,7 +9,7 @@ DefineClass.R870 = {
 	ScrapParts = 10,
 	RepairCost = 9,
 	Reliability = 85,
-	Icon = "Mod/e6L4ECj/WeaponIcons/R870.png",
+	Icon = "Mod/e6L4ECj/WeaponIcons/R870_Normal_Stock.png",
 	DisplayName = T(228456778686, --[[ModItemInventoryItemCompositeDef R870 DisplayName]] "R870"),
 	DisplayNamePlural = T(259673733542, --[[ModItemInventoryItemCompositeDef R870 DisplayNamePlural]] "R870"),
 	Description = T(273443322486, --[[ModItemInventoryItemCompositeDef R870 Description]] 'Классическое "американское" помповое гладкоствольное ружье в охотничьей комплектации с подствольным магазином, вмещающим достаточно маленьких и злых патронов 12 калибра. Охота? Самооборона? Массовые беспорядки? Возьмите Рем, он был для этого сделан.'),
@@ -34,49 +34,48 @@ DefineClass.R870 = {
 	BuckshotFalloffDamage = 15,
 	Noise = 37,
 	HandSlot = "TwoHanded",
-	Entity = "R870",
-	ComponentSlots = {
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Scope",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Reflex_Aimpoint5000",
-				"JAZZ_Reflex_Closed",
-				"JAZZ_Reflex_Open",
-				"JAZZ_Reflex_Eotech",
-				"JAZZ_Reflex_M68",
-				"JAZZ_CombatScope_2x",
-				"JAZZ_CombatScope_ACOG",
-				"JAZZ_NightScope",
-				"JAZZ_Scope_6x",
-				"JAZZ_Scope_12x",
-				"JAZZ_Scope_Scout",
-			},
-		}),
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Side",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Flashlight",
-				"JAZZ_FlashlightOff",
-				"JAZZ_LaserDot",
-			},
-		}),
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Side2",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_SpeedLoader",
-			},
-		}),
-	
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Rail",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Rail_R870",
-			},
-		}),
+	Entity = "JAZZ_R870_Body",
+	ComponentSlots = {PlaceObj('WeaponComponentSlot', {
+	'SlotType', "Conversion",
+	'CanBeEmpty', true,
+	'AvailableComponents', {
+		"JAZZ_R870_TacticalKit",
+	},
+}),
+PlaceObj('WeaponComponentSlot', {
+	'SlotType', "Barrel",
+	'AvailableComponents', {
+		"JAZZ_R870_Barrel",
+		"JAZZ_R870_BarrelShort",
+	},
+	'DefaultComponent', "JAZZ_R870_Barrel",
+}),
+PlaceObj('WeaponComponentSlot', {
+	'SlotType', "Stock",
+	'AvailableComponents', {
+		"JAZZ_R870_Stock",
+		"JAZZ_R870_PistolStock",
+	},
+	'DefaultComponent', "JAZZ_R870_Stock",
+}),
+PlaceObj('WeaponComponentSlot', {
+	'SlotType', "Handguard",
+	'Modifiable', false,
+	'AvailableComponents', {
+		"JAZZ_R870_Handguard",
+	},
+	'DefaultComponent', "JAZZ_R870_Handguard",
+}),
+PlaceObj('WeaponComponentSlot', {
+	'SlotType', "Scope",
+	'CanBeEmpty', true,
+	'AvailableComponents', {
+		"JAZZ_Reflex_Closed",
+		"JAZZ_Reflex_Eotech",
+		"JAZZ_Reflex_M68",
+		"JAZZ_CombatScope_2x",
+	},
+}),
 },
 	HolsterSlot = "Shoulder",
 	ModifyRightHandGrip = true,

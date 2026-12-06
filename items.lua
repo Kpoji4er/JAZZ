@@ -119,7 +119,7 @@ return {
 									'DisabledBackground', RGBA(255, 255, 255, 255),
 									'OnPress', function (self, gamepad)
 										if self.context.premium and PremiumPopupLogic() then return end
-										
+
 										local dlg = GetDialog(self)
 										dlg:SetFilter(self.context.id)
 									end,
@@ -159,14 +159,14 @@ return {
 											elseif not self.enabled and rawget(self, "lastIndex") then -- Set in for each
 												img = img .. "_last_2"
 											end
-											
+
 											self:SetImage(img)
 											rawset(self, "selected", selected)
-											
+
 											local paddings = selected and box(0, -3, 0 ,0) or empty_box
 											self:SetMargins(paddings)
 											--self.idLabel:SetMargins(selected and box(0, 0, 0, 0) or empty_box)
-											
+
 											local textStyle = "Hiring_Filter_"
 											if self.context.customBG then
 												textStyle = textStyle .. self.context.customBG .. "_"
@@ -324,12 +324,12 @@ return {
 											'name', "OnShortcut(self, shortcut, source, ...)",
 											'func', function (self, shortcut, source, ...)
 												--if GetMouseViaGamepadCtrl() then return end
-												
+
 												if shortcut == "RightThumbClick" then
 													self:SetInitialSelection()
 													return "break"
 												end
-												
+
 												return SnappingScrollArea.OnShortcut(self, shortcut, source, ...)
 											end,
 										}),
@@ -338,10 +338,10 @@ return {
 											'func', function (self, _, selection)
 												selection = selection and selection[1]
 												if not selection then return end
-												
+
 												local selectedMercWnd = self[selection]
 												if not selectedMercWnd then return end
-												
+
 												local browser = self:ResolveId("node")
 												browser:SetSelectedMerc(selectedMercWnd.context.session_id)
 											end,
@@ -438,20 +438,20 @@ return {
 										XContentTemplate.RespawnContent(self)
 										local context = self.context
 										if not context then return end
-										
+
 										local hireStatus = context.HireStatus
 										local func = HireStatusToUITextMap[hireStatus]
 										assert(func)
 										func(context, self.idInfoContainer)
-										
+
 										local kia = hireStatus == "Dead"
 										local mia = hireStatus == "MIA"
-										
+
 										self.idPortrait:SetImage(context.Portrait)
 										self.idPortrait:SetDesaturation((mia or kia) and 255 or 0)
 										self.idPortrait:SetTransparency(kia and 25 or 0)
 										self.idDead:SetVisible(kia)
-										
+
 										local dlg = GetDialog(self)
 										self.idPerksAndInventory:SetVisible(not dlg.show_bio)
 										self.idBio:SetVisible(dlg.show_bio)
@@ -462,7 +462,7 @@ return {
 										else
 											bioText:SetText(iconAppend .. T(606873920225, "<Bio>"))
 										end
-										
+
 										local specName = Presets.MercSpecializations.Default
 										specName = specName[context.Specialization]
 										specName = specName and specName.name
@@ -631,21 +631,21 @@ return {
 													if column == 2 then
 														column = 3 -- Skip one
 													end
-													
+
 													child.parent.idLineSep:SetGridHeight(columnSize)
-													
+
 													local row = ((i - 1) % columnSize) + 1
 													child:SetGridY(row)
 													child:SetGridX(column)
 													child:SetContext(item)
-													
+
 													child.idName:SetText(item.name)
 													child.idValue:SetText(item.value)
-													
+
 													local preset = Presets.MercStat.Default[item.id]
 													if not preset then return end
 													child.idIcon:SetImage(preset.Icon)
-													
+
 													if column == 1 then
 													--	child:SetMargins(box(0, 0, 20, 0))
 													end
@@ -1072,7 +1072,7 @@ return {
 											if not gv_InitialHiringDone then
 												self.idPDACloseOrBackTab:SetText(T(476547188462, "Start"))
 											end
-											
+
 											local dismissButton = self.ididDismiss
 											if dismissButton then
 												dismissButton.GetRolloverAnchor = function()
@@ -1085,11 +1085,11 @@ return {
 													return T(175457184875, "You can't dismiss mercs during an ongoing conflict.")
 												end
 											end
-											
+
 											local contactButton = self.ididContact
 											if contactButton then
 												local selectedMerc = self:ResolveId("node").selected_merc
-											
+
 												contactButton.GetRolloverAnchor = function()
 													return "center-top"
 												end
@@ -1121,16 +1121,16 @@ return {
 							if not IsKindOf(content, "PDABrowser") then return end
 							content = content.idBrowserContent
 							if not IsKindOf(content, "PDAAIMBrowser") then return end
-							
+
 							local id = content.selected_merc
 							if not id then return "disabled" end
-							
+
 							local enabled = MercCanContact(gv_UnitData[id])
 							if not enabled then return "hidden" end
 							if enabled == "disabled" then
 								return "disabled"
 							end
-							
+
 							return "enabled"
 						end,
 						'OnAction', function (self, host, source, ...)
@@ -1138,7 +1138,7 @@ return {
 							if not IsKindOf(content, "PDABrowser") then return end
 							content = content.idBrowserContent
 							if not IsKindOf(content, "PDAAIMBrowser") then return end
-							
+
 							local mercId = content.selected_merc
 							StartMercChat(mercId)
 						end,
@@ -1156,19 +1156,19 @@ return {
 							if not IsKindOf(content, "PDABrowser") then return end
 							content = content.idBrowserContent
 							if not IsKindOf(content, "PDAAIMBrowser") then return end
-							
+
 							local id = content.selected_merc
 							if not id then return "hidden" end
 							local merc = gv_UnitData[id]
 							if merc.HireStatus ~= "Hired" then return "hidden" end
 							if not merc.HiredUntil then return "hidden" end
-							
+
 							local remainingTime = merc.HiredUntil - Game.CampaignTime
 							local daysLeft = remainingTime / const.Scale.day
 							if daysLeft <= 1 then return "hidden" end
-							
+
 							if g_Combat then return "disabled" end
-							
+
 							return "enabled"
 						end,
 						'OnAction', function (self, host, source, ...)
@@ -1176,7 +1176,7 @@ return {
 							if not IsKindOf(content, "PDABrowser") then return end
 							content = content.idBrowserContent
 							if not IsKindOf(content, "PDAAIMBrowser") then return end
-							
+
 							local mercId = content.selected_merc
 							DismissMerc(mercId)
 						end,
@@ -1192,7 +1192,7 @@ return {
 							if not IsKindOf(content, "PDABrowser") then return end
 							content = content.idBrowserContent
 							if not IsKindOf(content, "PDAAIMBrowser") then return end
-							
+
 							return content.show_bio and "hidden" or "enabled"
 						end,
 						'OnAction', function (self, host, source, ...)
@@ -1200,7 +1200,7 @@ return {
 							if not IsKindOf(content, "PDABrowser") then return end
 							content = content.idBrowserContent
 							if not IsKindOf(content, "PDAAIMBrowser") then return end
-							
+
 							content.show_bio = true
 							AIMBrowserSection = "bio"
 							ObjModified(gv_UnitData[content.selected_merc])
@@ -1217,7 +1217,7 @@ return {
 							if not IsKindOf(content, "PDABrowser") then return end
 							content = content.idBrowserContent
 							if not IsKindOf(content, "PDAAIMBrowser") then return end
-							
+
 							return content.show_bio and "enabled" or "hidden"
 						end,
 						'OnAction', function (self, host, source, ...)
@@ -1225,7 +1225,7 @@ return {
 							if not IsKindOf(content, "PDABrowser") then return end
 							content = content.idBrowserContent
 							if not IsKindOf(content, "PDAAIMBrowser") then return end
-							
+
 							content.show_bio = false
 							AIMBrowserSection = "loadout"
 							ObjModified(gv_UnitData[content.selected_merc])
@@ -1247,7 +1247,7 @@ return {
 							if not IsKindOf(content, "PDABrowser") then return end
 							content = content.idBrowserContent
 							if not IsKindOf(content, "PDAAIMBrowser") or not content.idMercData then return end
-							
+
 							local scroll = false
 							if content.show_bio then
 								scroll = content.idMercData:ResolveId("idBioContent")
@@ -1255,7 +1255,7 @@ return {
 								scroll = content.idMercData:ResolveId("idPerkAndInventoryContent")
 							end
 							if not scroll then return end
-							
+
 							scroll:ScrollUp()
 						end,
 					}),
@@ -1274,7 +1274,7 @@ return {
 							if not IsKindOf(content, "PDABrowser") then return end
 							content = content.idBrowserContent
 							if not IsKindOf(content, "PDAAIMBrowser") or not content.idMercData then return end
-							
+
 							local scroll = false
 							if content.show_bio then
 								scroll = content.idMercData:ResolveId("idBioContent")
@@ -1282,7 +1282,7 @@ return {
 								scroll = content.idMercData:ResolveId("idPerkAndInventoryContent")
 							end
 							if not scroll then return end
-							
+
 							scroll:ScrollDown()
 						end,
 					}),
@@ -1386,7 +1386,7 @@ return {
 								'DisabledBackground', RGBA(255, 255, 255, 255),
 								'OnPress', function (self, gamepad)
 									if self.context.premium and PremiumPopupLogic() then return end
-									
+
 									local dlg = GetDialog(self)
 									dlg:SetFilter(self.context.id)
 								end,
@@ -1426,14 +1426,14 @@ return {
 										elseif not self.enabled and rawget(self, "lastIndex") then -- Set in for each
 											img = img .. "_last_2"
 										end
-										
+
 										self:SetImage(img)
 										rawset(self, "selected", selected)
-										
+
 										local paddings = selected and box(0, -3, 0 ,0) or empty_box
 										self:SetMargins(paddings)
 										--self.idLabel:SetMargins(selected and box(0, 0, 0, 0) or empty_box)
-										
+
 										local textStyle = "Hiring_Filter_"
 										if self.context.customBG then
 											textStyle = textStyle .. self.context.customBG .. "_"
@@ -1605,12 +1605,12 @@ return {
 										'name', "OnShortcut(self, shortcut, source, ...)",
 										'func', function (self, shortcut, source, ...)
 											--if GetMouseViaGamepadCtrl() then return end
-											
+
 											if shortcut == "RightThumbClick" then
 												self:SetInitialSelection()
 												return "break"
 											end
-											
+
 											return SnappingScrollArea.OnShortcut(self, shortcut, source, ...)
 										end,
 									}),
@@ -1619,10 +1619,10 @@ return {
 										'func', function (self, _, selection)
 											selection = selection and selection[1]
 											if not selection then return end
-											
+
 											local selectedMercWnd = self[selection]
 											if not selectedMercWnd then return end
-											
+
 											local browser = self:ResolveId("node")
 											browser:SetSelectedMerc(selectedMercWnd.context.session_id)
 										end,
@@ -1729,7 +1729,7 @@ return {
 									XContentTemplate.RespawnContent(self)
 									local context = self.context
 									if not context then return end
-									
+
 									local hireStatus = context.HireStatus
 									local func = HireStatusToUITextMap[hireStatus]
 									assert(func)
@@ -1746,15 +1746,15 @@ return {
 										info.idText.idValue:SetRolloverText(false)
 										info.idText.idValue:SetRolloverTitle(false)
 									end
-									
+
 									local kia = hireStatus == "Dead"
 									local mia = hireStatus == "MIA"
-									
+
 									self.idPortrait:SetImage(context.Portrait)
 									self.idPortrait:SetDesaturation((mia or kia) and 255 or 0)
 									self.idPortrait:SetTransparency(kia and 25 or 0)
 									self.idDead:SetVisible(kia)
-									
+
 									local dlg = GetDialog(self)
 									self.idPerksAndInventory:SetVisible(not dlg.show_bio)
 									self.idBio:SetVisible(dlg.show_bio)
@@ -1765,7 +1765,7 @@ return {
 									else
 										bioText:SetText(iconAppend .. T(606873920225, "<Bio>"))
 									end
-									
+
 									local specName = Presets.MercSpecializations.Default
 									specName = specName[context.Specialization]
 									specName = specName and specName.name
@@ -1970,21 +1970,21 @@ return {
 												if column == 2 then
 													column = 3 -- Skip one
 												end
-												
+
 												child.parent.idLineSep:SetGridHeight(columnSize)
-												
+
 												local row = ((i - 1) % columnSize) + 1
 												child:SetGridY(row)
 												child:SetGridX(column)
 												child:SetContext(item)
-												
+
 												child.idName:SetText(item.name)
 												child.idValue:SetText(item.value)
-												
+
 												local preset = Presets.MercStat.Default[item.id]
 												if not preset then return end
 												child.idIcon:SetImage(preset.Icon)
-												
+
 												if column == 1 then
 												--	child:SetMargins(box(0, 0, 20, 0))
 												end
@@ -2377,7 +2377,7 @@ return {
 										if not gv_InitialHiringDone then
 											self.idPDACloseOrBackTab:SetText(T(476547188462, "Start"))
 										end
-										
+
 										local dismissButton = self.ididDismiss
 										if dismissButton then
 											dismissButton.GetRolloverAnchor = function()
@@ -2390,11 +2390,11 @@ return {
 												return T(175457184875, "You can't dismiss mercs during an ongoing conflict.")
 											end
 										end
-										
+
 										local contactButton = self.ididContact
 										if contactButton then
 											local selectedMerc = self:ResolveId("node").selected_merc
-										
+
 											contactButton.GetRolloverAnchor = function()
 												return "center-top"
 											end
@@ -2426,16 +2426,16 @@ return {
 						if not IsKindOf(content, "PDABrowser") then return end
 						content = content.idBrowserContent
 						if not IsKindOf(content, "PDAAIMEBrowser") then return end
-						
+
 						local id = content.selected_merc
 						if not id then return "disabled" end
-						
+
 						local enabled = MercCanContact(gv_UnitData[id])
 						if not enabled then return "hidden" end
 						if enabled == "disabled" then
 							return "disabled"
 						end
-						
+
 						return "enabled"
 					end,
 					'OnAction', function (self, host, source, ...)
@@ -2443,7 +2443,7 @@ return {
 						if not IsKindOf(content, "PDABrowser") then return end
 						content = content.idBrowserContent
 						if not IsKindOf(content, "PDAAIMEBrowser") then return end
-						
+
 						local mercId = content.selected_merc
 						StartMercChat(mercId)
 					end,
@@ -2461,19 +2461,19 @@ return {
 						if not IsKindOf(content, "PDABrowser") then return end
 						content = content.idBrowserContent
 						if not IsKindOf(content, "PDAAIMEBrowser") then return end
-						
+
 						local id = content.selected_merc
 						if not id then return "hidden" end
 						local merc = gv_UnitData[id]
 						if merc.HireStatus ~= "Hired" then return "hidden" end
 						if not merc.HiredUntil then return "hidden" end
-						
+
 						local remainingTime = merc.HiredUntil - Game.CampaignTime
 						local daysLeft = remainingTime / const.Scale.day
 						if daysLeft <= 1 then return "hidden" end
-						
+
 						if g_Combat then return "disabled" end
-						
+
 						return "enabled"
 					end,
 					'OnAction', function (self, host, source, ...)
@@ -2481,7 +2481,7 @@ return {
 						if not IsKindOf(content, "PDABrowser") then return end
 						content = content.idBrowserContent
 						if not IsKindOf(content, "PDAAIMEBrowser") then return end
-						
+
 						local mercId = content.selected_merc
 						DismissMerc(mercId)
 					end,
@@ -2497,7 +2497,7 @@ return {
 						if not IsKindOf(content, "PDABrowser") then return end
 						content = content.idBrowserContent
 						if not IsKindOf(content, "PDAAIMEBrowser") then return end
-						
+
 						return content.show_bio and "hidden" or "enabled"
 					end,
 					'OnAction', function (self, host, source, ...)
@@ -2505,7 +2505,7 @@ return {
 						if not IsKindOf(content, "PDABrowser") then return end
 						content = content.idBrowserContent
 						if not IsKindOf(content, "PDAAIMEBrowser") then return end
-						
+
 						content.show_bio = true
 						AIMBrowserSection = "bio"
 						ObjModified(gv_UnitData[content.selected_merc])
@@ -2522,7 +2522,7 @@ return {
 						if not IsKindOf(content, "PDABrowser") then return end
 						content = content.idBrowserContent
 						if not IsKindOf(content, "PDAAIMEBrowser") then return end
-						
+
 						return content.show_bio and "enabled" or "hidden"
 					end,
 					'OnAction', function (self, host, source, ...)
@@ -2530,7 +2530,7 @@ return {
 						if not IsKindOf(content, "PDABrowser") then return end
 						content = content.idBrowserContent
 						if not IsKindOf(content, "PDAAIMEBrowser") then return end
-						
+
 						content.show_bio = false
 						AIMBrowserSection = "loadout"
 						ObjModified(gv_UnitData[content.selected_merc])
@@ -2552,7 +2552,7 @@ return {
 						if not IsKindOf(content, "PDABrowser") then return end
 						content = content.idBrowserContent
 						if not IsKindOf(content, "PDAAIMEBrowser") or not content.idMercData then return end
-						
+
 						local scroll = false
 						if content.show_bio then
 							scroll = content.idMercData:ResolveId("idBioContent")
@@ -2560,7 +2560,7 @@ return {
 							scroll = content.idMercData:ResolveId("idPerkAndInventoryContent")
 						end
 						if not scroll then return end
-						
+
 						scroll:ScrollUp()
 					end,
 				}),
@@ -2579,7 +2579,7 @@ return {
 						if not IsKindOf(content, "PDABrowser") then return end
 						content = content.idBrowserContent
 						if not IsKindOf(content, "PDAAIMEBrowser") or not content.idMercData then return end
-						
+
 						local scroll = false
 						if content.show_bio then
 							scroll = content.idMercData:ResolveId("idBioContent")
@@ -2587,7 +2587,7 @@ return {
 							scroll = content.idMercData:ResolveId("idPerkAndInventoryContent")
 						end
 						if not scroll then return end
-						
+
 						scroll:ScrollDown()
 					end,
 				}),
@@ -2690,7 +2690,7 @@ return {
 								'DisabledBackground', RGBA(255, 255, 255, 255),
 								'OnPress', function (self, gamepad)
 									if self.context.premium and PremiumPopupLogic() then return end
-									
+
 									local dlg = GetDialog(self)
 									dlg:SetFilter(self.context.id)
 								end,
@@ -2730,14 +2730,14 @@ return {
 										elseif not self.enabled and rawget(self, "lastIndex") then -- Set in for each
 											img = img .. "_last_2"
 										end
-										
+
 										self:SetImage(img)
 										rawset(self, "selected", selected)
-										
+
 										local paddings = selected and box(0, -3, 0 ,0) or empty_box
 										self:SetMargins(paddings)
 										--self.idLabel:SetMargins(selected and box(0, 0, 0, 0) or empty_box)
-										
+
 										local textStyle = "Hiring_Filter_"
 										if self.context.customBG then
 											textStyle = textStyle .. self.context.customBG .. "_"
@@ -2968,12 +2968,12 @@ return {
 										'name', "OnShortcut(self, shortcut, source, ...)",
 										'func', function (self, shortcut, source, ...)
 											--if GetMouseViaGamepadCtrl() then return end
-											
+
 											if shortcut == "RightThumbClick" then
 												self:SetInitialSelection()
 												return "break"
 											end
-											
+
 											return SnappingScrollArea.OnShortcut(self, shortcut, source, ...)
 										end,
 									}),
@@ -2982,10 +2982,10 @@ return {
 										'func', function (self, _, selection)
 											selection = selection and selection[1]
 											if not selection then return end
-											
+
 											local selectedMercWnd = self[selection]
 											if not selectedMercWnd then return end
-											
+
 											local browser = self:ResolveId("node")
 											browser:SetSelectedMerc(selectedMercWnd.context.session_id)
 										end,
@@ -3092,7 +3092,7 @@ return {
 									XContentTemplate.RespawnContent(self)
 									local context = self.context
 									if not context then return end
-									
+
 									local hireStatus = context.HireStatus
 									local func = HireStatusToUITextMap[hireStatus]
 									assert(func)
@@ -3109,15 +3109,15 @@ return {
 										info.idText.idValue:SetRolloverText(false)
 										info.idText.idValue:SetRolloverTitle(false)
 									end
-									
+
 									local kia = hireStatus == "Dead"
 									local mia = hireStatus == "MIA"
-									
+
 									self.idPortrait:SetImage(context.Portrait)
 									self.idPortrait:SetDesaturation((mia or kia) and 255 or 0)
 									self.idPortrait:SetTransparency(kia and 25 or 0)
 									self.idDead:SetVisible(kia)
-									
+
 									local dlg = GetDialog(self)
 									self.idPerksAndInventory:SetVisible(not dlg.show_bio)
 									self.idBio:SetVisible(dlg.show_bio)
@@ -3128,7 +3128,7 @@ return {
 									else
 										bioText:SetText(iconAppend .. T(606873920225, "<Bio>"))
 									end
-									
+
 									local specName = Presets.MercSpecializations.Default
 									specName = specName[context.Specialization]
 									specName = specName and specName.name
@@ -3333,21 +3333,21 @@ return {
 												if column == 2 then
 													column = 3 -- Skip one
 												end
-												
+
 												child.parent.idLineSep:SetGridHeight(columnSize)
-												
+
 												local row = ((i - 1) % columnSize) + 1
 												child:SetGridY(row)
 												child:SetGridX(column)
 												child:SetContext(item)
-												
+
 												child.idName:SetText(item.name)
 												child.idValue:SetText(item.value)
-												
+
 												local preset = Presets.MercStat.Default[item.id]
 												if not preset then return end
 												child.idIcon:SetImage(preset.Icon)
-												
+
 												if column == 1 then
 												--	child:SetMargins(box(0, 0, 20, 0))
 												end
@@ -3776,7 +3776,7 @@ return {
 										if not gv_InitialHiringDone then
 											self.idPDACloseOrBackTab:SetText(T(476547188462, "Start"))
 										end
-										
+
 										local dismissButton = self.ididDismiss
 										if dismissButton then
 											dismissButton.GetRolloverAnchor = function()
@@ -3789,11 +3789,11 @@ return {
 												return T(175457184875, "You can't dismiss mercs during an ongoing conflict.")
 											end
 										end
-										
+
 										local contactButton = self.ididContact
 										if contactButton then
 											local selectedMerc = self:ResolveId("node").selected_merc
-										
+
 											contactButton.GetRolloverAnchor = function()
 												return "center-top"
 											end
@@ -3827,7 +3827,7 @@ return {
 						if not IsKindOf(content, "PDABrowser") then return end
 						content = content.idBrowserContent
 						if not IsKindOf(content, "PDAMERCBrowser") then return end
-						
+
 						local canPay = rawget(_G, "JAZZ_MERC_CanPayAccount")
 						if type(canPay) == "function" then
 							return canPay() and "enabled" or "hidden"
@@ -3843,7 +3843,7 @@ return {
 						if not IsKindOf(content, "PDABrowser") then return end
 						content = content.idBrowserContent
 						if not IsKindOf(content, "PDAMERCBrowser") then return end
-						
+
 						local pay = rawget(_G, "JAZZ_MERC_PayAccount")
 						if type(pay) ~= "function" then
 							return
@@ -3873,16 +3873,16 @@ return {
 						if not IsKindOf(content, "PDABrowser") then return end
 						content = content.idBrowserContent
 						if not IsKindOf(content, "PDAMERCBrowser") then return end
-						
+
 						local id = content.selected_merc
 						if not id then return "disabled" end
-						
+
 						local enabled = MercCanContact(gv_UnitData[id])
 						if not enabled then return "hidden" end
 						if enabled == "disabled" then
 							return "disabled"
 						end
-						
+
 						return "enabled"
 					end,
 					'OnAction', function (self, host, source, ...)
@@ -3890,7 +3890,7 @@ return {
 						if not IsKindOf(content, "PDABrowser") then return end
 						content = content.idBrowserContent
 						if not IsKindOf(content, "PDAMERCBrowser") then return end
-						
+
 						local mercId = content.selected_merc
 						StartMercChat(mercId)
 					end,
@@ -3908,19 +3908,19 @@ return {
 						if not IsKindOf(content, "PDABrowser") then return end
 						content = content.idBrowserContent
 						if not IsKindOf(content, "PDAMERCBrowser") then return end
-						
+
 						local id = content.selected_merc
 						if not id then return "hidden" end
 						local merc = gv_UnitData[id]
 						if merc.HireStatus ~= "Hired" then return "hidden" end
 						if not merc.HiredUntil then return "hidden" end
-						
+
 						local remainingTime = merc.HiredUntil - Game.CampaignTime
 						local daysLeft = remainingTime / const.Scale.day
 						if daysLeft <= 1 then return "hidden" end
-						
+
 						if g_Combat then return "disabled" end
-						
+
 						return "enabled"
 					end,
 					'OnAction', function (self, host, source, ...)
@@ -3928,7 +3928,7 @@ return {
 						if not IsKindOf(content, "PDABrowser") then return end
 						content = content.idBrowserContent
 						if not IsKindOf(content, "PDAMERCBrowser") then return end
-						
+
 						local mercId = content.selected_merc
 						DismissMerc(mercId)
 					end,
@@ -3944,7 +3944,7 @@ return {
 						if not IsKindOf(content, "PDABrowser") then return end
 						content = content.idBrowserContent
 						if not IsKindOf(content, "PDAMERCBrowser") then return end
-						
+
 						return content.show_bio and "hidden" or "enabled"
 					end,
 					'OnAction', function (self, host, source, ...)
@@ -3952,7 +3952,7 @@ return {
 						if not IsKindOf(content, "PDABrowser") then return end
 						content = content.idBrowserContent
 						if not IsKindOf(content, "PDAMERCBrowser") then return end
-						
+
 						content.show_bio = true
 						AIMBrowserSection = "bio"
 						ObjModified(gv_UnitData[content.selected_merc])
@@ -3969,7 +3969,7 @@ return {
 						if not IsKindOf(content, "PDABrowser") then return end
 						content = content.idBrowserContent
 						if not IsKindOf(content, "PDAMERCBrowser") then return end
-						
+
 						return content.show_bio and "enabled" or "hidden"
 					end,
 					'OnAction', function (self, host, source, ...)
@@ -3977,7 +3977,7 @@ return {
 						if not IsKindOf(content, "PDABrowser") then return end
 						content = content.idBrowserContent
 						if not IsKindOf(content, "PDAMERCBrowser") then return end
-						
+
 						content.show_bio = false
 						AIMBrowserSection = "loadout"
 						ObjModified(gv_UnitData[content.selected_merc])
@@ -3999,7 +3999,7 @@ return {
 						if not IsKindOf(content, "PDABrowser") then return end
 						content = content.idBrowserContent
 						if not IsKindOf(content, "PDAMERCBrowser") or not content.idMercData then return end
-						
+
 						local scroll = false
 						if content.show_bio then
 							scroll = content.idMercData:ResolveId("idBioContent")
@@ -4007,7 +4007,7 @@ return {
 							scroll = content.idMercData:ResolveId("idPerkAndInventoryContent")
 						end
 						if not scroll then return end
-						
+
 						scroll:ScrollUp()
 					end,
 				}),
@@ -4026,7 +4026,7 @@ return {
 						if not IsKindOf(content, "PDABrowser") then return end
 						content = content.idBrowserContent
 						if not IsKindOf(content, "PDAMERCBrowser") or not content.idMercData then return end
-						
+
 						local scroll = false
 						if content.show_bio then
 							scroll = content.idMercData:ResolveId("idBioContent")
@@ -4034,7 +4034,7 @@ return {
 							scroll = content.idMercData:ResolveId("idPerkAndInventoryContent")
 						end
 						if not scroll then return end
-						
+
 						scroll:ScrollDown()
 					end,
 				}),
@@ -5573,7 +5573,21 @@ return {
 						group = "Default",
 						id = "JAZZ_Caliber_Flare",
 					}),
-					}),
+
+PlaceObj("ModItemCaliber",{id="JAZZ_Caliber_127x55",group="Default",ImpactForce=3,SortKey=1,Name=T(890000000043105,"12,7×55 мм СЦ-130")}),
+
+PlaceObj("ModItemFolder",{"name","Launcher calibers"},{PlaceObj("ModItemCaliber",{id="JAZZ_Caliber_CarlGustafM2",group="Default",Name=T(890000000046101,"84 мм M2")}),
+PlaceObj("ModItemCaliber",{id="JAZZ_Caliber_GM94",group="Default",Name=T(890000000046106,"43 мм ГМ-94")}),
+PlaceObj("ModItemCaliber",{id="JAZZ_Caliber_M1A1Bazooka",group="Default",Name=T(890000000046113,"60 мм M1A1")}),
+PlaceObj("ModItemCaliber",{id="JAZZ_Caliber_M72LAW",group="Default",Name=T(890000000046118,"66 мм LAW")}),
+PlaceObj("ModItemCaliber",{id="JAZZ_Caliber_M202FLASH",group="Default",Name=T(890000000046123,"66 мм FLASH")}),
+PlaceObj("ModItemCaliber",{id="JAZZ_Caliber_Panzerfaust3",group="Default",Name=T(890000000046128,"Выстрел Pzf 3")}),
+PlaceObj("ModItemCaliber",{id="JAZZ_Caliber_RPG22",group="Default",Name=T(890000000046133,"72,5 мм РПГ-22")})}),
+
+PlaceObj("ModItemFolder",{"name","Shotgun calibers"},{PlaceObj("ModItemCaliber",{id="JAZZ_Caliber_23mm",group="Default",Name=T(890000000047119,"23 мм КС-23")})}),
+
+PlaceObj("ModItemFolder",{"name","GP-25 caliber"},{PlaceObj("ModItemCaliber",{id="JAZZ_Caliber_GP25",group="Default",Name=T(890000000048129,"40 мм ВОГ (ГП-25)")})}),
+}),
 				}),
 			PlaceObj('ModItemFolder', {
 				'name', "BobbyRay",
@@ -10504,39 +10518,7 @@ return {
 					'Noise', 0,
 					'aoeType', "smoke",
 				}),
-				PlaceObj('ModItemInventoryItemCompositeDef', {
-					'Group', "Ammo - Ordnance",
-					'Id', "Warhead_Frag",
-					'object_class', "Ordnance",
-					'Icon', "UI/Icons/Items/warhead_frag",
-					'DisplayName', T(938082134003, --[[ModItemInventoryItemCompositeDef Warhead_Frag DisplayName]] "ПГ-7В"),
-					'DisplayNamePlural', T(520121604271, --[[ModItemInventoryItemCompositeDef Warhead_Frag DisplayNamePlural]] "ПГ-7В"),
-					'Description', T(340753503694, --[[ModItemInventoryItemCompositeDef Warhead_Frag Description]] "Кумулятивный боеприпас для реактивных гранатометов."),
-					'AdditionalHint', T(944051778480, --[[ModItemInventoryItemCompositeDef Warhead_Frag AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> В центре взрыва накладывает «Горение» и «Вне укрытия»\n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> В радиусе взрыва накладывает «Вне укрытия»"),
-					'Cost', 900,
-					'CanAppearInShop', true,
-					'Tier', 2,
-					'MaxStock', 6,
-					'RestockWeight', 30,
-					'CategoryPair', "Ordnance",
-					'MaxStacks', 1,
-					'CenterObjDamageMod', 500,
-					'CenterAppliedEffects', {
-						"Burning",
-						"Exposed",
-					},
-					'AreaOfEffect', 2,
-					'AreaUnitDamageMod', 70,
-					'AreaAppliedEffects', {
-						"Exposed",
-					},
-					'PenetrationClass', 4,
-					'coneShaped', true,
-					'DeathType', "BlowUp",
-					'Caliber', "JAZZ_Caliber_Warhead",
-					'BaseDamage', 150,
-					'Noise', 100,
-				}),
+				PlaceObj("ModItemInventoryItemCompositeDef",{"Id","Warhead_Frag","Group","JAZZ - Launcher ammunition","object_class","Ordnance","Icon","UI/Icons/Items/warhead_frag","DisplayName",T(890000000048121,"ПГ-7В"),"DisplayNamePlural",T(890000000048121,"ПГ-7В"),"Description",T(890000000048122,"Кумулятивный."),"Caliber","JAZZ_Caliber_Warhead","colorStyle","JAZZ_Ammo_Smoke","Cost",900,"CanAppearInShop",true,"Tier",3,"RestockWeight",25,"MaxStock",4,"CategoryPair","Ordnance","MaxStacks",1,"BaseDamage",150,"PenetrationClass",4,"AreaOfEffect",2,"CenterUnitDamageMod",100,"AreaUnitDamageMod",80,"CenterObjDamageMod",500,"AreaObjDamageMod",100,"CenterAppliedEffects",{"Exposed"},"AreaAppliedEffects",{"Exposed"},"BurnGround",false,"aoeType","none","coneShaped",true,"DeathType","BlowUp","Noise",70,"CanBounce",false,"Entity","WeaponAttA_GrenadeRPG"}),
 				PlaceObj('ModItemInventoryItemCompositeDef', {
 					'Group', "Ammo - Ordnance",
 					'Id', "JAZZ_AMMO_40mmFlashbangGrenade",
@@ -10570,37 +10552,36 @@ return {
 					'Noise', 5,
 					'Entity', "Weapon_MilkorMGL_Shell",
 				}),
-				PlaceObj('ModItemInventoryItemCompositeDef', {
-					'Group', "Ammo - Ordnance",
-					'Id', "JAZZ_AMMO_40mmFragGrenade",
-					'object_class', "Ordnance",
-					'Icon', "UI/Icons/Items/40mm_frag_grenade",
-					'DisplayName', T(553319203791, --[[ModItemInventoryItemCompositeDef JAZZ_AMMO_40mmFragGrenade DisplayName]] "40-мм о/ф граната"),
-					'DisplayNamePlural', T(972658646505, --[[ModItemInventoryItemCompositeDef JAZZ_AMMO_40mmFragGrenade DisplayNamePlural]] "40-мм о/ф гранаты"),
-					'colorStyle', "AmmoBasicColor",
-					'Description', T(205133319221, --[[ModItemInventoryItemCompositeDef JAZZ_AMMO_40mmFragGrenade Description]] "Осколочно-фугасный боеприпас для гранатометов калибра 40 мм."),
-					'AdditionalHint', T(231013791244, --[[ModItemInventoryItemCompositeDef JAZZ_AMMO_40mmFragGrenade AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> В центре взрыва вызывает у целей <color EmStyle>кровотечение</color>"),
-					'Cost', 2400,
-					'CanAppearInShop', true,
-					'Tier', 2,
-					'MaxStock', 5,
-					'RestockWeight', 35,
-					'CategoryPair', "Ordnance",
-					'MaxStacks', 6,
-					'CenterUnitDamageMod', 130,
-					'CenterObjDamageMod', 500,
-					'CenterAppliedEffects', {
-						"Exposed",
-					},
-					'AreaUnitDamageMod', 80,
-					'AreaObjDamageMod', 500,
-					'PenetrationClass', 3,
-					'DeathType', "BlowUp",
-					'Caliber', "JAZZ_Caliber_40mmGrenade",
-					'BaseDamage', 80,
-					'Entity', "Weapon_MilkorMGL_Shell",
-				}),
-				}),
+				PlaceObj("ModItemInventoryItemCompositeDef",{"Id","JAZZ_AMMO_40mmFragGrenade","Group","JAZZ - Launcher ammunition","object_class","Ordnance","Icon","UI/Icons/Items/40mm_frag_grenade","DisplayName",T(890000000048109,"M406"),"DisplayNamePlural",T(890000000048109,"M406"),"Description",T(890000000048110,"Фугасный."),"Caliber","JAZZ_Caliber_40mmGrenade","colorStyle","JAZZ_Ammo_HE","Cost",2400,"CanAppearInShop",true,"Tier",2,"RestockWeight",25,"MaxStock",4,"CategoryPair","Ordnance","MaxStacks",6,"BaseDamage",80,"PenetrationClass",3,"AreaOfEffect",2,"CenterUnitDamageMod",100,"AreaUnitDamageMod",80,"CenterObjDamageMod",100,"AreaObjDamageMod",100,"CenterAppliedEffects",{"Exposed"},"AreaAppliedEffects",{"Exposed"},"BurnGround",false,"aoeType","none","coneShaped",false,"DeathType","BlowUp","Noise",70,"CanBounce",false,"Entity","Weapon_MilkorMGL_Shell"}),
+
+PlaceObj("ModItemFolder",{"name","12.7x55"},{PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"JAZZ_AMMO_127x55_STs130",'Group',"JAZZ - Ammo",
+	'MaxStacks', 30,
+	'object_class', "Ammo",
+	'Icon', "UI/Icons/Items/50bmg_basic",
+	'DisplayName', T(890000000043106,"12,7×55 мм, СЦ-130"),
+	'DisplayNamePlural', T(890000000043106,"12,7×55 мм, СЦ-130"),
+	'colorStyle', "AmmoBasicColor",
+	'Description', T(890000000043107,"Дозвуковой патрон для винтовки ВКС «Выхлоп». Несовместим с оружием под .50 BMG."),
+	'Cost', 3000,
+	'CanAppearInShop', false,
+	'Tier', 5,
+	'MaxStock', 2,
+	'RestockWeight', 0,
+	'CategoryPair', "50BMG",
+	'ShopStackSize', 5,
+	'Caliber', "JAZZ_Caliber_127x55",
+	'Modifications', {
+		PlaceObj('CaliberModification', {
+			mod_mul = 2000,
+			target_prop = "PenetrationClass",
+		}),
+		PlaceObj('CaliberModification', {
+			mod_add = 0,
+			target_prop = "PenetrationBonus",
+		}),
+	},
+})}),
+}),
 			PlaceObj('ModItemFolder', {
 				'name', "Vanilla",
 			}, {
@@ -11926,7 +11907,134 @@ return {
 					'Entity', "Weapon_MilkorMGL_Shell",
 				}),
 				}),
-			}),
+
+PlaceObj("ModItemFolder",{"name","Launcher ammunition"},{PlaceObj("ModItemInventoryItemCompositeDef",{"Id","JAZZ_AMMO_CarlGustafM2","Group","JAZZ - Launcher ammunition","object_class","Ordnance","Icon","UI/Icons/Items/warhead_frag","DisplayName",T(890000000046102,"84 мм M2 — выстрел"),"Description",T(890000000046103,"Боеприпас для Карл Густав M2."),"Caliber","JAZZ_Caliber_CarlGustafM2","MaxStacks",1,"BaseDamage",150,"PenetrationClass",4,"AreaOfEffect",2,"CenterUnitDamageMod",100,"CenterObjDamageMod",500,"AreaUnitDamageMod",70,"AreaObjDamageMod",500,"CenterAppliedEffects",{"Exposed"},"AreaAppliedEffects",{"Exposed"},"BurnGround",false,"aoeType","none","coneShaped",true,"Noise",100,"Cost",900,"CanAppearInShop",true,"Tier",3,"MaxStock",4,"RestockWeight",25,"CategoryPair","Ordnance","Entity","WeaponAttA_GrenadeRPG"}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","JAZZ_AMMO_GM94","Group","JAZZ - Launcher ammunition","object_class","Ordnance","Icon","UI/Icons/Items/40mm_frag_grenade","DisplayName",T(890000000048117,"ВГМ93.100"),"DisplayNamePlural",T(890000000048117,"ВГМ93.100"),"Description",T(890000000048118,"Фугасный."),"Caliber","JAZZ_Caliber_GM94","colorStyle","JAZZ_Ammo_HE","Cost",2400,"CanAppearInShop",true,"Tier",2,"RestockWeight",25,"MaxStock",4,"CategoryPair","Ordnance","MaxStacks",6,"BaseDamage",70,"PenetrationClass",3,"AreaOfEffect",2,"CenterUnitDamageMod",100,"AreaUnitDamageMod",80,"CenterObjDamageMod",100,"AreaObjDamageMod",100,"CenterAppliedEffects",{"Exposed"},"AreaAppliedEffects",{"Exposed"},"BurnGround",false,"aoeType","none","coneShaped",false,"DeathType","BlowUp","Noise",70,"CanBounce",false,"Entity","Weapon_MilkorMGL_Shell"}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","JAZZ_AMMO_M1A1Bazooka","Group","JAZZ - Launcher ammunition","object_class","Ordnance","Icon","UI/Icons/Items/warhead_frag","DisplayName",T(890000000046114,"60 мм M1A1 — выстрел"),"Description",T(890000000046115,"Боеприпас для M1A1 Bazooka."),"Caliber","JAZZ_Caliber_M1A1Bazooka","MaxStacks",1,"BaseDamage",120,"PenetrationClass",4,"AreaOfEffect",2,"CenterUnitDamageMod",100,"CenterObjDamageMod",500,"AreaUnitDamageMod",70,"AreaObjDamageMod",500,"CenterAppliedEffects",{"Exposed"},"AreaAppliedEffects",{"Exposed"},"BurnGround",false,"aoeType","none","coneShaped",true,"Noise",100,"Cost",900,"CanAppearInShop",false,"Tier",2,"MaxStock",4,"RestockWeight",0,"CategoryPair","Ordnance","Entity","WeaponAttA_GrenadeRPG"}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","JAZZ_AMMO_M72LAW","Group","JAZZ - Launcher ammunition","object_class","Ordnance","Icon","UI/Icons/Items/warhead_frag","DisplayName",T(890000000046119,"66 мм LAW — выстрел"),"Description",T(890000000046120,"Боеприпас для M72 LAW."),"Caliber","JAZZ_Caliber_M72LAW","MaxStacks",1,"BaseDamage",120,"PenetrationClass",4,"AreaOfEffect",2,"CenterUnitDamageMod",100,"CenterObjDamageMod",500,"AreaUnitDamageMod",70,"AreaObjDamageMod",500,"CenterAppliedEffects",{"Exposed"},"AreaAppliedEffects",{"Exposed"},"BurnGround",false,"aoeType","none","coneShaped",true,"Noise",100,"Cost",900,"CanAppearInShop",false,"Tier",3,"MaxStock",4,"RestockWeight",0,"CategoryPair","Ordnance","Entity","WeaponAttA_GrenadeRPG"}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","JAZZ_AMMO_M202FLASH","Group","JAZZ - Launcher ammunition","object_class","Ordnance","Icon","UI/Icons/Items/warhead_frag","DisplayName",T(890000000046124,"66 мм FLASH зажигательный"),"Description",T(890000000046125,"Боеприпас для M202 FLASH. Поджигает цели и землю."),"Caliber","JAZZ_Caliber_M202FLASH","MaxStacks",4,"BaseDamage",45,"PenetrationClass",1,"AreaOfEffect",2,"CenterUnitDamageMod",100,"CenterObjDamageMod",100,"AreaUnitDamageMod",100,"AreaObjDamageMod",100,"CenterAppliedEffects",{"Burning"},"AreaAppliedEffects",{"Burning"},"BurnGround",true,"aoeType","fire","coneShaped",false,"Noise",40,"Cost",1100,"CanAppearInShop",true,"Tier",4,"MaxStock",4,"RestockWeight",25,"CategoryPair","Ordnance","Entity","WeaponAttA_GrenadeRPG"}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","JAZZ_AMMO_Panzerfaust3","Group","JAZZ - Launcher ammunition","object_class","Ordnance","Icon","UI/Icons/Items/warhead_frag","DisplayName",T(890000000046129,"Выстрел Pzf 3 — выстрел"),"Description",T(890000000046130,"Боеприпас для Panzerfaust 3."),"Caliber","JAZZ_Caliber_Panzerfaust3","MaxStacks",1,"BaseDamage",150,"PenetrationClass",4,"AreaOfEffect",2,"CenterUnitDamageMod",100,"CenterObjDamageMod",500,"AreaUnitDamageMod",70,"AreaObjDamageMod",500,"CenterAppliedEffects",{"Exposed"},"AreaAppliedEffects",{"Exposed"},"BurnGround",false,"aoeType","none","coneShaped",true,"Noise",100,"Cost",900,"CanAppearInShop",true,"Tier",4,"MaxStock",4,"RestockWeight",25,"CategoryPair","Ordnance","Entity","WeaponAttA_GrenadeRPG"}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","JAZZ_AMMO_RPG22","Group","JAZZ - Launcher ammunition","object_class","Ordnance","Icon","UI/Icons/Items/warhead_frag","DisplayName",T(890000000046134,"72,5 мм РПГ-22 — выстрел"),"Description",T(890000000046135,"Боеприпас для РПГ-22."),"Caliber","JAZZ_Caliber_RPG22","MaxStacks",1,"BaseDamage",120,"PenetrationClass",4,"AreaOfEffect",2,"CenterUnitDamageMod",100,"CenterObjDamageMod",500,"AreaUnitDamageMod",70,"AreaObjDamageMod",500,"CenterAppliedEffects",{"Exposed"},"AreaAppliedEffects",{"Exposed"},"BurnGround",false,"aoeType","none","coneShaped",true,"Noise",100,"Cost",900,"CanAppearInShop",false,"Tier",3,"MaxStock",4,"RestockWeight",0,"CategoryPair","Ordnance","Entity","WeaponAttA_GrenadeRPG"})}),
+
+PlaceObj("ModItemFolder",{"name","23 mm KS-23"},{PlaceObj("ModItemInventoryItemCompositeDef",{"Id","JAZZ_AMMO_23mm_Buckshot",	'comment', "Картечь - 9 частиц",
+	'object_class', "Ammo",
+	'Icon', "Mod/e6L4ECj/Ammopics/12gBUCKSHOT.png",
+	'DisplayName', T(890000000047115,"23 мм, картечь"),
+	'DisplayNamePlural', T(890000000047115,"23 мм, картечь"),
+	'colorStyle', "AmmoArmyColor",
+	'Description', T(890000000047116,"Боеприпас КС-23. Несовместим с 12-м калибром."),
+	'AdditionalHint', "",
+	'Cost', 900,
+	'CanAppearInShop', true,
+	'Tier', 3,
+	'MaxStock', 8,
+	'RestockWeight', 35,
+	'ShopStackSize', 25,
+	'MaxStacks', 20,
+	'Caliber', "JAZZ_Caliber_23mm",
+	'Modifications', {
+		PlaceObj('CaliberModification', {
+			mod_mul = 9000,
+			target_prop = "BuckshotProjectiles",
+		}),
+		PlaceObj('CaliberModification', {
+			mod_mul = 4000,
+			target_prop = "Damage",
+		}),
+		PlaceObj('CaliberModification', {
+			target_prop = "PenetrationClass",
+		}),
+		PlaceObj('CaliberModification', {
+			mod_add = 2,
+			target_prop = "PenetrationBonus",
+		}),
+		PlaceObj('CaliberModification', {
+			mod_mul = 1120,
+			target_prop = "Grouping",
+		}),
+		PlaceObj('CaliberModification', {
+			mod_add = 6,
+			target_prop = "CritChance",
+		}),
+	},
+}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","JAZZ_AMMO_23mm_Slug",	'comment', "Пуля - 1 шт",
+	'object_class', "Ammo",
+	'Icon', "Mod/e6L4ECj/Ammopics/12gSLUG.png",
+	'DisplayName', T(890000000047117,"23 мм, пуля"),
+	'DisplayNamePlural', T(890000000047117,"23 мм, пуля"),
+	'colorStyle', "AmmoMatchColor",
+	'Description', T(890000000047118,"Боеприпас КС-23. Несовместим с 12-м калибром."),
+	'AdditionalHint', "",
+	'Cost', 900,
+	'CanAppearInShop', true,
+	'Tier', 3,
+	'MaxStock', 5,
+	'RestockWeight', 35,
+	'ShopStackSize', 25,
+	'MaxStacks', 20,
+	'Caliber', "JAZZ_Caliber_23mm",
+	'Modifications', {
+		PlaceObj('CaliberModification', {
+			mod_mul = 500,
+			target_prop = "OverwatchAngle",
+		}),
+		PlaceObj('CaliberModification', {
+			mod_add = 15,
+			target_prop = "WeaponRange",
+		}),
+		PlaceObj('CaliberModification', {
+			mod_add = 40,
+			target_prop = "Damage",
+		}),
+		PlaceObj('CaliberModification', {
+			mod_mul = 500,
+			target_prop = "ObjDamageMod",
+		}),
+		PlaceObj('CaliberModification', {
+			mod_mul = 2000,
+			target_prop = "Grouping",
+		}),
+		PlaceObj('CaliberModification', {
+			mod_add = 8,
+			target_prop = "BulletDropRange",
+		}),
+		PlaceObj('CaliberModification', {
+			target_prop = "PenetrationClass",
+		}),
+		PlaceObj('CaliberModification', {
+			mod_add = 5,
+			target_prop = "PenetrationBonus",
+		}),
+		PlaceObj('CaliberModification', {
+			mod_mul = 950,
+			target_prop = "Grouping",
+		}),
+		PlaceObj('CaliberModification', {
+			mod_add = 25,
+			target_prop = "CritChance",
+		}),
+		PlaceObj('CaliberModification', {
+			mod_add = 120,
+			target_prop = "BaseJamChance",
+		}),
+	},
+	'ammo_type_icon', "UI/Icons/Items/ta_match.png",
+})}),
+
+PlaceObj("ModItemFolder",{"name","Launcher specialty ammunition"},{PlaceObj("ModItemInventoryItemCompositeDef",{"Id","JAZZ_AMMO_VOG25","Group","JAZZ - Launcher ammunition","object_class","Ordnance","Icon","UI/Icons/Items/40mm_frag_grenade","DisplayName",T(890000000048101,"ВОГ-25"),"DisplayNamePlural",T(890000000048101,"ВОГ-25"),"Description",T(890000000048102,"Фугасный."),"Caliber","JAZZ_Caliber_GP25","colorStyle","JAZZ_Ammo_HE","Cost",2400,"CanAppearInShop",true,"Tier",2,"RestockWeight",25,"MaxStock",4,"CategoryPair","Ordnance","MaxStacks",6,"BaseDamage",80,"PenetrationClass",3,"AreaOfEffect",2,"CenterUnitDamageMod",100,"AreaUnitDamageMod",80,"CenterObjDamageMod",100,"AreaObjDamageMod",100,"CenterAppliedEffects",{"Exposed"},"AreaAppliedEffects",{"Exposed"},"BurnGround",false,"aoeType","none","coneShaped",false,"DeathType","BlowUp","Noise",70,"CanBounce",false,"Entity","Weapon_MilkorMGL_Shell"}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","JAZZ_AMMO_VOG25P","Group","JAZZ - Launcher ammunition","object_class","Ordnance","Icon","UI/Icons/Items/40mm_frag_grenade","DisplayName",T(890000000048103,"ВОГ-25П"),"DisplayNamePlural",T(890000000048103,"ВОГ-25П"),"Description",T(890000000048104,"Подскок после контакта и воздушный подрыв."),"Caliber","JAZZ_Caliber_GP25","colorStyle","JAZZ_Ammo_Strong","Cost",2400,"CanAppearInShop",true,"Tier",3,"RestockWeight",25,"MaxStock",4,"CategoryPair","Ordnance","MaxStacks",6,"BaseDamage",90,"PenetrationClass",3,"AreaOfEffect",3,"CenterUnitDamageMod",100,"AreaUnitDamageMod",80,"CenterObjDamageMod",100,"AreaObjDamageMod",100,"CenterAppliedEffects",{"Exposed"},"AreaAppliedEffects",{"Exposed"},"BurnGround",false,"aoeType","none","coneShaped",false,"DeathType","BlowUp","Noise",70,"CanBounce",false,"Entity","Weapon_MilkorMGL_Shell"}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","JAZZ_AMMO_7G21","Group","JAZZ - Launcher ammunition","object_class","Ordnance","Icon","UI/Icons/Items/40mm_frag_grenade","DisplayName",T(890000000048105,"Гвоздь (7Г21)"),"DisplayNamePlural",T(890000000048105,"Гвоздь (7Г21)"),"Description",T(890000000048106,"Слезоточивый газ."),"Caliber","JAZZ_Caliber_GP25","colorStyle","JAZZ_Ammo_Gas","Cost",2400,"CanAppearInShop",true,"Tier",3,"RestockWeight",25,"MaxStock",4,"CategoryPair","Ordnance","MaxStacks",6,"BaseDamage",0,"PenetrationClass",0,"AreaOfEffect",3,"CenterUnitDamageMod",100,"AreaUnitDamageMod",80,"CenterObjDamageMod",100,"AreaObjDamageMod",100,"CenterAppliedEffects",{},"AreaAppliedEffects",{},"BurnGround",false,"aoeType","teargas","coneShaped",false,"DeathType","Normal","Noise",10,"CanBounce",false,"Entity","Weapon_MilkorMGL_Shell"}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","JAZZ_AMMO_VDG40","Group","JAZZ - Launcher ammunition","object_class","Ordnance","Icon","UI/Icons/Items/40mm_frag_grenade","DisplayName",T(890000000048107,"ВДГ-40"),"DisplayNamePlural",T(890000000048107,"ВДГ-40"),"Description",T(890000000048108,"Дымовая завеса."),"Caliber","JAZZ_Caliber_GP25","colorStyle","JAZZ_Ammo_Smoke","Cost",2400,"CanAppearInShop",true,"Tier",2,"RestockWeight",25,"MaxStock",4,"CategoryPair","Ordnance","MaxStacks",6,"BaseDamage",0,"PenetrationClass",0,"AreaOfEffect",3,"CenterUnitDamageMod",100,"AreaUnitDamageMod",80,"CenterObjDamageMod",100,"AreaObjDamageMod",100,"CenterAppliedEffects",{},"AreaAppliedEffects",{},"BurnGround",false,"aoeType","smoke","coneShaped",false,"DeathType","Normal","Noise",10,"CanBounce",false,"Entity","Weapon_MilkorMGL_Shell"}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","JAZZ_AMMO_M433","Group","JAZZ - Launcher ammunition","object_class","Ordnance","Icon","UI/Icons/Items/40mm_frag_grenade","DisplayName",T(890000000048111,"M433 HEDP"),"DisplayNamePlural",T(890000000048111,"M433 HEDP"),"Description",T(890000000048112,"Кумулятивный."),"Caliber","JAZZ_Caliber_40mmGrenade","colorStyle","JAZZ_Ammo_HEAT","Cost",2400,"CanAppearInShop",true,"Tier",3,"RestockWeight",25,"MaxStock",4,"CategoryPair","Ordnance","MaxStacks",6,"BaseDamage",100,"PenetrationClass",4,"AreaOfEffect",2,"CenterUnitDamageMod",100,"AreaUnitDamageMod",80,"CenterObjDamageMod",500,"AreaObjDamageMod",100,"CenterAppliedEffects",{"Exposed"},"AreaAppliedEffects",{"Exposed"},"BurnGround",false,"aoeType","none","coneShaped",true,"DeathType","BlowUp","Noise",70,"CanBounce",false,"Entity","Weapon_MilkorMGL_Shell"}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","JAZZ_AMMO_M576","Group","JAZZ - Launcher ammunition","object_class","Ordnance","Icon","UI/Icons/Items/40mm_frag_grenade","DisplayName",T(890000000048113,"M576 — картечь"),"DisplayNamePlural",T(890000000048113,"M576 — картечь"),"Description",T(890000000048114,"Направленное картечное поражение на короткой дистанции."),"Caliber","JAZZ_Caliber_40mmGrenade","colorStyle","JAZZ_Ammo_Buck","Cost",2400,"CanAppearInShop",true,"Tier",3,"RestockWeight",25,"MaxStock",4,"CategoryPair","Ordnance","MaxStacks",6,"BaseDamage",45,"PenetrationClass",1,"AreaOfEffect",0,"CenterUnitDamageMod",100,"AreaUnitDamageMod",80,"CenterObjDamageMod",100,"AreaObjDamageMod",100,"CenterAppliedEffects",{},"AreaAppliedEffects",{},"BurnGround",false,"aoeType","none","coneShaped",false,"DeathType","Normal","Noise",70,"CanBounce",false,"Entity","Weapon_MilkorMGL_Shell"}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","JAZZ_AMMO_M583A1","Group","JAZZ - Launcher ammunition","object_class","Ordnance","Icon","UI/Icons/Items/40mm_frag_grenade","DisplayName",T(890000000048115,"M583A1"),"DisplayNamePlural",T(890000000048115,"M583A1"),"Description",T(890000000048116,"Освещение без взрывного урона."),"Caliber","JAZZ_Caliber_40mmGrenade","colorStyle","JAZZ_Ammo_Flare","Cost",2400,"CanAppearInShop",true,"Tier",3,"RestockWeight",25,"MaxStock",4,"CategoryPair","Ordnance","MaxStacks",6,"BaseDamage",0,"PenetrationClass",0,"AreaOfEffect",0,"CenterUnitDamageMod",100,"AreaUnitDamageMod",80,"CenterObjDamageMod",100,"AreaObjDamageMod",100,"CenterAppliedEffects",{},"AreaAppliedEffects",{},"BurnGround",false,"aoeType","none","coneShaped",false,"DeathType","Normal","Noise",10,"CanBounce",false,"Entity","Weapon_MilkorMGL_Shell"}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","JAZZ_AMMO_VGM93400","Group","JAZZ - Launcher ammunition","object_class","Ordnance","Icon","UI/Icons/Items/40mm_frag_grenade","DisplayName",T(890000000048119,"ВГМ93.400"),"DisplayNamePlural",T(890000000048119,"ВГМ93.400"),"Description",T(890000000048120,"Слезоточивый газ."),"Caliber","JAZZ_Caliber_GM94","colorStyle","JAZZ_Ammo_Gas","Cost",2400,"CanAppearInShop",true,"Tier",3,"RestockWeight",25,"MaxStock",4,"CategoryPair","Ordnance","MaxStacks",6,"BaseDamage",0,"PenetrationClass",0,"AreaOfEffect",3,"CenterUnitDamageMod",100,"AreaUnitDamageMod",80,"CenterObjDamageMod",100,"AreaObjDamageMod",100,"CenterAppliedEffects",{},"AreaAppliedEffects",{},"BurnGround",false,"aoeType","teargas","coneShaped",false,"DeathType","Normal","Noise",10,"CanBounce",false,"Entity","Weapon_MilkorMGL_Shell"}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","JAZZ_AMMO_PG7VL","Group","JAZZ - Launcher ammunition","object_class","Ordnance","Icon","UI/Icons/Items/warhead_frag","DisplayName",T(890000000048123,"ПГ-7ВЛ"),"DisplayNamePlural",T(890000000048123,"ПГ-7ВЛ"),"Description",T(890000000048124,"Кумулятивный."),"Caliber","JAZZ_Caliber_Warhead","colorStyle","JAZZ_Ammo_HEATPlus","Cost",900,"CanAppearInShop",true,"Tier",3,"RestockWeight",25,"MaxStock",4,"CategoryPair","Ordnance","MaxStacks",1,"BaseDamage",175,"PenetrationClass",5,"AreaOfEffect",2,"CenterUnitDamageMod",100,"AreaUnitDamageMod",80,"CenterObjDamageMod",500,"AreaObjDamageMod",100,"CenterAppliedEffects",{"Exposed"},"AreaAppliedEffects",{"Exposed"},"BurnGround",false,"aoeType","none","coneShaped",true,"DeathType","BlowUp","Noise",70,"CanBounce",false,"Entity","WeaponAttA_GrenadeRPG"}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","JAZZ_AMMO_OG7","Group","JAZZ - Launcher ammunition","object_class","Ordnance","Icon","UI/Icons/Items/warhead_frag","DisplayName",T(890000000048125,"ОГ-7"),"DisplayNamePlural",T(890000000048125,"ОГ-7"),"Description",T(890000000048126,"Фугасный."),"Caliber","JAZZ_Caliber_Warhead","colorStyle","JAZZ_Ammo_HE","Cost",900,"CanAppearInShop",true,"Tier",2,"RestockWeight",25,"MaxStock",4,"CategoryPair","Ordnance","MaxStacks",1,"BaseDamage",100,"PenetrationClass",3,"AreaOfEffect",3,"CenterUnitDamageMod",100,"AreaUnitDamageMod",80,"CenterObjDamageMod",100,"AreaObjDamageMod",100,"CenterAppliedEffects",{"Exposed"},"AreaAppliedEffects",{"Exposed"},"BurnGround",false,"aoeType","none","coneShaped",false,"DeathType","BlowUp","Noise",70,"CanBounce",false,"Entity","WeaponAttA_GrenadeRPG"}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","JAZZ_AMMO_TBG7","Group","JAZZ - Launcher ammunition","object_class","Ordnance","Icon","UI/Icons/Items/warhead_frag","DisplayName",T(890000000048127,"ТБГ-7"),"DisplayNamePlural",T(890000000048127,"ТБГ-7"),"Description",T(890000000048128,"Термобарический: увеличенная зона поражения."),"Caliber","JAZZ_Caliber_Warhead","colorStyle","JAZZ_Ammo_Strong","Cost",900,"CanAppearInShop",true,"Tier",3,"RestockWeight",25,"MaxStock",4,"CategoryPair","Ordnance","MaxStacks",1,"BaseDamage",130,"PenetrationClass",2,"AreaOfEffect",4,"CenterUnitDamageMod",100,"AreaUnitDamageMod",80,"CenterObjDamageMod",100,"AreaObjDamageMod",100,"CenterAppliedEffects",{"Exposed"},"AreaAppliedEffects",{"Exposed"},"BurnGround",false,"aoeType","none","coneShaped",false,"DeathType","BlowUp","Noise",70,"CanBounce",false,"Entity","WeaponAttA_GrenadeRPG"}),
+}),
+}),
 		PlaceObj('ModItemFolder', {
 			'name', "Weapons",
 		}, {
@@ -11966,97 +12074,7 @@ return {
 			PlaceObj('ModItemFolder', {
 				'name', "Deleted",
 			}, {
-				PlaceObj('ModItemInventoryItemCompositeDef', {
-					'Group', "Firearm - SMG",
-					'Id', "MP5",
-					'comment', "Убираем",
-					'object_class', "SubmachineGun",
-					'ScrapParts', 8,
-					'Reliability', 85,
-					'Icon', "UI/Icons/Weapons/MP5",
-					'DisplayName', T(306337814252, --[[ModItemInventoryItemCompositeDef MP5 DisplayName]] "ОТКЛЮЧЕНО"),
-					'DisplayNamePlural', T(817935106307, --[[ModItemInventoryItemCompositeDef MP5 DisplayNamePlural]] "ОТКЛЮЧЕНО"),
-					'Description', T(940917162625, --[[ModItemInventoryItemCompositeDef MP5 Description]] "The submachine gun used by most police tactical teams and counter terrorist units. It has seen a lot of action since it was introduced in the sixties, but the 9mm cartridge and the widespread availability of body armor gradually decreased the interest in the MP5. "),
-					'AdditionalHint', T(674835694740, --[[ModItemInventoryItemCompositeDef MP5 AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Увеличенная эффективность прицеливания\n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Издает меньше шума"),
-					'LargeItem', 1,
-					'UnitStat', "Marksmanship",
-					'Cost', 2200,
-					'Tier', 2,
-					'RestockWeight', 60,
-					'CategoryPair', "SubmachineGuns",
-					'Caliber', "9mm",
-					'AimAccuracy', 5,
-					'MagazineSize', 30,
-					'WeaponRange', 22,
-					'OverwatchAngle', 1440,
-					'Noise', 10,
-					'HandSlot', "TwoHanded",
-					'Entity', "Weapon_MP5",
-					'ComponentSlots', {
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Under",
-							'Modifiable', false,
-							'AvailableComponents', {
-								"MP5_Handguard",
-							},
-							'DefaultComponent', "MP5_Handguard",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Barrel",
-							'AvailableComponents', {
-								"JAZZ_BarrelNormal",
-								"JAZZ_BarrelLong",
-							},
-							'DefaultComponent', "JAZZ_BarrelNormal",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Magazine",
-							'AvailableComponents', {
-								"JAZZ_MagNormal",
-								"JAZZ_MagLarge_50_MP5",
-								"JAZZ_MagQuick_MP5",
-							},
-							'DefaultComponent', "JAZZ_MagNormal",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Stock",
-							'AvailableComponents', {
-								"JAZZ_StockNormal",
-								"JAZZ_StockHeavy",
-								"JAZZ_StockNo",
-							},
-							'DefaultComponent', "JAZZ_StockNormal",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Side",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Flashlight",
-								"JAZZ_FlashlightOff",
-								"JAZZ_LaserDot",
-								"JAZZ_FlashlightDot",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Muzzle",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Compensator",
-								"JAZZ_Suppressor",
-								"JAZZ_ImprovisedSuppressor",
-							},
-						}),
-					},
-					'HolsterSlot', "Shoulder",
-					'AvailableAttacks', {
-						"BurstFire",
-						"AutoFire",
-						"SingleShot",
-						"RunAndGun",
-					},
-					'ShootAP', 5000,
-					'ReloadAP', 3000,
-				}),
+
 				PlaceObj('ModItemInventoryItemCompositeDef', {
 					'Group', "Firearm - SMG",
 					'Id', "M4Commando",
@@ -12136,7 +12154,7 @@ return {
 							},
 							'DefaultComponent', "JAZZ_Compensator",
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -12260,7 +12278,1303 @@ return {
 					'ShootAP', 5000,
 					'ReloadAP', 3000,
 				}),
+
+PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"G3A4",'Group',"JAZZ - Firearm - Rifles-Battle",
+	'WeaponSizeClass', "Long",
+	'BurstShots', 3,
+	'CritChanceScaled', 10,
+	'comment', "Tier 2-5",
+	'object_class', "BattleRifle",
+	'ScrapParts', 10,
+	'RepairCost', 13,
+	'Reliability', 80,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/G3_Standard_Telescopic.png",
+	'DisplayName', T(555464992529, --[[ModItemInventoryItemCompositeDef G3A4 DisplayName]] "G3A4"),
+	'DisplayNamePlural', T(690529267847, --[[ModItemInventoryItemCompositeDef G3A4 DisplayNamePlural]] "G3A4"),
+	'Description', T(384221107329, --[[ModItemInventoryItemCompositeDef G3A4 Description]] "Та же G3A3, но с раздвижным телескопическим прикладом, призванным хоть как-то сократить габариты громоздкой винтовки."),
+	'AdditionalHint', T(816969893415, --[[ModItemInventoryItemCompositeDef G3A4 AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Надежный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Дальнобойный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Можно сложить приклад"),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Valuable', 1,
+	'Cost', 9750,
+	'CanAppearInShop', false,
+	'Tier', 4,
+	'MaxStock', 1,
+	'RestockWeight', 50,
+	'CategoryPair', "AssaultRifles",
+	'Caliber', "JAZZ_Caliber_762x51",
+	'Damage', 35,
+	'ObjDamageMod', 80,
+	'AimAccuracy', 13,
+	'MagazineSize', 20,
+	'WeaponRange', 58,
+	'OverwatchAngle', 960,
+	'Noise', 62,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_G3_Standard",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Barrel",
+			'AvailableComponents', {
+				"JAZZ_G3_BarrelNormal",
+				"JAZZ_G3_BarrelShort",
+				"JAZZ_G3_BarrelSniper",
+			},
+			'DefaultComponent', "JAZZ_G3_BarrelNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Stock",
+			'AvailableComponents', {
+				"JAZZ_G3_StockFixed",
+				"JAZZ_G3_StockTelescopic",
+				"JAZZ_G3_StockRetracted",
+			},
+			'DefaultComponent', "JAZZ_G3_StockTelescopic",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'AvailableComponents', {
+				"JAZZ_MagNormal",
+				"JAZZ_MagSmall20_10_G3",
+				"JAZZ_MagDrum_30_50",
+			},
+			'DefaultComponent', "JAZZ_MagNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Muzzle",
+			'AvailableComponents', {
+				"JAZZ_G3_Muzzle",
+				"JAZZ_Compensator",
+				"JAZZ_SuppressorImproved",
+			},
+			'DefaultComponent', "JAZZ_G3_Muzzle",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Rail",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Rail_G3",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Reflex_Aimpoint5000",
+				"JAZZ_Reflex_Closed",
+				"JAZZ_Reflex_Eotech",
+				"JAZZ_Reflex_M68",
+				"JAZZ_CombatScope_2x",
+				"JAZZ_NightScope",
+				"JAZZ_Scope_6x",
+				"JAZZ_Scope_12x",
+				"JAZZ_Scope_Scout",
+				"JAZZ_CombatScope_FeroZ24",
+				"JAZZ_Scope_DA15_6x",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Bipod",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Bipod",
+			},
+		}),
+	},
+	'HolsterSlot', "Shoulder",
+	'AvailableAttacks', {
+		"BurstFire",
+		"AutoFire",
+		"SingleShot",
+		"JAZZ_Salvo",
+		"JAZZ_LargeAutoFire",
+	},
+	'ShootAP', 7000,
+	'ReloadAP', 7000,
+	'Recoil', 27,
+	'AutoShots', 6,
+	'WeaponMass', 44,
+	'CyclicRPM', 550,
+	'BurstLimiter', 3,
+	'CloseRange', 11,
+	'CloseRangeFactor', 80,
+	'BulletDropRange', 20,
+	'Grouping', 51,
+	'BaseJamChance', -30,
+	'WeaponResource', 9000,
+}),
+PlaceObj('ModItemInventoryItemCompositeDef', {
+					'Group', "JAZZ - Firearm - Rifles-Semi",
+					'Id', "M21",
+					'comment', "Tier 2-3",
+					'object_class', "SniperRifle",
+					'ScrapParts', 10,
+					'RepairCost', 12,
+					'Reliability', 60,
+					'Icon', "Mod/e6L4ECj/WeaponIcons/M21.png",
+					'DisplayName', T(502906359887, --[[ModItemInventoryItemCompositeDef M21 DisplayName]] "M-21"),
+					'DisplayNamePlural', T(838944198380, --[[ModItemInventoryItemCompositeDef M21 DisplayNamePlural]] "M-21"),
+					'Description', T(950654199607, --[[ModItemInventoryItemCompositeDef M21 Description]] "Американская армейская снайперская винтовка, представляет собой винтовку М14 со снятым переводчиком огня, и установленным оптическим прицелом. Дешево, сердито, эффективно."),
+					'AdditionalHint', T(341847967956, --[[ModItemInventoryItemCompositeDef M21 AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> М14 с прицелом"),
+					'LargeItem', 1,
+					'UnitStat', "Marksmanship",
+					'Cost', 11250,
+					'CanAppearInShop', false,
+					'Tier', 3,
+					'RestockWeight', 0,
+					'CategoryPair', "Rifles",
+					'Caliber', "JAZZ_Caliber_762x51",
+					'Damage', 33,
+					'ObjDamageMod', 80,
+					'AimAccuracy', 12,
+					'CritChanceScaled', 30,
+					'MagazineSize', 20,
+					'WeaponRange', 58,
+					'OverwatchAngle', 900,
+					'Noise', 63,
+					'HandSlot', "TwoHanded",
+					'Entity', "JAZZ_M14",
+					'ComponentSlots', {
+						PlaceObj('WeaponComponentSlot', {
+            'SlotType', "Barrel",
+            'Modifiable', false,
+            'AvailableComponents', { "JAZZ_BarrelNormal" },
+            'DefaultComponent', "JAZZ_BarrelNormal",
+        }),
+						PlaceObj('WeaponComponentSlot', {
+							'SlotType', "Stock",
+							'Modifiable', false,
+							'AvailableComponents', {
+								"JAZZ_StockHeavy",
+								"JAZZ_StockNormal",
+								"JAZZ_StockLight",
+							},
+							'DefaultComponent', "JAZZ_StockHeavy",
+						}),
+						PlaceObj('WeaponComponentSlot', {
+							'SlotType', "Magazine",
+							'AvailableComponents', {
+								"JAZZ_MagNormal",
+								"JAZZ_MagSmall20_10_M14",
+							},
+							'DefaultComponent', "JAZZ_MagSmall20_10_M14",
+						}),
+						PlaceObj('WeaponComponentSlot', {
+							'SlotType', "Under",
+							'CanBeEmpty', true,
+							'AvailableComponents', {
+								"JAZZ_GrenadeLauncher_M14",
+								"JAZZ_TacGrip_M14",
+								"JAZZ_VerticalGrip_M14",
+								"JAZZ_Bipod_Under",
+							},
+						}),
+						PlaceObj('WeaponComponentSlot', {
+							'SlotType', "Muzzle",
+							'AvailableComponents', {
+								"JAZZ_M14_Default_Muzzle",
+								"JAZZ_Compensator",
+								"JAZZ_ImprovisedSuppressor",
+								"JAZZ_Suppressor",
+								"JAZZ_SuppressorImproved",
+							},
+							'DefaultComponent', "JAZZ_M14_Default_Muzzle",
+						}),
+						PlaceObj('WeaponComponentSlot', {
+							'SlotType', "Side",
+							'CanBeEmpty', true,
+							'AvailableComponents', {
+								"JAZZ_LaserDot",
+								"JAZZ_FlashlightDot",
+								"JAZZ_UVDot",
+								"JAZZ_Flashlight",
+								"JAZZ_FlashlightOff",
+							},
+						}),
+						PlaceObj('WeaponComponentSlot', {
+							'SlotType', "Scope",
+							'CanBeEmpty', true,
+							'AvailableComponents', {
+								"JAZZ_Scope_M21_ART",
+								"JAZZ_Reflex_Aimpoint5000",
+								"JAZZ_Reflex_Closed",
+								"JAZZ_Reflex_Eotech",
+								"JAZZ_Reflex_M68",
+								"JAZZ_CombatScope_2x",
+								"JAZZ_CombatScope_ACOG",
+								"JAZZ_NightScope",
+								"JAZZ_Scope_6x",
+								"JAZZ_Scope_12x",
+								"JAZZ_Scope_Scout",
+							},
+							'DefaultComponent', "JAZZ_Scope_M21_ART",
+						}),
+
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Rail",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Rail_M21",
+			},
+			'DefaultComponent', "JAZZ_Rail_M21",
+		}),
+},
+					'HolsterSlot', "Shoulder",
+					'ModifyRightHandGrip', true,
+					'AvailableAttacks', {
+						"SingleShot",
+						"JAZZ_JokerShot",
+						"JAZZ_Bullseye",
+					},
+					'ShootAP', 7000,
+					'ReloadAP', 7000,
+					'Recoil', 22,
+					'BurstShots', 0,
+					'AutoShots', 0,
+					'WeaponMass', 55,
+					'WeaponSizeClass', "Long",
+					'CloseRange', 16,
+					'CloseRangeFactor', 70,
+					'BulletDropRange', 17,
+					'Grouping', 45,
+					'BaseJamChance', -10,
+					'WeaponResource', 4000,
 				}),
+PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"G3SniperV1",'Group',"JAZZ - Firearm - Rifles-Semi",
+	'WeaponSizeClass', "Long",
+	'BurstShots', 3,
+	'CritChanceScaled', 10,
+	'comment', "Tier 2-5",
+	'object_class', "BattleRifle",
+	'ScrapParts', 10,
+	'RepairCost', 13,
+	'Reliability', 80,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/G3_Sniper_Fixed.png",
+	'DisplayName', T(958223576910, --[[ModItemInventoryItemCompositeDef G3SniperV1 DisplayName]] "G3 SG"),
+	'DisplayNamePlural', T(933103009214, --[[ModItemInventoryItemCompositeDef G3SniperV1 DisplayNamePlural]] "G3 SG"),
+	'Description', T(213918680889, --[[ModItemInventoryItemCompositeDef G3SniperV1 Description]] "Heckler-Koch G3SG1 - cнайперская целевая винтовка, разработанная путем незначительной доработки серийной штурмовой винтовки G3. Для модернизации отбирались винтовки, показавшие лучшую кучность на заводских тестах."),
+	'AdditionalHint', T(257228948726, --[[ModItemInventoryItemCompositeDef G3SniperV1 AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Надежный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Дальнобойный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Точный G3 с прицелом"),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Valuable', 1,
+	'Cost', 9750,
+	'CanAppearInShop', false,
+	'Tier', 4,
+	'MaxStock', 1,
+	'RestockWeight', 50,
+	'CategoryPair', "AssaultRifles",
+	'Caliber', "JAZZ_Caliber_762x51",
+	'Damage', 35,
+	'ObjDamageMod', 80,
+	'AimAccuracy', 13,
+	'MagazineSize', 20,
+	'WeaponRange', 58,
+	'OverwatchAngle', 960,
+	'Noise', 62,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_G3_Sniper",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Barrel",
+			'AvailableComponents', {
+				"JAZZ_G3_BarrelNormal",
+				"JAZZ_G3_BarrelShort",
+				"JAZZ_G3_BarrelSniper",
+			},
+			'DefaultComponent', "JAZZ_G3_BarrelSniper",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Stock",
+			'AvailableComponents', {
+				"JAZZ_G3_StockFixed",
+				"JAZZ_G3_StockTelescopic",
+				"JAZZ_G3_StockRetracted",
+			},
+			'DefaultComponent', "JAZZ_G3_StockFixed",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'AvailableComponents', {
+				"JAZZ_MagNormal",
+				"JAZZ_MagSmall20_10_G3",
+				"JAZZ_MagDrum_30_50",
+			},
+			'DefaultComponent', "JAZZ_MagSmall20_10_G3",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Muzzle",
+			'AvailableComponents', {
+				"JAZZ_G3_Muzzle",
+				"JAZZ_Compensator",
+				"JAZZ_SuppressorImproved",
+			},
+			'DefaultComponent', "JAZZ_G3_Muzzle",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Rail",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Rail_G3",
+			},
+			'DefaultComponent', "JAZZ_Rail_G3",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Reflex_Aimpoint5000",
+				"JAZZ_Reflex_Closed",
+				"JAZZ_Reflex_Eotech",
+				"JAZZ_Reflex_M68",
+				"JAZZ_CombatScope_2x",
+				"JAZZ_NightScope",
+				"JAZZ_Scope_6x",
+				"JAZZ_Scope_12x",
+				"JAZZ_Scope_Scout",
+				"JAZZ_CombatScope_FeroZ24",
+				"JAZZ_Scope_DA15_6x",
+			},
+			'DefaultComponent', "JAZZ_Scope_DA15_6x",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Bipod",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Bipod",
+			},
+			'DefaultComponent', "JAZZ_Bipod",
+		}),
+	},
+	'HolsterSlot', "Shoulder",
+	'AvailableAttacks', {
+		"BurstFire",
+		"AutoFire",
+		"SingleShot",
+		"JAZZ_Salvo",
+		"JAZZ_LargeAutoFire",
+	},
+	'ShootAP', 7000,
+	'ReloadAP', 7000,
+	'Recoil', 27,
+	'AutoShots', 6,
+	'WeaponMass', 44,
+	'CyclicRPM', 550,
+	'BurstLimiter', 3,
+	'CloseRange', 11,
+	'CloseRangeFactor', 80,
+	'BulletDropRange', 20,
+	'Grouping', 51,
+	'BaseJamChance', -30,
+	'WeaponResource', 9000,
+}),
+
+PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"MP5K",'Group',"Deleted",
+	'MaxAimActions', 3,
+	'comment', "Tier 2-5",
+	'object_class', "SubmachineGun",
+	'ScrapParts', 8,
+	'RepairCost', 12,
+	'Reliability', 90,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/MP5_Short_Cap_30.png",
+	'DisplayName', T(271982946642, --[[ModItemInventoryItemCompositeDef MP5K DisplayName]] "MP5K"),
+	'DisplayNamePlural', T(879832194807, --[[ModItemInventoryItemCompositeDef MP5K DisplayNamePlural]] "MP5Ks"),
+	'Description', T(254086057863, --[[ModItemInventoryItemCompositeDef MP5K Description]] "Brutally short MP5 designed for close quarters engagements and personal defense. There is even a suitcase with a trigger on the handle for covert escort jobs."),
+	'AdditionalHint', T(713555595193, --[[ModItemInventoryItemCompositeDef MP5K AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Больше не одноручный (по просьбе Ливси)\n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Без приклада\n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> MP5-Короткий"),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Cost', 8500,
+	'CanAppearInShop', false,
+	'Tier', 4,
+	'RestockWeight', 50,
+	'CategoryPair', "SubmachineGuns",
+	'Caliber', "JAZZ_Caliber_9x19",
+	'Damage', 23,
+	'ObjDamageMod', 20,
+	'AimAccuracy', 13,
+	'MagazineSize', 30,
+	'WeaponRange', 30,
+	'OverwatchAngle', 4320,
+	'Noise', 28,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_MP5_Short",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Barrel",
+			'AvailableComponents', {
+				"JAZZ_MP5_BarrelNormal",
+				"JAZZ_MP5_BarrelShort",
+				"JAZZ_MP5_BarrelSD",
+			},
+			'DefaultComponent', "JAZZ_MP5_BarrelShort",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Conversion",
+			'AvailableComponents', {
+				"JAZZ_MP5_TriggerA2",
+				"JAZZ_MP5_TriggerA4",
+			},
+			'DefaultComponent', "JAZZ_MP5_TriggerA4",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Handguard",
+			'AvailableComponents', {
+				"JAZZ_MP5_HandguardStandard",
+				"JAZZ_MP5_HandguardRIS",
+			},
+			'DefaultComponent', "JAZZ_MP5_HandguardStandard",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Stock",
+			'AvailableComponents', {
+				"JAZZ_MP5_StockFixed",
+				"JAZZ_MP5_StockSliding",
+				"JAZZ_MP5_StockRetracted",
+				"JAZZ_MP5_StockCap",
+			},
+			'DefaultComponent', "JAZZ_MP5_StockCap",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'AvailableComponents', {
+				"JAZZ_MagNormal",
+				"JAZZ_MagSmall30_15_MP5",
+				"JAZZ_MagDrum_30_50",
+			},
+			'DefaultComponent', "JAZZ_MagNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Muzzle",
+			'AvailableComponents', {
+				"JAZZ_MP5_Muzzle",
+				"JAZZ_PistolSuppressor",
+				"JAZZ_SuppressorIntegrated",
+			},
+			'DefaultComponent', "JAZZ_MP5_Muzzle",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Rail",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Rail_MP5K",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Reflex_Aimpoint5000",
+				"JAZZ_Reflex_Closed",
+				"JAZZ_Reflex_Open",
+				"JAZZ_Reflex_M68",
+				"JAZZ_Reflex_Eotech",
+				"JAZZ_CombatScope_2x",
+				"JAZZ_CombatScope_FeroZ24",
+				"JAZZ_Scope_DA15_6x",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Side",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Flashlight",
+				"JAZZ_FlashlightOff",
+				"JAZZ_LaserDot",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Under",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_VerticalGrip",
+				"JAZZ_TacGrip",
+			},
+		}),
+	},
+	'HolsterSlot', "Shoulder",
+	'AvailableAttacks', {
+		"BurstFire",
+		"AutoFire",
+		"SingleShot",
+		"RunAndGun",
+		"JAZZ_Zipper",
+	},
+	'ShootAP', 4000,
+	'ReloadAP', 4000,
+	'Recoil', 14,
+	'BurstShots', 4,
+	'AutoShots', 8,
+	'WeaponMass', 31,
+	'CyclicRPM', 800,
+	'WeaponSizeClass', "Carbine",
+	'CloseRange', 3,
+	'CloseRangeFactor', 95,
+	'BulletDropRange', 10,
+	'Grouping', 72,
+	'BaseJamChance', -30,
+	'WeaponResource', 5500,
+	'CanAppearUsed', false,
+}),
+PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"MP5A2",'Group',"Deleted",
+	'MaxAimActions', 3,
+	'comment', "Tier 2-5",
+	'object_class', "SubmachineGun",
+	'ScrapParts', 8,
+	'RepairCost', 12,
+	'Reliability', 90,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/MP5_Standard_Fixed_30.png",
+	'DisplayName', T(626772068936, --[[ModItemInventoryItemCompositeDef MP5A2 DisplayName]] "MP5A2"),
+	'DisplayNamePlural', T(617919327732, --[[ModItemInventoryItemCompositeDef MP5A2 DisplayNamePlural]] "MP5A2"),
+	'Description', T(249894199741, --[[ModItemInventoryItemCompositeDef MP5A2 Description]] "Устаревший вариант немецкого автомата MP5, с УСМ без отсечки стрельбы по три выстрела. Один из самых распространенных полицейских автоматов в мире до сих пор. Отличный выбор для специальных операций любого толка, тысячи обезвреженных террористов по всему миру не дадут соврать."),
+	'AdditionalHint', T(850293537191, --[[ModItemInventoryItemCompositeDef MP5A2 AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Удобный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Точный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Надежный "),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Cost', 8500,
+	'CanAppearInShop', false,
+	'Tier', 4,
+	'RestockWeight', 50,
+	'CategoryPair', "SubmachineGuns",
+	'Caliber', "JAZZ_Caliber_9x19",
+	'Damage', 23,
+	'ObjDamageMod', 20,
+	'AimAccuracy', 13,
+	'MagazineSize', 30,
+	'WeaponRange', 30,
+	'OverwatchAngle', 4320,
+	'Noise', 28,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_MP5_Standard",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Barrel",
+			'AvailableComponents', {
+				"JAZZ_MP5_BarrelNormal",
+				"JAZZ_MP5_BarrelShort",
+				"JAZZ_MP5_BarrelSD",
+			},
+			'DefaultComponent', "JAZZ_MP5_BarrelNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Conversion",
+			'AvailableComponents', {
+				"JAZZ_MP5_TriggerA2",
+				"JAZZ_MP5_TriggerA4",
+			},
+			'DefaultComponent', "JAZZ_MP5_TriggerA2",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Handguard",
+			'AvailableComponents', {
+				"JAZZ_MP5_HandguardStandard",
+				"JAZZ_MP5_HandguardRIS",
+			},
+			'DefaultComponent', "JAZZ_MP5_HandguardStandard",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Stock",
+			'AvailableComponents', {
+				"JAZZ_MP5_StockFixed",
+				"JAZZ_MP5_StockSliding",
+				"JAZZ_MP5_StockRetracted",
+				"JAZZ_MP5_StockCap",
+			},
+			'DefaultComponent', "JAZZ_MP5_StockFixed",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'AvailableComponents', {
+				"JAZZ_MagNormal",
+				"JAZZ_MagSmall30_15_MP5",
+				"JAZZ_MagDrum_30_50",
+			},
+			'DefaultComponent', "JAZZ_MagNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Muzzle",
+			'AvailableComponents', {
+				"JAZZ_MP5_Muzzle",
+				"JAZZ_PistolSuppressor",
+				"JAZZ_SuppressorIntegrated",
+			},
+			'DefaultComponent', "JAZZ_MP5_Muzzle",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Rail",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Rail_MP5K",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Reflex_Aimpoint5000",
+				"JAZZ_Reflex_Closed",
+				"JAZZ_Reflex_Open",
+				"JAZZ_Reflex_M68",
+				"JAZZ_Reflex_Eotech",
+				"JAZZ_CombatScope_2x",
+				"JAZZ_CombatScope_FeroZ24",
+				"JAZZ_Scope_DA15_6x",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Side",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Flashlight",
+				"JAZZ_FlashlightOff",
+				"JAZZ_LaserDot",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Under",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_VerticalGrip",
+				"JAZZ_TacGrip",
+			},
+		}),
+	},
+	'HolsterSlot', "Shoulder",
+	'AvailableAttacks', {
+		"BurstFire",
+		"AutoFire",
+		"SingleShot",
+		"RunAndGun",
+		"JAZZ_Zipper",
+	},
+	'ShootAP', 4000,
+	'ReloadAP', 4000,
+	'Recoil', 14,
+	'BurstShots', 4,
+	'AutoShots', 8,
+	'WeaponMass', 31,
+	'CyclicRPM', 800,
+	'WeaponSizeClass', "Carbine",
+	'CloseRange', 3,
+	'CloseRangeFactor', 95,
+	'BulletDropRange', 10,
+	'Grouping', 72,
+	'BaseJamChance', -30,
+	'WeaponResource', 5500,
+	'CanAppearUsed', false,
+}),
+PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"MP5A4",'Group',"Deleted",
+	'MaxAimActions', 3,
+	'comment', "Tier 2-5",
+	'object_class', "SubmachineGun",
+	'ScrapParts', 8,
+	'RepairCost', 12,
+	'Reliability', 90,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/MP5_Standard_Fixed_30.png",
+	'DisplayName', T(123316525310, --[[ModItemInventoryItemCompositeDef MP5A4 DisplayName]] "MP5A4"),
+	'DisplayNamePlural', T(897337319220, --[[ModItemInventoryItemCompositeDef MP5A4 DisplayNamePlural]] "MP5A4"),
+	'Description', T(903859276526, --[[ModItemInventoryItemCompositeDef MP5A4 Description]] "Современный вариант автомата MP5, допускающий стрельбу как с отсечкой по три выстрела, так и полностью автоматический огонь. Все остальное осталось практически без изменений, автомат сразу хорошим получился."),
+	'AdditionalHint', T(545249677427, --[[ModItemInventoryItemCompositeDef MP5A4 AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Удобный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Точный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Надежный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Теперь с фонариком"),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Cost', 8500,
+	'CanAppearInShop', false,
+	'Tier', 4,
+	'RestockWeight', 50,
+	'CategoryPair', "SubmachineGuns",
+	'Caliber', "JAZZ_Caliber_9x19",
+	'Damage', 23,
+	'ObjDamageMod', 20,
+	'AimAccuracy', 13,
+	'MagazineSize', 30,
+	'WeaponRange', 30,
+	'OverwatchAngle', 4320,
+	'Noise', 28,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_MP5_Standard",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Barrel",
+			'AvailableComponents', {
+				"JAZZ_MP5_BarrelNormal",
+				"JAZZ_MP5_BarrelShort",
+				"JAZZ_MP5_BarrelSD",
+			},
+			'DefaultComponent', "JAZZ_MP5_BarrelNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Conversion",
+			'AvailableComponents', {
+				"JAZZ_MP5_TriggerA2",
+				"JAZZ_MP5_TriggerA4",
+			},
+			'DefaultComponent', "JAZZ_MP5_TriggerA4",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Handguard",
+			'AvailableComponents', {
+				"JAZZ_MP5_HandguardStandard",
+				"JAZZ_MP5_HandguardRIS",
+			},
+			'DefaultComponent', "JAZZ_MP5_HandguardStandard",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Stock",
+			'AvailableComponents', {
+				"JAZZ_MP5_StockFixed",
+				"JAZZ_MP5_StockSliding",
+				"JAZZ_MP5_StockRetracted",
+				"JAZZ_MP5_StockCap",
+			},
+			'DefaultComponent', "JAZZ_MP5_StockFixed",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'AvailableComponents', {
+				"JAZZ_MagNormal",
+				"JAZZ_MagSmall30_15_MP5",
+				"JAZZ_MagDrum_30_50",
+			},
+			'DefaultComponent', "JAZZ_MagNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Muzzle",
+			'AvailableComponents', {
+				"JAZZ_MP5_Muzzle",
+				"JAZZ_PistolSuppressor",
+				"JAZZ_SuppressorIntegrated",
+			},
+			'DefaultComponent', "JAZZ_MP5_Muzzle",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Rail",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Rail_MP5K",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Reflex_Aimpoint5000",
+				"JAZZ_Reflex_Closed",
+				"JAZZ_Reflex_Open",
+				"JAZZ_Reflex_M68",
+				"JAZZ_Reflex_Eotech",
+				"JAZZ_CombatScope_2x",
+				"JAZZ_CombatScope_FeroZ24",
+				"JAZZ_Scope_DA15_6x",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Side",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Flashlight",
+				"JAZZ_FlashlightOff",
+				"JAZZ_LaserDot",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Under",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_VerticalGrip",
+				"JAZZ_TacGrip",
+			},
+		}),
+	},
+	'HolsterSlot', "Shoulder",
+	'AvailableAttacks', {
+		"BurstFire",
+		"AutoFire",
+		"SingleShot",
+		"RunAndGun",
+		"JAZZ_Zipper",
+	},
+	'ShootAP', 4000,
+	'ReloadAP', 4000,
+	'Recoil', 14,
+	'BurstShots', 4,
+	'AutoShots', 8,
+	'WeaponMass', 31,
+	'CyclicRPM', 800,
+	'WeaponSizeClass', "Carbine",
+	'CloseRange', 3,
+	'CloseRangeFactor', 95,
+	'BulletDropRange', 10,
+	'Grouping', 72,
+	'BaseJamChance', -30,
+	'WeaponResource', 5500,
+	'CanAppearUsed', false,
+}),
+PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"MP5SD",'Group',"Deleted",
+	'MaxAimActions', 3,
+	'comment', "Tier 2-5",
+	'object_class', "SubmachineGun",
+	'ScrapParts', 8,
+	'RepairCost', 12,
+	'Reliability', 90,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/MP5_SD_Fixed_30.png",
+	'DisplayName', T(617738837415, --[[ModItemInventoryItemCompositeDef MP5SD DisplayName]] "MP5SD"),
+	'DisplayNamePlural', T(440607563310, --[[ModItemInventoryItemCompositeDef MP5SD DisplayNamePlural]] "MP5SD"),
+	'Description', T(636898111204, --[[ModItemInventoryItemCompositeDef MP5SD Description]] "Автомат MP5SD5 изготовлен на основе MP5A4. В конструкцию внесен неотьемный разборный глушитель, позволяющий вести полностью автоматический огонь обычным 9мм боеприпасом. Мечта каждого уважающего себя стелс-пихотинца."),
+	'AdditionalHint', T(327400248650, --[[ModItemInventoryItemCompositeDef MP5SD AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Удобный\n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Точный\n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Надежный\n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Бесшумный"),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Cost', 8500,
+	'CanAppearInShop', false,
+	'Tier', 4,
+	'RestockWeight', 50,
+	'CategoryPair', "SubmachineGuns",
+	'Caliber', "JAZZ_Caliber_9x19",
+	'Damage', 23,
+	'ObjDamageMod', 20,
+	'AimAccuracy', 13,
+	'MagazineSize', 30,
+	'WeaponRange', 30,
+	'OverwatchAngle', 4320,
+	'Noise', 28,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_MP5_SD",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Barrel",
+			'AvailableComponents', {
+				"JAZZ_MP5_BarrelNormal",
+				"JAZZ_MP5_BarrelShort",
+				"JAZZ_MP5_BarrelSD",
+			},
+			'DefaultComponent', "JAZZ_MP5_BarrelSD",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Conversion",
+			'AvailableComponents', {
+				"JAZZ_MP5_TriggerA2",
+				"JAZZ_MP5_TriggerA4",
+			},
+			'DefaultComponent', "JAZZ_MP5_TriggerA4",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Handguard",
+			'AvailableComponents', {
+				"JAZZ_MP5_HandguardStandard",
+				"JAZZ_MP5_HandguardRIS",
+			},
+			'DefaultComponent', "JAZZ_MP5_HandguardStandard",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Stock",
+			'AvailableComponents', {
+				"JAZZ_MP5_StockFixed",
+				"JAZZ_MP5_StockSliding",
+				"JAZZ_MP5_StockRetracted",
+				"JAZZ_MP5_StockCap",
+			},
+			'DefaultComponent', "JAZZ_MP5_StockFixed",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'AvailableComponents', {
+				"JAZZ_MagNormal",
+				"JAZZ_MagSmall30_15_MP5",
+				"JAZZ_MagDrum_30_50",
+			},
+			'DefaultComponent', "JAZZ_MagNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Muzzle",
+			'AvailableComponents', {
+				"JAZZ_MP5_Muzzle",
+				"JAZZ_PistolSuppressor",
+				"JAZZ_SuppressorIntegrated",
+			},
+			'DefaultComponent', "JAZZ_SuppressorIntegrated",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Rail",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Rail_MP5K",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Reflex_Aimpoint5000",
+				"JAZZ_Reflex_Closed",
+				"JAZZ_Reflex_Open",
+				"JAZZ_Reflex_M68",
+				"JAZZ_Reflex_Eotech",
+				"JAZZ_CombatScope_2x",
+				"JAZZ_CombatScope_FeroZ24",
+				"JAZZ_Scope_DA15_6x",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Side",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Flashlight",
+				"JAZZ_FlashlightOff",
+				"JAZZ_LaserDot",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Under",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_VerticalGrip",
+				"JAZZ_TacGrip",
+			},
+		}),
+	},
+	'HolsterSlot', "Shoulder",
+	'AvailableAttacks', {
+		"BurstFire",
+		"AutoFire",
+		"SingleShot",
+		"RunAndGun",
+		"JAZZ_Zipper",
+	},
+	'ShootAP', 4000,
+	'ReloadAP', 4000,
+	'Recoil', 14,
+	'BurstShots', 4,
+	'AutoShots', 8,
+	'WeaponMass', 31,
+	'CyclicRPM', 800,
+	'WeaponSizeClass', "Carbine",
+	'CloseRange', 3,
+	'CloseRangeFactor', 95,
+	'BulletDropRange', 10,
+	'Grouping', 72,
+	'BaseJamChance', -30,
+	'WeaponResource', 5500,
+	'CanAppearUsed', false,
+}),
+
+PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"Sig550Custom",'Group',"Deleted",
+	'WeaponSizeClass', "Long",
+	'comment', "Tier 3-1",
+	'object_class', "AssaultRifle",
+	'ScrapParts', 10,
+	'RepairCost', 16,
+	'Reliability', 85,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/SIG_Standard_Standard_Plain_Standard.png",
+	'DisplayName', T(890000000038124,"SIG SG550"),
+	'DisplayNamePlural', T(890000000038124,"SIG SG550"),
+	'Description', T(890000000038125,"Модульное семейство SIG: SG550, SG551, SG553 и снайперский SG550-1. Комплект меняет класс оружия и характеристики; оптика устанавливается отдельно."),
+	'AdditionalHint', T(890000000038126,"Комплект определяет класс оружия. Оптика устанавливается отдельно."),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Cost', 24000,
+	'CanAppearInShop', false,
+	'Tier', 4,
+	'RestockWeight', 40,
+	'CategoryPair', "AssaultRifles",
+	'Caliber', "JAZZ_Caliber_556",
+	'Damage', 24,
+	'ObjDamageMod', 50,
+	'AimAccuracy', 16,
+	'CritChanceScaled', 20,
+	'MagazineSize', 30,
+	'WeaponRange', 48,
+	'OverwatchAngle', 1200,
+	'Noise', 46,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_SIG_Standard",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Barrel",
+			'AvailableComponents', {
+				"JAZZ_SIG_BarrelStandard",
+				"JAZZ_SIG_BarrelCarbine",
+				"JAZZ_SIG_BarrelShort",
+				"JAZZ_SIG_BarrelSniper",
+			},
+			'DefaultComponent', "JAZZ_SIG_BarrelStandard",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Stock",
+			'AvailableComponents', {
+				"JAZZ_SIG_StockStandard",
+			},
+			'DefaultComponent', "JAZZ_SIG_StockStandard",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'AvailableComponents', {
+				"JAZZ_SIG_MagazineStandard",
+			},
+			'DefaultComponent', "JAZZ_SIG_MagazineStandard",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Rail",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_SIG_Rail",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Reflex_Aimpoint5000",
+				"JAZZ_Reflex_Closed",
+				"JAZZ_Reflex_Open",
+				"JAZZ_Reflex_Eotech",
+				"JAZZ_Reflex_M68",
+				"JAZZ_CombatScope_2x",
+				"JAZZ_Scope_6x",
+				"JAZZ_Scope_12x",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Bipod",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_SIG_Bipod",
+			},
+		}),
+	},
+	'HolsterSlot', "Shoulder",
+	'AvailableAttacks', {
+		"BurstFire",
+		"AutoFire",
+		"SingleShot",
+		"JAZZ_ManeuverAR",
+		"JAZZ_ControllableBurst",
+		"JAZZ_LargeAutoFire",
+	},
+	'ShootAP', 5000,
+	'ReloadAP', 6000,
+	'Recoil', 14,
+	'AutoShots', 7,
+	'WeaponMass', 41,
+	'CyclicRPM', 700,
+	'BurstLimiter', 3,
+	'CloseRange', 8,
+	'CloseRangeFactor', 85,
+	'BulletDropRange', 17,
+	'Grouping', 63,
+	'BaseJamChance', -30,
+	'WeaponResource', 9500,
+}),
+PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"Sig552",'Group',"Deleted",
+	'WeaponSizeClass', "Long",
+	'comment', "Tier 3-1",
+	'object_class', "AssaultRifle",
+	'ScrapParts', 10,
+	'RepairCost', 16,
+	'Reliability', 85,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/SIG_Short_Standard_Plain_Standard.png",
+	'DisplayName', T(890000000038124,"SIG SG550"),
+	'DisplayNamePlural', T(890000000038124,"SIG SG550"),
+	'Description', T(890000000038125,"Модульное семейство SIG: SG550, SG551, SG553 и снайперский SG550-1. Комплект меняет класс оружия и характеристики; оптика устанавливается отдельно."),
+	'AdditionalHint', T(890000000038126,"Комплект определяет класс оружия. Оптика устанавливается отдельно."),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Cost', 24000,
+	'CanAppearInShop', false,
+	'Tier', 4,
+	'RestockWeight', 40,
+	'CategoryPair', "AssaultRifles",
+	'Caliber', "JAZZ_Caliber_556",
+	'Damage', 24,
+	'ObjDamageMod', 50,
+	'AimAccuracy', 16,
+	'CritChanceScaled', 20,
+	'MagazineSize', 30,
+	'WeaponRange', 48,
+	'OverwatchAngle', 1200,
+	'Noise', 46,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_SIG_Short",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Barrel",
+			'AvailableComponents', {
+				"JAZZ_SIG_BarrelStandard",
+				"JAZZ_SIG_BarrelCarbine",
+				"JAZZ_SIG_BarrelShort",
+				"JAZZ_SIG_BarrelSniper",
+			},
+			'DefaultComponent', "JAZZ_SIG_BarrelShort",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Stock",
+			'AvailableComponents', {
+				"JAZZ_SIG_StockStandard",
+			},
+			'DefaultComponent', "JAZZ_SIG_StockStandard",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'AvailableComponents', {
+				"JAZZ_SIG_MagazineStandard",
+			},
+			'DefaultComponent', "JAZZ_SIG_MagazineStandard",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Rail",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_SIG_Rail",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Reflex_Aimpoint5000",
+				"JAZZ_Reflex_Closed",
+				"JAZZ_Reflex_Open",
+				"JAZZ_Reflex_Eotech",
+				"JAZZ_Reflex_M68",
+				"JAZZ_CombatScope_2x",
+				"JAZZ_Scope_6x",
+				"JAZZ_Scope_12x",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Bipod",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_SIG_Bipod",
+			},
+		}),
+	},
+	'HolsterSlot', "Shoulder",
+	'AvailableAttacks', {
+		"BurstFire",
+		"AutoFire",
+		"SingleShot",
+		"JAZZ_ManeuverAR",
+		"JAZZ_ControllableBurst",
+		"JAZZ_LargeAutoFire",
+	},
+	'ShootAP', 5000,
+	'ReloadAP', 6000,
+	'Recoil', 14,
+	'AutoShots', 7,
+	'WeaponMass', 41,
+	'CyclicRPM', 700,
+	'BurstLimiter', 3,
+	'CloseRange', 8,
+	'CloseRangeFactor', 85,
+	'BulletDropRange', 17,
+	'Grouping', 63,
+	'BaseJamChance', -30,
+	'WeaponResource', 9500,
+}),
+PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"Sig552SWAT",'Group',"Deleted",
+	'WeaponSizeClass', "Long",
+	'comment', "Tier 3-1",
+	'object_class', "AssaultRifle",
+	'ScrapParts', 10,
+	'RepairCost', 16,
+	'Reliability', 85,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/SIG_Short_Standard_Plain_Standard.png",
+	'DisplayName', T(890000000038124,"SIG SG550"),
+	'DisplayNamePlural', T(890000000038124,"SIG SG550"),
+	'Description', T(890000000038125,"Модульное семейство SIG: SG550, SG551, SG553 и снайперский SG550-1. Комплект меняет класс оружия и характеристики; оптика устанавливается отдельно."),
+	'AdditionalHint', T(890000000038126,"Комплект определяет класс оружия. Оптика устанавливается отдельно."),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Cost', 24000,
+	'CanAppearInShop', false,
+	'Tier', 4,
+	'RestockWeight', 40,
+	'CategoryPair', "AssaultRifles",
+	'Caliber', "JAZZ_Caliber_556",
+	'Damage', 24,
+	'ObjDamageMod', 50,
+	'AimAccuracy', 16,
+	'CritChanceScaled', 20,
+	'MagazineSize', 30,
+	'WeaponRange', 48,
+	'OverwatchAngle', 1200,
+	'Noise', 46,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_SIG_Short",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Barrel",
+			'AvailableComponents', {
+				"JAZZ_SIG_BarrelStandard",
+				"JAZZ_SIG_BarrelCarbine",
+				"JAZZ_SIG_BarrelShort",
+				"JAZZ_SIG_BarrelSniper",
+			},
+			'DefaultComponent', "JAZZ_SIG_BarrelShort",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Stock",
+			'AvailableComponents', {
+				"JAZZ_SIG_StockStandard",
+			},
+			'DefaultComponent', "JAZZ_SIG_StockStandard",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'AvailableComponents', {
+				"JAZZ_SIG_MagazineStandard",
+			},
+			'DefaultComponent', "JAZZ_SIG_MagazineStandard",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Rail",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_SIG_Rail",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Reflex_Aimpoint5000",
+				"JAZZ_Reflex_Closed",
+				"JAZZ_Reflex_Open",
+				"JAZZ_Reflex_Eotech",
+				"JAZZ_Reflex_M68",
+				"JAZZ_CombatScope_2x",
+				"JAZZ_Scope_6x",
+				"JAZZ_Scope_12x",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Bipod",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_SIG_Bipod",
+			},
+		}),
+	},
+	'HolsterSlot', "Shoulder",
+	'AvailableAttacks', {
+		"BurstFire",
+		"AutoFire",
+		"SingleShot",
+		"JAZZ_ManeuverAR",
+		"JAZZ_ControllableBurst",
+		"JAZZ_LargeAutoFire",
+	},
+	'ShootAP', 5000,
+	'ReloadAP', 6000,
+	'Recoil', 14,
+	'AutoShots', 7,
+	'WeaponMass', 41,
+	'CyclicRPM', 700,
+	'BurstLimiter', 3,
+	'CloseRange', 8,
+	'CloseRangeFactor', 85,
+	'BulletDropRange', 17,
+	'Grouping', 63,
+	'BaseJamChance', -30,
+	'WeaponResource', 9500,
+}),
+}),
 			PlaceObj('ModItemFolder', {
 				'name', "System",
 			}, {
@@ -18300,7 +19614,7 @@ return {
 								"JAZZ_UVDot",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -18577,7 +19891,7 @@ return {
 								"JAZZ_UVDot",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -19473,7 +20787,7 @@ return {
 								"JAZZ_FlashlightDot",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -19964,7 +21278,7 @@ return {
 							},
 							'DefaultComponent', "JAZZ_IronSight",
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -20331,7 +21645,7 @@ return {
 							},
 							'DefaultComponent', "JAZZ_Freeswap",
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -21224,7 +22538,7 @@ return {
 							},
 							'DefaultComponent', "JAZZ_BaseIronsight_Anaconda",
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -22157,7 +23471,7 @@ return {
 							},
 							'DefaultComponent', "JAZZ_StockLightUnFolded",
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -22383,7 +23697,7 @@ return {
 								"JAZZ_NightScope_NSPU",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Dovetail",
 			'CanBeEmpty', true,
@@ -22415,227 +23729,8 @@ return {
 					'WeaponResource', 6000,
 					'CanAppearUsed', false,
 				}),
-				PlaceObj('ModItemInventoryItemCompositeDef', {
-					'Group', "JAZZ - Firearm - SMG-1H",
-					'Id', "MP5K",
-					'comment', "Tier 2-3",
-					'object_class', "SubmachineGun",
-					'ScrapParts', 8,
-					'RepairCost', 12,
-					'Reliability', 85,
-					'Icon', "Mod/e6L4ECj/WeaponIcons/MP5K2.png",
-					'DisplayName', T(271982946642, --[[ModItemInventoryItemCompositeDef MP5K DisplayName]] "MP5K"),
-					'DisplayNamePlural', T(879832194807, --[[ModItemInventoryItemCompositeDef MP5K DisplayNamePlural]] "MP5Ks"),
-					'Description', T(254086057863, --[[ModItemInventoryItemCompositeDef MP5K Description]] "Brutally short MP5 designed for close quarters engagements and personal defense. There is even a suitcase with a trigger on the handle for covert escort jobs."),
-					'AdditionalHint', T(713555595193, --[[ModItemInventoryItemCompositeDef MP5K AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Больше не одноручный (по просьбе Ливси)\n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Без приклада\n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> MP5-Короткий"),
-					'LargeItem', 1,
-					'UnitStat', "Marksmanship",
-					'Cost', 7500,
-					'CanAppearInShop', true,
-					'Tier', 3,
-					'RestockWeight', 70,
-					'CategoryPair', "SubmachineGuns",
-					'Caliber', "JAZZ_Caliber_9x19",
-					'Damage', 22,
-					'ObjDamageMod', 20,
-					'AimAccuracy', 12,
-					'MagazineSize', 30,
-					'OverwatchAngle', 4680,
-					'Noise', 30,
-					'HandSlot', "TwoHanded",
-					'Entity', "Weapon_MP5",
-					'ComponentSlots', {
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Under",
-							'AvailableComponents', {
-								"JAZZ_VerticalGrip",
-							},
-							'DefaultComponent', "JAZZ_VerticalGrip",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Barrel",
-							'AvailableComponents', {
-								"JAZZ_BarrelShort",
-							},
-							'DefaultComponent', "JAZZ_BarrelShort",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Magazine",
-							'AvailableComponents', {
-								"JAZZ_MagNormal",
-								"JAZZ_MagSmall30_15_MP5",
-							},
-							'DefaultComponent', "JAZZ_MagSmall30_15_MP5",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Stock",
-							'AvailableComponents', {
-								"JAZZ_StockNormal",
-								"JAZZ_StockHeavy",
-								"JAZZ_StockNo",
-							},
-							'DefaultComponent', "JAZZ_StockNo",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Side",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Flashlight",
-								"JAZZ_FlashlightOff",
-								"JAZZ_LaserDot",
-								"JAZZ_FlashlightDot",
-								"JAZZ_UVDot",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Scope",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Reflex_Aimpoint5000",
-								"JAZZ_Reflex_Closed",
-								"JAZZ_Reflex_Open",
-								"JAZZ_Reflex_M68",
-								"JAZZ_Reflex_Eotech",
-								"JAZZ_CombatScope_2x",
-								"JAZZ_CombatScope_FeroZ24",
-								"JAZZ_Scope_DA15_6x",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Muzzle",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Compensator",
-								"JAZZ_PistolSuppressor",
-								"JAZZ_ImprovisedSuppressor",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Freeswap",
-							'AvailableComponents', {
-								"JAZZ_Freeswap",
-							},
-							'DefaultComponent', "JAZZ_Freeswap",
-						}),
-					
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Rail",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Rail_MP5K",
-			},
-		}),
-},
-					'HolsterSlot', "Leg",
-					'AvailableAttacks', {
-						"BurstFire",
-						"AutoFire",
-						"SingleShot",
-						"RunAndGun",
-						"JAZZ_Zipper",
-					},
-					'ShootAP', 4000,
-					'ReloadAP', 4000,
-					'MaxAimActions', 2,
-					'Recoil', 18,
-					'BurstShots', 4,
-					'AutoShots', 9,
-					'WeaponMass', 30,
-					'CyclicRPM', 900,
-					'WeaponSizeClass', "Compact",
-					'CloseRange', 3,
-					'CloseRangeFactor', 95,
-					'BulletDropRange', 8,
-					'Grouping', 78,
-					'BaseJamChance', -30,
-					'WeaponResource', 4500,
-					'CanAppearUsed', false,
-				}),
-				PlaceObj('ModItemInventoryItemCompositeDef', {
-					'Group', "JAZZ - Firearm - SMG",
-					'Id', "MP5A2",
-					'comment', "Tier 2-4",
-					'object_class', "SubmachineGun",
-					'ScrapParts', 8,
-					'RepairCost', 12,
-					'Reliability', 85,
-					'Icon', "Mod/e6L4ECj/WeaponIcons/MP5A2.png",
-					'DisplayName', T(626772068936, --[[ModItemInventoryItemCompositeDef MP5A2 DisplayName]] "MP5A2"),
-					'DisplayNamePlural', T(617919327732, --[[ModItemInventoryItemCompositeDef MP5A2 DisplayNamePlural]] "MP5A2"),
-					'Description', T(249894199741, --[[ModItemInventoryItemCompositeDef MP5A2 Description]] "Устаревший вариант немецкого автомата MP5, с УСМ без отсечки стрельбы по три выстрела. Один из самых распространенных полицейских автоматов в мире до сих пор. Отличный выбор для специальных операций любого толка, тысячи обезвреженных террористов по всему миру не дадут соврать."),
-					'AdditionalHint', T(850293537191, --[[ModItemInventoryItemCompositeDef MP5A2 AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Удобный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Точный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Надежный "),
-					'LargeItem', 1,
-					'UnitStat', "Marksmanship",
-					'Cost', 7250,
-					'CanAppearInShop', true,
-					'Tier', 3,
-					'RestockWeight', 70,
-					'CategoryPair', "SubmachineGuns",
-					'Caliber', "JAZZ_Caliber_9x19",
-					'Damage', 23,
-					'ObjDamageMod', 20,
-					'AimAccuracy', 12,
-					'MagazineSize', 30,
-					'WeaponRange', 30,
-					'OverwatchAngle', 4320,
-					'Noise', 28,
-					'HandSlot', "TwoHanded",
-					'Entity', "MP5A2",
-					'ComponentSlots', {
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Magazine",
-							'AvailableComponents', {
-								"JAZZ_MagNormal",
-								"JAZZ_MagSmall30_15_MP5",
-							},
-							'DefaultComponent', "JAZZ_MagNormal",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Scope",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Reflex_Aimpoint5000",
-								"JAZZ_Reflex_Closed",
-								"JAZZ_Reflex_Open",
-								"JAZZ_Reflex_M68",
-								"JAZZ_Reflex_Eotech",
-								"JAZZ_CombatScope_2x",
-								"JAZZ_CombatScope_FeroZ24",
-								"JAZZ_Scope_DA15_6x",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Muzzle",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_PistolSuppressor",
-							},
-						}),
-					},
-					'HolsterSlot', "Shoulder",
-					'AvailableAttacks', {
-						"BurstFire",
-						"AutoFire",
-						"SingleShot",
-						"RunAndGun",
-						"JAZZ_Zipper",
-					},
-					'ShootAP', 4000,
-					'ReloadAP', 4000,
-					'Recoil', 14,
-					'BurstShots', 4,
-					'AutoShots', 8,
-					'WeaponMass', 31,
-					'CyclicRPM', 800,
-					'WeaponSizeClass', "Carbine",
-					'CloseRange', 3,
-					'CloseRangeFactor', 95,
-					'BulletDropRange', 10,
-					'Grouping', 62,
-					'BaseJamChance', -30,
-					'WeaponResource', 5000,
-					'CanAppearUsed', false,
-				}),
+
+
 				PlaceObj('ModItemInventoryItemCompositeDef', {
 					'Group', "JAZZ - Firearm - SMG-1H",
 					'Id', "TMP",
@@ -22715,109 +23810,7 @@ return {
 					'BaseJamChance', -30,
 					'WeaponResource', 8500,
 				}),
-				PlaceObj('ModItemInventoryItemCompositeDef', {
-					'Group', "JAZZ - Firearm - SMG",
-					'Id', "MP5A4",
-					'comment', "Tier 2-5",
-					'object_class', "SubmachineGun",
-					'ScrapParts', 8,
-					'RepairCost', 12,
-					'Reliability', 90,
-					'Icon', "Mod/e6L4ECj/WeaponIcons/MP5A4.png",
-					'DisplayName', T(123316525310, --[[ModItemInventoryItemCompositeDef MP5A4 DisplayName]] "MP5A4"),
-					'DisplayNamePlural', T(897337319220, --[[ModItemInventoryItemCompositeDef MP5A4 DisplayNamePlural]] "MP5A4"),
-					'Description', T(903859276526, --[[ModItemInventoryItemCompositeDef MP5A4 Description]] "Современный вариант автомата MP5, допускающий стрельбу как с отсечкой по три выстрела, так и полностью автоматический огонь. Все остальное осталось практически без изменений, автомат сразу хорошим получился."),
-					'AdditionalHint', T(545249677427, --[[ModItemInventoryItemCompositeDef MP5A4 AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Удобный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Точный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Надежный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Теперь с фонариком"),
-					'LargeItem', 1,
-					'UnitStat', "Marksmanship",
-					'Cost', 8500,
-					'CanAppearInShop', true,
-					'Tier', 4,
-					'RestockWeight', 50,
-					'CategoryPair', "SubmachineGuns",
-					'Caliber', "JAZZ_Caliber_9x19",
-					'Damage', 23,
-					'ObjDamageMod', 20,
-					'AimAccuracy', 13,
-					'MagazineSize', 30,
-					'WeaponRange', 30,
-					'OverwatchAngle', 4320,
-					'Noise', 28,
-					'HandSlot', "TwoHanded",
-					'Entity', "MP5A4",
-					'ComponentSlots', {
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Magazine",
-							'AvailableComponents', {
-								"JAZZ_MagNormal",
-								"JAZZ_MagSmall30_15_MP5",
-							},
-							'DefaultComponent', "JAZZ_MagNormal",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Scope",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Reflex_Aimpoint5000",
-								"JAZZ_Reflex_Closed",
-								"JAZZ_Reflex_Open",
-								"JAZZ_Reflex_M68",
-								"JAZZ_Reflex_Eotech",
-								"JAZZ_CombatScope_2x",
-								"JAZZ_CombatScope_FeroZ24",
-								"JAZZ_Scope_DA15_6x",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Muzzle",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_PistolSuppressor",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Stock",
-							'AvailableComponents', {
-								"JAZZ_StockLightFolded",
-								"JAZZ_StockLightUnFolded",
-								"JAZZ_StockNormal",
-							},
-							'DefaultComponent', "JAZZ_StockNormal",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Side",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Flashlight",
-								"JAZZ_FlashlightOff",
-							},
-							'DefaultComponent', "JAZZ_Flashlight",
-						}),
-					},
-					'HolsterSlot', "Shoulder",
-					'AvailableAttacks', {
-						"BurstFire",
-						"AutoFire",
-						"SingleShot",
-						"RunAndGun",
-						"JAZZ_Zipper",
-					},
-					'ShootAP', 4000,
-					'ReloadAP', 4000,
-					'Recoil', 14,
-					'BurstShots', 4,
-					'AutoShots', 8,
-					'WeaponMass', 31,
-					'CyclicRPM', 800,
-					'WeaponSizeClass', "Carbine",
-					'CloseRange', 3,
-					'CloseRangeFactor', 95,
-					'BulletDropRange', 10,
-					'Grouping', 72,
-					'BaseJamChance', -30,
-					'WeaponResource', 5500,
-					'CanAppearUsed', false,
-				}),
+
 				PlaceObj('ModItemInventoryItemCompositeDef', {
 					'Group', "JAZZ - Firearm - SMG",
 					'Id', "UMP45",
@@ -22908,7 +23901,7 @@ return {
 								"JAZZ_PistolSuppressor",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -22942,102 +23935,7 @@ return {
 					'WeaponResource', 6000,
 					'CanAppearUsed', false,
 				}),
-				PlaceObj('ModItemInventoryItemCompositeDef', {
-					'Group', "JAZZ - Firearm - SMG",
-					'Id', "MP5SD",
-					'comment', "Tier 3-1",
-					'object_class', "SubmachineGun",
-					'ScrapParts', 8,
-					'RepairCost', 15,
-					'Reliability', 88,
-					'Icon', "Mod/e6L4ECj/WeaponIcons/MP5SD.png",
-					'DisplayName', T(617738837415, --[[ModItemInventoryItemCompositeDef MP5SD DisplayName]] "MP5SD"),
-					'DisplayNamePlural', T(440607563310, --[[ModItemInventoryItemCompositeDef MP5SD DisplayNamePlural]] "MP5SD"),
-					'Description', T(636898111204, --[[ModItemInventoryItemCompositeDef MP5SD Description]] "Автомат MP5SD5 изготовлен на основе MP5A4. В конструкцию внесен неотьемный разборный глушитель, позволяющий вести полностью автоматический огонь обычным 9мм боеприпасом. Мечта каждого уважающего себя стелс-пихотинца."),
-					'AdditionalHint', T(327400248650, --[[ModItemInventoryItemCompositeDef MP5SD AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Удобный\n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Точный\n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Надежный\n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Бесшумный"),
-					'LargeItem', 1,
-					'UnitStat', "Marksmanship",
-					'Cost', 10750,
-					'CanAppearInShop', true,
-					'Tier', 4,
-					'RestockWeight', 50,
-					'CategoryPair', "SubmachineGuns",
-					'Caliber', "JAZZ_Caliber_9x19",
-					'Damage', 23,
-					'ObjDamageMod', 20,
-					'AimAccuracy', 12,
-					'CritChanceScaled', 25,
-					'MagazineSize', 30,
-					'WeaponRange', 30,
-					'OverwatchAngle', 4320,
-					'Noise', 3,
-					'HandSlot', "TwoHanded",
-					'Entity', "MP5SD",
-					'ComponentSlots', {
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Magazine",
-							'AvailableComponents', {
-								"JAZZ_MagNormal",
-								"JAZZ_MagSmall30_15_MP5",
-							},
-							'DefaultComponent', "JAZZ_MagNormal",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Scope",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Reflex_Aimpoint5000",
-								"JAZZ_Reflex_Closed",
-								"JAZZ_Reflex_Open",
-								"JAZZ_Reflex_M68",
-								"JAZZ_Reflex_Eotech",
-								"JAZZ_CombatScope_2x",
-								"JAZZ_CombatScope_FeroZ24",
-								"JAZZ_Scope_DA15_6x",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Stock",
-							'AvailableComponents', {
-								"JAZZ_StockNormal",
-								"JAZZ_StockLightFolded",
-								"JAZZ_StockLightUnFolded",
-							},
-							'DefaultComponent', "JAZZ_StockNormal",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Muzzle",
-							'Modifiable', false,
-							'AvailableComponents', {
-								"JAZZ_SuppressorIntegrated",
-							},
-							'DefaultComponent', "JAZZ_SuppressorIntegrated",
-						}),
-					},
-					'HolsterSlot', "Shoulder",
-					'AvailableAttacks', {
-						"BurstFire",
-						"AutoFire",
-						"SingleShot",
-						"RunAndGun",
-						"JAZZ_Zipper",
-					},
-					'ShootAP', 4000,
-					'ReloadAP', 4000,
-					'Recoil', 13,
-					'BurstShots', 4,
-					'AutoShots', 8,
-					'WeaponMass', 34,
-					'CyclicRPM', 800,
-					'WeaponSizeClass', "Carbine",
-					'CloseRange', 3,
-					'CloseRangeFactor', 95,
-					'BulletDropRange', 11,
-					'Grouping', 70,
-					'BaseJamChance', -30,
-					'WeaponResource', 4500,
-					'CanAppearUsed', false,
-				}),
+
 				PlaceObj('ModItemInventoryItemCompositeDef', {
 					'Group', "JAZZ - Firearm - SMG",
 					'Id', "P90",
@@ -23334,7 +24232,154 @@ return {
 					'BaseJamChance', -30,
 					'WeaponResource', 8000,
 				}),
-				}),
+
+PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"MP5",'Group',"JAZZ - Firearm - SMG",
+	'MaxAimActions', 3,
+	'comment', "Tier 2-5",
+	'object_class', "SubmachineGun",
+	'ScrapParts', 8,
+	'RepairCost', 12,
+	'Reliability', 90,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/MP5_Standard_Fixed_30.png",
+	'DisplayName', T(890000000037101,"MP5"),
+	'DisplayNamePlural', T(890000000037101,"MP5"),
+	'Description', T(890000000037134,"Модульный пистолет-пулемёт MP5: стандартный, укороченный MP5K или бесшумный MP5SD. Сменные приклады, магазины, цевьё и спусковые группы A2/A4."),
+	'AdditionalHint', T(890000000037135,"Один пистолет-пулемёт — несколько конфигураций. Для оптики требуется планка."),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Cost', 8500,
+	'CanAppearInShop', true,
+	'Tier', 4,
+	'RestockWeight', 50,
+	'CategoryPair', "SubmachineGuns",
+	'Caliber', "JAZZ_Caliber_9x19",
+	'Damage', 23,
+	'ObjDamageMod', 20,
+	'AimAccuracy', 13,
+	'MagazineSize', 30,
+	'WeaponRange', 30,
+	'OverwatchAngle', 4320,
+	'Noise', 28,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_MP5_Standard",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Barrel",
+			'AvailableComponents', {
+				"JAZZ_MP5_BarrelNormal",
+				"JAZZ_MP5_BarrelShort",
+				"JAZZ_MP5_BarrelSD",
+			},
+			'DefaultComponent', "JAZZ_MP5_BarrelNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Conversion",
+			'AvailableComponents', {
+				"JAZZ_MP5_TriggerA2",
+				"JAZZ_MP5_TriggerA4",
+			},
+			'DefaultComponent', "JAZZ_MP5_TriggerA4",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Handguard",
+			'AvailableComponents', {
+				"JAZZ_MP5_HandguardStandard",
+				"JAZZ_MP5_HandguardRIS",
+			},
+			'DefaultComponent', "JAZZ_MP5_HandguardStandard",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Stock",
+			'AvailableComponents', {
+				"JAZZ_MP5_StockFixed",
+				"JAZZ_MP5_StockSliding",
+				"JAZZ_MP5_StockRetracted",
+				"JAZZ_MP5_StockCap",
+			},
+			'DefaultComponent', "JAZZ_MP5_StockFixed",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'AvailableComponents', {
+				"JAZZ_MagNormal",
+				"JAZZ_MagSmall30_15_MP5",
+				"JAZZ_MagDrum_30_50",
+			},
+			'DefaultComponent', "JAZZ_MagNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Muzzle",
+			'AvailableComponents', {
+				"JAZZ_MP5_Muzzle",
+				"JAZZ_PistolSuppressor",
+				"JAZZ_SuppressorIntegrated",
+			},
+			'DefaultComponent', "JAZZ_MP5_Muzzle",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Rail",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Rail_MP5K",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Reflex_Aimpoint5000",
+				"JAZZ_Reflex_Closed",
+				"JAZZ_Reflex_Open",
+				"JAZZ_Reflex_M68",
+				"JAZZ_Reflex_Eotech",
+				"JAZZ_CombatScope_2x",
+				"JAZZ_CombatScope_FeroZ24",
+				"JAZZ_Scope_DA15_6x",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Side",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Flashlight",
+				"JAZZ_FlashlightOff",
+				"JAZZ_LaserDot",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Under",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_VerticalGrip",
+				"JAZZ_TacGrip",
+			},
+		}),
+	},
+	'HolsterSlot', "Shoulder",
+	'AvailableAttacks', {
+		"BurstFire",
+		"AutoFire",
+		"SingleShot",
+		"RunAndGun",
+		"JAZZ_Zipper",
+	},
+	'ShootAP', 4000,
+	'ReloadAP', 4000,
+	'Recoil', 14,
+	'BurstShots', 4,
+	'AutoShots', 8,
+	'WeaponMass', 31,
+	'CyclicRPM', 800,
+	'WeaponSizeClass', "Carbine",
+	'CloseRange', 3,
+	'CloseRangeFactor', 95,
+	'BulletDropRange', 10,
+	'Grouping', 72,
+	'BaseJamChance', -30,
+	'WeaponResource', 5500,
+	'CanAppearUsed', false,
+}),
+}),
 			PlaceObj('ModItemFolder', {
 				'name', "JAZZ - Firearm - Rifles-Carbines",
 			}, {
@@ -23403,7 +24448,7 @@ return {
 							},
 							'DefaultComponent', "JAZZ_ImprovedIronsight",
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -23870,7 +24915,7 @@ return {
 							},
 							'DefaultComponent', "JAZZ_DefMuzzle",
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -23992,7 +25037,7 @@ return {
 								"JAZZ_Reflex_PKAS",
 								"JAZZ_CombatScope_1P29",
 								"JAZZ_NightScope_NSPU",
-							
+
 				"JAZZ_Reflex_Aimpoint5000",
 				"JAZZ_Reflex_M68",
 				"JAZZ_Reflex_Eotech",
@@ -24006,7 +25051,7 @@ return {
 				"JAZZ_NightScope",
 },
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -24115,7 +25160,7 @@ return {
 							},
 							'DefaultComponent', "JAZZ_Compensator",
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Dovetail",
 			'CanBeEmpty', true,
@@ -24184,7 +25229,7 @@ return {
 							'AvailableComponents', {
 								"JAZZ_Handguard",
 				"JAZZ_Handguard_RIS",
-			
+
 							},
 							'DefaultComponent', "JAZZ_Handguard",
 						}),
@@ -24219,7 +25264,7 @@ return {
 								"JAZZ_Scope_12x",
 								"JAZZ_Scope_Scout",
 				"JAZZ_CarryHandle_AR15",
-			
+
 							},
 							'DefaultComponent', "JAZZ_CarryHandle_AR15",
 						}),
@@ -24269,9 +25314,9 @@ return {
 								"JAZZ_Suppressor",
 								"JAZZ_SuppressorImproved",
 				"JAZZ_DefMuzzle",
-			
+
 							},
-						
+
 				'DefaultComponent', "JAZZ_DefMuzzle",
 			}),
 					},
@@ -24298,129 +25343,149 @@ return {
 					'BaseJamChance', -10,
 					'WeaponResource', 8000,
 				}),
-				PlaceObj('ModItemInventoryItemCompositeDef', {
-					'Group', "JAZZ - Firearm - Rifles-Carbines",
-					'Id', "G36c",
-					'comment', "Tier 2-5",
-					'object_class', "Carbine",
-					'ScrapParts', 10,
-					'RepairCost', 16,
-					'Reliability', 85,
-					'Icon', "Mod/e6L4ECj/WeaponIcons/G36C.png",
-					'DisplayName', T(164978166764, --[[ModItemInventoryItemCompositeDef G36c DisplayName]] "G36c"),
-					'DisplayNamePlural', T(985251261053, --[[ModItemInventoryItemCompositeDef G36c DisplayNamePlural]] "G36c"),
-					'Description', T(742518516674, --[[ModItemInventoryItemCompositeDef G36c Description]] 'Ультракороткий вариант G36 в компоновке "коммандо". Вместо фирменного оптико-электронного прицела и ручки для переноски - универсальная планка. Как и любое оружие этого класса - компактный, но чересчур шумный.'),
-					'AdditionalHint', T(354147184590, --[[ModItemInventoryItemCompositeDef G36c AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Надежный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Может стрелять в движении \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Универсальный обвес"),
-					'LargeItem', 1,
-					'UnitStat', "Marksmanship",
-					'Valuable', 1,
-					'Cost', 11000,
-					'CanAppearInShop', true,
-					'Tier', 4,
-					'RestockWeight', 50,
-					'CategoryPair', "AssaultRifles",
-					'Caliber', "JAZZ_Caliber_556",
-					'Damage', 23,
-					'ObjDamageMod', 50,
-					'AimAccuracy', 10,
-					'CritChanceScaled', 20,
-					'MagazineSize', 30,
-					'WeaponRange', 39,
-					'OverwatchAngle', 1560,
-					'Noise', 48,
-					'HandSlot', "TwoHanded",
-					'Entity', "G36c",
-					'ComponentSlots', {
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Scope",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Reflex_Closed",
-								"JAZZ_Reflex_Open",
-								"JAZZ_Reflex_Eotech",
-								"JAZZ_Reflex_M68",
-								"JAZZ_CombatScope_2x",
-								"JAZZ_CombatScope_ACOG",
-								"JAZZ_NightScope",
-								"JAZZ_Scope_6x",
-								"JAZZ_Scope_12x",
-								"JAZZ_Scope_Scout",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Muzzle",
-							'AvailableComponents', {
-								"JAZZ_DefMuzzle",
-								"JAZZ_ImprovisedSuppressor",
-								"JAZZ_SuppressorImproved",
-							},
-							'DefaultComponent', "JAZZ_DefMuzzle",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Magazine",
-							'Modifiable', false,
-							'AvailableComponents', {
-								"JAZZ_MagNormal",
-							},
-							'DefaultComponent', "JAZZ_MagNormal",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Under",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_TacGrip",
-								"JAZZ_VerticalGrip",
-								"JAZZ_GrenadeLauncher_M14",
-							},
-							'DefaultComponent', "JAZZ_TacGrip",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Side",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Flashlight",
-								"JAZZ_FlashlightOff",
-								"JAZZ_FlashlightDot",
-								"JAZZ_LaserDot",
-								"JAZZ_UVDot",
-							},
-							'DefaultComponent', "JAZZ_LaserDot",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Stock",
-							'Modifiable', false,
-							'AvailableComponents', {
-								"JAZZ_StockLightUnFolded",
-								"JAZZ_StockLightFolded",
-							},
-							'DefaultComponent', "JAZZ_StockLightUnFolded",
-						}),
-					},
-					'Color', "Black",
-					'HolsterSlot', "Shoulder",
-					'AvailableAttacks', {
-						"BurstFire",
-						"AutoFire",
-						"SingleShot",
-						"RunAndGun_Carbine",
-						"JAZZ_TargetSweep",
-					},
-					'ShootAP', 4000,
-					'ReloadAP', 6000,
-					'Recoil', 22,
-					'BurstShots', 2,
-					'AutoShots', 8,
-					'WeaponMass', 30,
-					'CyclicRPM', 750,
-					'WeaponSizeClass', "Carbine",
-					'BurstLimiter', 2,
-					'CloseRange', 5,
-					'CloseRangeFactor', 90,
-					'BulletDropRange', 14,
-					'Grouping', 63,
-					'BaseJamChance', -15,
-					'WeaponResource', 6500,
-				}),
+				PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"G36c",'Group',"JAZZ - Firearm - Rifles-Carbines",
+	'WeaponSizeClass', "Long",
+	'comment', "Tier 2-5",
+	'object_class', "AssaultRifle",
+	'ScrapParts', 10,
+	'RepairCost', 15,
+	'Reliability', 80,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/G36_Short.png",
+	'DisplayName', T(675182711489, --[[ModItemInventoryItemCompositeDef G36 DisplayName]] "G36"),
+	'DisplayNamePlural', T(349971410946, --[[ModItemInventoryItemCompositeDef G36 DisplayNamePlural]] "G36s"),
+	'Description', T(511176251955, --[[ModItemInventoryItemCompositeDef G36 Description]] "Futuristic assault rifle with an integrated dual combat sighting system. The 5.56 NATO cartridge combined with the short-stroke gas piston system make this a joy to shoot."),
+	'AdditionalHint', T(590205659814, --[[ModItemInventoryItemCompositeDef G36 AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Умеренно точный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Умеренно надежный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Умеренно скорострельный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Das ist gut"),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Valuable', 1,
+	'Cost', 13500,
+	'CanAppearInShop', false,
+	'Tier', 4,
+	'RestockWeight', 50,
+	'CategoryPair', "AssaultRifles",
+	'Caliber', "JAZZ_Caliber_556",
+	'Damage', 23,
+	'ObjDamageMod', 50,
+	'AimAccuracy', 11,
+	'CritChanceScaled', 20,
+	'MagazineSize', 30,
+	'WeaponRange', 44,
+	'PointBlankBonus', 1,
+	'OverwatchAngle', 1320,
+	'Noise', 46,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_G36_Short",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Barrel",
+			'AvailableComponents', {
+				"JAZZ_G36_BarrelNormal",
+				"JAZZ_G36_BarrelShort",
+				"JAZZ_G36_BarrelMG",
+			},
+			'DefaultComponent', "JAZZ_G36_BarrelShort",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Stock",
+			'AvailableComponents', {
+				"JAZZ_G36_Stock",
+				"JAZZ_G36_StockFolded",
+				"JAZZ_StockHeavy",
+			},
+			'DefaultComponent', "JAZZ_G36_Stock",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'AvailableComponents', {
+				"JAZZ_MagNormal",
+				"JAZZ_MagQuick_G36",
+				"JAZZ_MagDrum_30_100_cumbersome",
+			},
+			'DefaultComponent', "JAZZ_MagNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Muzzle",
+			'AvailableComponents', {
+				"JAZZ_G36_Muzzle",
+				"JAZZ_Compensator",
+				"JAZZ_Suppressor",
+				"JAZZ_ImprovisedSuppressor",
+				"JAZZ_SuppressorImproved",
+			},
+			'DefaultComponent', "JAZZ_G36_Muzzle",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Rail",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Rail_G36",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'AvailableComponents', {
+				"JAZZ_G36_Ironsight",
+				"JAZZ_G36Sight",
+				"JAZZ_G36Scope",
+				"JAZZ_Reflex_Closed",
+				"JAZZ_Reflex_Open",
+				"JAZZ_Reflex_Eotech",
+				"JAZZ_Reflex_M68",
+				"JAZZ_CombatScope_2x",
+				"JAZZ_CombatScope_ACOG",
+				"JAZZ_Scope_6x",
+				"JAZZ_Scope_12x",
+				"JAZZ_NightScope",
+				"JAZZ_Scope_Scout",
+			},
+			'DefaultComponent', "JAZZ_G36_Ironsight",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Under",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_VerticalGrip",
+				"JAZZ_TacGrip",
+				"JAZZ_GrenadeLauncher",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Side",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Flashlight",
+				"JAZZ_FlashlightOff",
+				"JAZZ_FlashlightDot",
+				"JAZZ_LaserDot",
+				"JAZZ_UVDot",
+			},
+		}),
+	},
+	'Color', "Black",
+	'HolsterSlot', "Shoulder",
+	'AvailableAttacks', {
+		"BurstFire",
+		"AutoFire",
+		"SingleShot",
+		"JAZZ_ManeuverAR",
+		"JAZZ_ControllableBurst",
+		"JAZZ_LargeAutoFire",
+	},
+	'ShootAP', 5000,
+	'ReloadAP', 6000,
+	'Recoil', 17,
+	'BurstShots', 2,
+	'AutoShots', 8,
+	'WeaponMass', 36,
+	'CyclicRPM', 750,
+	'BurstLimiter', 2,
+	'CloseRange', 8,
+	'CloseRangeFactor', 85,
+	'BulletDropRange', 16,
+	'Grouping', 63,
+	'BaseJamChance', -10,
+	'WeaponResource', 7800,
+}),
 				PlaceObj('ModItemInventoryItemCompositeDef', {
 					'Group', "JAZZ - Firearm - Rifles-Carbines",
 					'Id', "VSS",
@@ -24483,7 +25548,7 @@ return {
 								"JAZZ_Scope_Scout",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -24514,231 +25579,8 @@ return {
 					'BaseJamChance', -30,
 					'WeaponResource', 3000,
 				}),
-				PlaceObj('ModItemInventoryItemCompositeDef', {
-					'Group', "JAZZ - Firearm - Rifles-Carbines",
-					'Id', "Sig552",
-					'comment', "Tier 3-1",
-					'object_class', "Carbine",
-					'ScrapParts', 10,
-					'RepairCost', 16,
-					'Reliability', 80,
-					'Icon', "Mod/e6L4ECj/WeaponIcons/SIG552.png",
-					'DisplayName', T(829842196548, --[[ModItemInventoryItemCompositeDef Sig552 DisplayName]] "Sig 552"),
-					'DisplayNamePlural', T(668776562271, --[[ModItemInventoryItemCompositeDef Sig552 DisplayNamePlural]] "Sig 552"),
-					'Description', T(264662710858, --[[ModItemInventoryItemCompositeDef Sig552 Description]] "Ультракомпактный автомат производства SIG с классической компоновкой и не менее классической газоотводной системой. Серьезное дорогое оружие."),
-					'AdditionalHint', T(859037642619, --[[ModItemInventoryItemCompositeDef Sig552 AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Удобный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Надежный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Точный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Дальнобойный"),
-					'LargeItem', 1,
-					'UnitStat', "Marksmanship",
-					'Valuable', 1,
-					'Cost', 22000,
-					'CanAppearInShop', true,
-					'Tier', 4,
-					'RestockWeight', 35,
-					'CategoryPair', "AssaultRifles",
-					'Caliber', "JAZZ_Caliber_556",
-					'Damage', 24,
-					'ObjDamageMod', 50,
-					'AimAccuracy', 12,
-					'CritChanceScaled', 20,
-					'MagazineSize', 30,
-					'WeaponRange', 40,
-					'OverwatchAngle', 1560,
-					'Noise', 48,
-					'HandSlot', "TwoHanded",
-					'Entity', "SIG552",
-					'ComponentSlots', {
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Scope",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Reflex_Aimpoint5000",
-								"JAZZ_Reflex_Closed",
-								"JAZZ_Reflex_Open",
-								"JAZZ_Reflex_Eotech",
-								"JAZZ_Reflex_M68",
-								"JAZZ_CombatScope_2x",
-								"JAZZ_CombatScope_ACOG",
-								"JAZZ_NightScope",
-								"JAZZ_Scope_6x",
-								"JAZZ_Scope_12x",
-								"JAZZ_Scope_Scout",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Magazine",
-							'AvailableComponents', {
-								"JAZZ_MagNormal",
-								"JAZZ_MagLarge_50_SIG",
-							},
-							'DefaultComponent', "JAZZ_MagNormal",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Handguard",
-							'AvailableComponents', {
-								"JAZZ_SigDefHandGuard",
-								"JAZZ_SigErgoHandGrip",
-							},
-							'DefaultComponent', "JAZZ_SigDefHandGuard",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Magazine",
-							'AvailableComponents', {
-								"JAZZ_MagNormal",
-								"JAZZ_MagLarge_50_SIG",
-							},
-							'DefaultComponent', "JAZZ_MagNormal",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Stock",
-							'AvailableComponents', {
-								"JAZZ_StockLightFolded",
-								"JAZZ_StockLightUnFolded",
-								"JAZZ_StockHeavy",
-							},
-							'DefaultComponent', "JAZZ_StockLightUnFolded",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Muzzle",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_ImprovisedSuppressor",
-								"JAZZ_Suppressor",
-								"JAZZ_SuppressorImproved",
-							},
-						}),
-					},
-					'Color', "Black",
-					'HolsterSlot', "Shoulder",
-					'AvailableAttacks', {
-						"BurstFire",
-						"AutoFire",
-						"SingleShot",
-						"RunAndGun_Carbine",
-						"JAZZ_TargetSweep",
-					},
-					'ShootAP', 5000,
-					'ReloadAP', 6000,
-					'Recoil', 20,
-					'BurstShots', 4,
-					'AutoShots', 7,
-					'WeaponMass', 32,
-					'CyclicRPM', 700,
-					'WeaponSizeClass', "Carbine",
-					'CloseRange', 5,
-					'CloseRangeFactor', 90,
-					'BulletDropRange', 17,
-					'Grouping', 63,
-					'BaseJamChance', -30,
-					'WeaponResource', 9000,
-				}),
-				PlaceObj('ModItemInventoryItemCompositeDef', {
-					'Group', "JAZZ - Firearm - Rifles-Carbines",
-					'Id', "Sig552SWAT",
-					'comment', "Tier 3-2",
-					'object_class', "Carbine",
-					'ScrapParts', 10,
-					'RepairCost', 16,
-					'Reliability', 85,
-					'Icon', "Mod/e6L4ECj/WeaponIcons/SIG552SWAT.png",
-					'DisplayName', T(834623031798, --[[ModItemInventoryItemCompositeDef Sig552SWAT DisplayName]] "Sig 552 SWAT"),
-					'DisplayNamePlural', T(188243913550, --[[ModItemInventoryItemCompositeDef Sig552SWAT DisplayNamePlural]] "Sig 552 SWAT"),
-					'Description', T(128465089412, --[[ModItemInventoryItemCompositeDef Sig552SWAT Description]] "Короткоствольный автомат SIG 552 в конфигурации SWAT. Контр-террористы победили."),
-					'AdditionalHint', T(348107856485, --[[ModItemInventoryItemCompositeDef Sig552SWAT AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Удобный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Надежный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Точный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Быстро стреляет"),
-					'LargeItem', 1,
-					'UnitStat', "Marksmanship",
-					'Valuable', 1,
-					'Cost', 26000,
-					'CanAppearInShop', true,
-					'Tier', 4,
-					'RestockWeight', 35,
-					'CategoryPair', "AssaultRifles",
-					'Caliber', "JAZZ_Caliber_556",
-					'Damage', 25,
-					'ObjDamageMod', 50,
-					'AimAccuracy', 10,
-					'CritChanceScaled', 20,
-					'MagazineSize', 30,
-					'WeaponRange', 36,
-					'OverwatchAngle', 1560,
-					'Noise', 48,
-					'HandSlot', "TwoHanded",
-					'Entity', "Sig552SWAT",
-					'ComponentSlots', {
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Magazine",
-							'AvailableComponents', {
-								"JAZZ_MagNormal",
-								"JAZZ_MagLarge_50_SIG",
-							},
-							'DefaultComponent', "JAZZ_MagNormal",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Handguard",
-							'AvailableComponents', {
-								"JAZZ_SigDefHandGuard",
-								"JAZZ_SigErgoHandGrip",
-							},
-							'DefaultComponent', "JAZZ_SigDefHandGuard",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Magazine",
-							'AvailableComponents', {
-								"JAZZ_MagNormal",
-								"JAZZ_MagLarge_50_SIG",
-							},
-							'DefaultComponent', "JAZZ_MagNormal",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Muzzle",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_ImprovisedSuppressor",
-								"JAZZ_Suppressor",
-								"JAZZ_SuppressorImproved",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Scope",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Reflex_Aimpoint5000",
-								"JAZZ_Reflex_Closed",
-								"JAZZ_Reflex_Open",
-								"JAZZ_Reflex_Eotech",
-								"JAZZ_Reflex_M68",
-								"JAZZ_CombatScope_2x",
-								"JAZZ_CombatScope_ACOG",
-								"JAZZ_NightScope",
-								"JAZZ_Scope_6x",
-								"JAZZ_Scope_12x",
-								"JAZZ_Scope_Scout",
-							},
-						}),
-					},
-					'Color', "Black",
-					'HolsterSlot', "Shoulder",
-					'AvailableAttacks', {
-						"BurstFire",
-						"AutoFire",
-						"SingleShot",
-						"RunAndGun_Carbine",
-						"JAZZ_TargetSweep",
-					},
-					'ShootAP', 4000,
-					'ReloadAP', 6000,
-					'Recoil', 20,
-					'BurstShots', 4,
-					'AutoShots', 7,
-					'WeaponMass', 32,
-					'CyclicRPM', 700,
-					'WeaponSizeClass', "Carbine",
-					'CloseRange', 5,
-					'CloseRangeFactor', 90,
-					'BulletDropRange', 16,
-					'Grouping', 63,
-					'BaseJamChance', -30,
-					'WeaponResource', 9000,
-				}),
+
+
 				PlaceObj('ModItemInventoryItemCompositeDef', {
 					'Group', "JAZZ - Firearm - Rifles-Carbines",
 					'Id', "AS_Val",
@@ -24829,7 +25671,7 @@ return {
 								"JAZZ_Scope_Scout",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -24861,7 +25703,120 @@ return {
 					'BaseJamChance', -30,
 					'WeaponResource', 3000,
 				}),
-				}),
+
+PlaceObj('ModItemInventoryItemCompositeDef', {
+'Id',"HK416",
+'Group',"JAZZ - Firearm - Rifles-Carbines",
+	'MaxStock', 1,
+	'comment', "Tier 3-1",
+	'object_class', "Carbine",
+	'ScrapParts', 10,
+	'RepairCost', 14,
+	'Reliability', 90,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/HK416_Standard.png",
+	'DisplayName', T(890000000033101, "HK416"),
+	'DisplayNamePlural', T(890000000033101, "HK416"),
+	'Description', T(890000000033103, "Современный карабин под патрон 5,56×45 мм. Сменные стволы, приклады и прицелы; магазин STANAG на 30 патронов."),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Cost', 18000,
+	'CanAppearInShop', true,
+	'Tier', 4,
+	'RestockWeight', 30,
+	'CategoryPair', "AssaultRifles",
+	'Caliber', "JAZZ_Caliber_556",
+	'Damage', 23,
+	'ObjDamageMod', 50,
+	'AimAccuracy', 12,
+	'CritChanceScaled', 20,
+	'MagazineSize', 30,
+	'WeaponRange', 46,
+	'OverwatchAngle', 1560,
+	'Noise', 55,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_HK416_Standard",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Barrel",
+			'AvailableComponents', {
+				"JAZZ_HK416_BarrelNormal",
+				"JAZZ_HK416_BarrelShort",
+				"JAZZ_HK416_BarrelLong",
+			},
+			'DefaultComponent', "JAZZ_HK416_BarrelNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Stock",
+			'AvailableComponents', {
+				"JAZZ_HK416_Stock",
+				"JAZZ_HK416_StockCTR",
+			},
+			'DefaultComponent', "JAZZ_HK416_Stock",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'Modifiable', false,
+			'AvailableComponents', {
+				"JAZZ_MagNormal",
+			},
+			'DefaultComponent', "JAZZ_MagNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Reflex_Closed",
+				"JAZZ_Reflex_Eotech",
+				"JAZZ_Reflex_M68",
+				"JAZZ_CombatScope_2x",
+				"JAZZ_CombatScope_ACOG",
+			},
+		}),
+			PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Under",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_GrenadeLauncher",
+				"JAZZ_VerticalGrip",
+				"JAZZ_TacGrip",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Side",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Flashlight",
+				"JAZZ_FlashlightOff",
+				"JAZZ_FlashlightDot",
+				"JAZZ_LaserDot",
+				"JAZZ_UVDot",
+			},
+		}),
+},
+	'HolsterSlot', "Shoulder",
+	'AvailableAttacks', {
+		"BurstFire",
+		"SingleShot",
+		"AutoFire",
+		"RunAndGun_Carbine",
+		"JAZZ_TargetSweep",
+	},
+	'ShootAP', 5000,
+	'ReloadAP', 6000,
+	'Recoil', 17,
+	'BurstShots', 4,
+	'AutoShots', 9,
+	'WeaponMass', 35,
+	'CyclicRPM', 850,
+	'WeaponSizeClass', "Carbine",
+	'CloseRange', 5,
+	'CloseRangeFactor', 90,
+	'BulletDropRange', 15,
+	'Grouping', 57,
+	'BaseJamChance', -40,
+	'WeaponResource', 8000,
+}),
+}),
 			PlaceObj('ModItemFolder', {
 				'name', "JAZZ - Firearm - Rifles-Assault",
 			}, {
@@ -24908,7 +25863,7 @@ return {
 								"JAZZ_HandlingWrap",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Conversion",
 			'CanBeEmpty', true,
@@ -25099,7 +26054,7 @@ return {
 								"JAZZ_Scope_Scout",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -25320,7 +26275,7 @@ return {
 							},
 							'DefaultComponent', "JAZZ_MagNormal",
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -25445,7 +26400,7 @@ return {
 								"JAZZ_Scope_Scout",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -25854,7 +26809,7 @@ return {
 								"JAZZ_Bipod",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Dovetail",
 			'CanBeEmpty', true,
@@ -26014,7 +26969,7 @@ return {
 								"JAZZ_Scope_Scout",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -26275,7 +27230,7 @@ return {
 								"JAZZ_Reflex_PKAS",
 								"JAZZ_CombatScope_1P29",
 								"JAZZ_NightScope_NSPU",
-							
+
 				"JAZZ_Reflex_Aimpoint5000",
 				"JAZZ_Reflex_M68",
 				"JAZZ_Reflex_Eotech",
@@ -26289,7 +27244,7 @@ return {
 				"JAZZ_NightScope",
 },
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -26411,7 +27366,7 @@ return {
 								"JAZZ_NightScope_NSPU",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Dovetail",
 			'CanBeEmpty', true,
@@ -26545,7 +27500,7 @@ return {
 							},
 							'DefaultComponent', "JAZZ_AUGScope_Default",
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -26688,9 +27643,9 @@ return {
 								"JAZZ_Suppressor",
 								"JAZZ_SuppressorImproved",
 				"JAZZ_DefMuzzle",
-			
+
 							},
-						
+
 				'DefaultComponent', "JAZZ_DefMuzzle",
 			}),
 						PlaceObj('WeaponComponentSlot', {
@@ -26709,7 +27664,7 @@ return {
 								"JAZZ_Scope_Scout",
 								"JAZZ_DefaultIronsight_AR15",
 				"JAZZ_CarryHandle_AR15",
-			
+
 							},
 							'DefaultComponent', "JAZZ_CarryHandle_AR15",
 						}),
@@ -26736,114 +27691,77 @@ return {
 					'BaseJamChance', -20,
 					'WeaponResource', 8500,
 				}),
-				PlaceObj('ModItemInventoryItemCompositeDef', {
-					'Group', "JAZZ - Firearm - Rifles-AR",
-					'Id', "G36",
-					'comment', "Tier 2-5",
-					'object_class', "AssaultRifle",
-					'ScrapParts', 10,
-					'RepairCost', 15,
-					'Reliability', 80,
-					'Icon', "Mod/e6L4ECj/WeaponIcons/G36.png",
-					'DisplayName', T(675182711489, --[[ModItemInventoryItemCompositeDef G36 DisplayName]] "G36"),
-					'DisplayNamePlural', T(349971410946, --[[ModItemInventoryItemCompositeDef G36 DisplayNamePlural]] "G36s"),
-					'Description', T(511176251955, --[[ModItemInventoryItemCompositeDef G36 Description]] "Futuristic assault rifle with an integrated dual combat sighting system. The 5.56 NATO cartridge combined with the short-stroke gas piston system make this a joy to shoot."),
-					'AdditionalHint', T(590205659814, --[[ModItemInventoryItemCompositeDef G36 AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Умеренно точный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Умеренно надежный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Умеренно скорострельный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Das ist gut"),
-					'LargeItem', 1,
-					'UnitStat', "Marksmanship",
-					'Valuable', 1,
-					'Cost', 13500,
-					'CanAppearInShop', true,
-					'Tier', 4,
-					'RestockWeight', 50,
-					'CategoryPair', "AssaultRifles",
-					'Caliber', "JAZZ_Caliber_556",
-					'Damage', 23,
-					'ObjDamageMod', 50,
-					'AimAccuracy', 11,
-					'CritChanceScaled', 20,
-					'MagazineSize', 30,
-					'WeaponRange', 44,
-					'PointBlankBonus', 1,
-					'OverwatchAngle', 1320,
-					'Noise', 46,
-					'HandSlot', "TwoHanded",
-					'Entity', "Weapon_HKG36",
-					'ComponentSlots', {
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Barrel",
-							'AvailableComponents', {
-								"JAZZ_BarrelNormal",
-								"JAZZ_BarrelLong",
-							},
-							'DefaultComponent', "JAZZ_BarrelNormal",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Muzzle",
-							'AvailableComponents', {
-								"JAZZ_Compensator",
-								"JAZZ_Suppressor",
-								"JAZZ_ImprovisedSuppressor",
-								"JAZZ_SuppressorImproved",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Magazine",
-							'AvailableComponents', {
-								"JAZZ_MagNormal",
-								"JAZZ_MagDrum_30_100_cumbersome",
-								"JAZZ_MagQuick_G36",
-							},
-							'DefaultComponent', "JAZZ_MagNormal",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Under",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_TacGrip",
-								"JAZZ_VerticalGrip",
-								"JAZZ_GrenadeLauncher",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Side",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Flashlight",
-								"JAZZ_FlashlightOff",
-								"JAZZ_FlashlightDot",
-								"JAZZ_LaserDot",
-								"JAZZ_UVDot",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Stock",
-							'AvailableComponents', {
-								"JAZZ_StockNormal",
-								"JAZZ_StockFolded",
-								"JAZZ_StockHeavy",
-							},
-							'DefaultComponent', "JAZZ_StockNormal",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Scope",
-							'AvailableComponents', {
-								"JAZZ_Reflex_Closed",
-								"JAZZ_Reflex_Open",
-								"JAZZ_Reflex_Eotech",
-								"JAZZ_Reflex_M68",
-								"JAZZ_CombatScope_2x",
-								"JAZZ_CombatScope_ACOG",
-								"JAZZ_NightScope",
-								"JAZZ_Scope_6x",
-								"JAZZ_Scope_12x",
-								"JAZZ_Scope_Scout",
-								"JAZZ_G36Sight",
-								"JAZZ_G36Scope",
-							},
-							'DefaultComponent', "JAZZ_G36Sight",
-						}),
-					
+				PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"G36",'Group',"JAZZ - Firearm - Rifles-AR",
+	'WeaponSizeClass', "Long",
+	'comment', "Tier 2-5",
+	'object_class', "AssaultRifle",
+	'ScrapParts', 10,
+	'RepairCost', 15,
+	'Reliability', 80,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/G36_Standard.png",
+	'DisplayName', T(675182711489, --[[ModItemInventoryItemCompositeDef G36 DisplayName]] "G36"),
+	'DisplayNamePlural', T(349971410946, --[[ModItemInventoryItemCompositeDef G36 DisplayNamePlural]] "G36s"),
+	'Description', T(511176251955, --[[ModItemInventoryItemCompositeDef G36 Description]] "Futuristic assault rifle with an integrated dual combat sighting system. The 5.56 NATO cartridge combined with the short-stroke gas piston system make this a joy to shoot."),
+	'AdditionalHint', T(590205659814, --[[ModItemInventoryItemCompositeDef G36 AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Умеренно точный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Умеренно надежный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Умеренно скорострельный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Das ist gut"),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Valuable', 1,
+	'Cost', 13500,
+	'CanAppearInShop', true,
+	'Tier', 4,
+	'RestockWeight', 50,
+	'CategoryPair', "AssaultRifles",
+	'Caliber', "JAZZ_Caliber_556",
+	'Damage', 23,
+	'ObjDamageMod', 50,
+	'AimAccuracy', 11,
+	'CritChanceScaled', 20,
+	'MagazineSize', 30,
+	'WeaponRange', 44,
+	'PointBlankBonus', 1,
+	'OverwatchAngle', 1320,
+	'Noise', 46,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_G36_Standard",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Barrel",
+			'AvailableComponents', {
+				"JAZZ_G36_BarrelNormal",
+				"JAZZ_G36_BarrelShort",
+				"JAZZ_G36_BarrelMG",
+			},
+			'DefaultComponent', "JAZZ_G36_BarrelNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Stock",
+			'AvailableComponents', {
+				"JAZZ_G36_Stock",
+				"JAZZ_G36_StockFolded",
+				"JAZZ_StockHeavy",
+			},
+			'DefaultComponent', "JAZZ_G36_Stock",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'AvailableComponents', {
+				"JAZZ_MagNormal",
+				"JAZZ_MagQuick_G36",
+				"JAZZ_MagDrum_30_100_cumbersome",
+			},
+			'DefaultComponent', "JAZZ_MagNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Muzzle",
+			'AvailableComponents', {
+				"JAZZ_G36_Muzzle",
+				"JAZZ_Compensator",
+				"JAZZ_Suppressor",
+				"JAZZ_ImprovisedSuppressor",
+				"JAZZ_SuppressorImproved",
+			},
+			'DefaultComponent', "JAZZ_G36_Muzzle",
+		}),
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -26851,288 +27769,73 @@ return {
 				"JAZZ_Rail_G36",
 			},
 		}),
-},
-					'Color', "Black",
-					'HolsterSlot', "Shoulder",
-					'AvailableAttacks', {
-						"BurstFire",
-						"AutoFire",
-						"SingleShot",
-						"JAZZ_ManeuverAR",
-						"JAZZ_ControllableBurst",
-						"JAZZ_LargeAutoFire",
-					},
-					'ShootAP', 5000,
-					'ReloadAP', 6000,
-					'Recoil', 17,
-					'BurstShots', 2,
-					'AutoShots', 8,
-					'WeaponMass', 36,
-					'CyclicRPM', 750,
-					'BurstLimiter', 2,
-					'CloseRange', 8,
-					'CloseRangeFactor', 85,
-					'BulletDropRange', 16,
-					'Grouping', 63,
-					'BaseJamChance', -10,
-					'WeaponResource', 7800,
-				}),
-				PlaceObj('ModItemInventoryItemCompositeDef', {
-					'Group', "JAZZ - Firearm - Rifles-AR",
-					'Id', "Sig550",
-					'comment', "Tier 3-1",
-					'object_class', "AssaultRifle",
-					'ScrapParts', 10,
-					'RepairCost', 16,
-					'Reliability', 85,
-					'Icon', "Mod/e6L4ECj/WeaponIcons/SIG550.png",
-					'DisplayName', T(937651754900, --[[ModItemInventoryItemCompositeDef Sig550 DisplayName]] "Sig 550"),
-					'DisplayNamePlural', T(501240162927, --[[ModItemInventoryItemCompositeDef Sig550 DisplayNamePlural]] "Sig 550"),
-					'Description', T(453269317328, --[[ModItemInventoryItemCompositeDef Sig550 Description]] "Что получится, если АК попытаются изобрести в Швейцарии? Получится одна из самых крутых современных армейских винтовок. Классическая компоновка. Простота конструкции. Швейцарская точность и надежность. Никаких понтов."),
-					'AdditionalHint', T(534112939755, --[[ModItemInventoryItemCompositeDef Sig550 AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Точный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Надежный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Много обвеса \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Можно забрать домой после срочной службы"),
-					'LargeItem', 1,
-					'UnitStat', "Marksmanship",
-					'Cost', 24000,
-					'CanAppearInShop', true,
-					'Tier', 4,
-					'RestockWeight', 40,
-					'CategoryPair', "AssaultRifles",
-					'Caliber', "JAZZ_Caliber_556",
-					'Damage', 24,
-					'ObjDamageMod', 50,
-					'AimAccuracy', 16,
-					'CritChanceScaled', 20,
-					'MagazineSize', 30,
-					'WeaponRange', 48,
-					'OverwatchAngle', 1200,
-					'Noise', 46,
-					'HandSlot', "TwoHanded",
-					'Entity', "Sig550",
-					'ComponentSlots', {
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Magazine",
-							'AvailableComponents', {
-								"JAZZ_MagNormal",
-								"JAZZ_MagLarge_50_SIG",
-							},
-							'DefaultComponent', "JAZZ_MagNormal",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Stock",
-							'AvailableComponents', {
-								"JAZZ_StockLightFolded",
-								"JAZZ_StockLightUnFolded",
-								"JAZZ_StockHeavy",
-							},
-							'DefaultComponent', "JAZZ_StockLightUnFolded",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Muzzle",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_ImprovisedSuppressor",
-								"JAZZ_Suppressor",
-								"JAZZ_SuppressorImproved",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Bipod",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Bipod",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Handguard",
-							'AvailableComponents', {
-								"JAZZ_SigDefHandGuard",
-								"JAZZ_SigErgoHandGrip",
-							},
-							'DefaultComponent', "JAZZ_SigDefHandGuard",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Scope",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Reflex_Aimpoint5000",
-								"JAZZ_Reflex_Closed",
-								"JAZZ_Reflex_Open",
-								"JAZZ_Reflex_Eotech",
-								"JAZZ_Reflex_M68",
-								"JAZZ_CombatScope_2x",
-								"JAZZ_CombatScope_ACOG",
-								"JAZZ_NightScope",
-								"JAZZ_Scope_6x",
-								"JAZZ_Scope_12x",
-								"JAZZ_Scope_Scout",
-								"JAZZ_DefaultIronsight_AR15",
-							},
-							'DefaultComponent', "JAZZ_DefaultIronsight_AR15",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Side",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Flashlight",
-								"JAZZ_FlashlightOff",
-								"JAZZ_LaserDot",
-								"JAZZ_FlashlightDot",
-								"JAZZ_UVDot",
-							},
-						}),
-					},
-					'HolsterSlot', "Shoulder",
-					'AvailableAttacks', {
-						"BurstFire",
-						"AutoFire",
-						"SingleShot",
-						"JAZZ_ManeuverAR",
-						"JAZZ_ControllableBurst",
-						"JAZZ_LargeAutoFire",
-					},
-					'ShootAP', 5000,
-					'ReloadAP', 6000,
-					'Recoil', 14,
-					'AutoShots', 7,
-					'WeaponMass', 41,
-					'CyclicRPM', 700,
-					'BurstLimiter', 3,
-					'CloseRange', 8,
-					'CloseRangeFactor', 85,
-					'BulletDropRange', 17,
-					'Grouping', 63,
-					'BaseJamChance', -30,
-					'WeaponResource', 9500,
-				}),
-				PlaceObj('ModItemInventoryItemCompositeDef', {
-					'Group', "JAZZ - Firearm - Rifles-AR",
-					'Id', "Sig550Custom",
-					'comment', "Tier 3-2",
-					'object_class', "AssaultRifle",
-					'ScrapParts', 10,
-					'RepairCost', 16,
-					'Reliability', 85,
-					'Icon', "Mod/e6L4ECj/WeaponIcons/SIG550Custom.png",
-					'DisplayName', T(518572936824, --[[ModItemInventoryItemCompositeDef Sig550Custom DisplayName]] "Sig 550 RIS"),
-					'DisplayNamePlural', T(927601720702, --[[ModItemInventoryItemCompositeDef Sig550Custom DisplayNamePlural]] "Sig 550 RIS"),
-					'Description', T(755003574664, --[[ModItemInventoryItemCompositeDef Sig550Custom Description]] "Вариант винтовки SIG 550 в современном кастомном обвесе, позволяющем установить дополнительные приспособления. Стильно, модно, молодежно. Даже завидно."),
-					'AdditionalHint', T(155361024222, --[[ModItemInventoryItemCompositeDef Sig550Custom AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Точный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Надежный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Максимум обвеса \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Слабая отдача"),
-					'LargeItem', 1,
-					'UnitStat', "Marksmanship",
-					'Valuable', 1,
-					'Cost', 32000,
-					'CanAppearInShop', true,
-					'Tier', 4,
-					'RestockWeight', 28,
-					'CategoryPair', "AssaultRifles",
-					'Caliber', "JAZZ_Caliber_556",
-					'Damage', 24,
-					'ObjDamageMod', 50,
-					'AimAccuracy', 16,
-					'CritChanceScaled', 20,
-					'MagazineSize', 30,
-					'WeaponRange', 48,
-					'OverwatchAngle', 1200,
-					'Noise', 46,
-					'HandSlot', "TwoHanded",
-					'Entity', "Sig550Custom",
-					'ComponentSlots', {
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Under",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_VerticalGrip",
-								"JAZZ_GrenadeLauncher",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Side",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_UVDot",
-								"JAZZ_Flashlight",
-								"JAZZ_FlashlightOff",
-								"JAZZ_FlashlightDot",
-								"JAZZ_LaserDot",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Handguard",
-							'AvailableComponents', {
-								"JAZZ_SigErgoHandGrip",
-								"JAZZ_SigDefHandGuard",
-							},
-							'DefaultComponent', "JAZZ_SigDefHandGuard",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Magazine",
-							'AvailableComponents', {
-								"JAZZ_MagNormal",
-								"JAZZ_MagLarge_50_SIG",
-							},
-							'DefaultComponent', "JAZZ_MagNormal",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Stock",
-							'AvailableComponents', {
-								"JAZZ_StockLightFolded",
-								"JAZZ_StockLightUnFolded",
-								"JAZZ_StockHeavy",
-							},
-							'DefaultComponent', "JAZZ_StockLightUnFolded",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Muzzle",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_ImprovisedSuppressor",
-								"JAZZ_Suppressor",
-								"JAZZ_SuppressorImproved",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Scope",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Reflex_Aimpoint5000",
-								"JAZZ_Reflex_Closed",
-								"JAZZ_Reflex_Open",
-								"JAZZ_Reflex_Eotech",
-								"JAZZ_Reflex_M68",
-								"JAZZ_CombatScope_2x",
-								"JAZZ_CombatScope_ACOG",
-								"JAZZ_NightScope",
-								"JAZZ_Scope_6x",
-								"JAZZ_Scope_12x",
-								"JAZZ_Scope_Scout",
-								"JAZZ_DefaultIronsight_AR15",
-							},
-							'DefaultComponent', "JAZZ_DefaultIronsight_AR15",
-						}),
-					},
-					'HolsterSlot', "Shoulder",
-					'AvailableAttacks', {
-						"BurstFire",
-						"AutoFire",
-						"SingleShot",
-						"JAZZ_ManeuverAR",
-						"JAZZ_ControllableBurst",
-						"JAZZ_LargeAutoFire",
-					},
-					'ShootAP', 5000,
-					'ReloadAP', 6000,
-					'Recoil', 14,
-					'AutoShots', 7,
-					'WeaponMass', 41,
-					'CyclicRPM', 700,
-					'BurstLimiter', 3,
-					'CloseRange', 8,
-					'CloseRangeFactor', 85,
-					'BulletDropRange', 18,
-					'Grouping', 63,
-					'BaseJamChance', -30,
-					'WeaponResource', 9500,
-				}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'AvailableComponents', {
+				"JAZZ_G36_Ironsight",
+				"JAZZ_G36Sight",
+				"JAZZ_G36Scope",
+				"JAZZ_Reflex_Closed",
+				"JAZZ_Reflex_Open",
+				"JAZZ_Reflex_Eotech",
+				"JAZZ_Reflex_M68",
+				"JAZZ_CombatScope_2x",
+				"JAZZ_CombatScope_ACOG",
+				"JAZZ_Scope_6x",
+				"JAZZ_Scope_12x",
+				"JAZZ_NightScope",
+				"JAZZ_Scope_Scout",
+			},
+			'DefaultComponent', "JAZZ_G36Sight",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Under",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_VerticalGrip",
+				"JAZZ_TacGrip",
+				"JAZZ_GrenadeLauncher",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Side",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Flashlight",
+				"JAZZ_FlashlightOff",
+				"JAZZ_FlashlightDot",
+				"JAZZ_LaserDot",
+				"JAZZ_UVDot",
+			},
+		}),
+	},
+	'Color', "Black",
+	'HolsterSlot', "Shoulder",
+	'AvailableAttacks', {
+		"BurstFire",
+		"AutoFire",
+		"SingleShot",
+		"JAZZ_ManeuverAR",
+		"JAZZ_ControllableBurst",
+		"JAZZ_LargeAutoFire",
+	},
+	'ShootAP', 5000,
+	'ReloadAP', 6000,
+	'Recoil', 17,
+	'BurstShots', 2,
+	'AutoShots', 8,
+	'WeaponMass', 36,
+	'CyclicRPM', 750,
+	'BurstLimiter', 2,
+	'CloseRange', 8,
+	'CloseRangeFactor', 85,
+	'BulletDropRange', 16,
+	'Grouping', 63,
+	'BaseJamChance', -10,
+	'WeaponResource', 7800,
+}),
+
+
 				PlaceObj('ModItemInventoryItemCompositeDef', {
 					'Group', "JAZZ - Firearm - Rifles-AR",
 					'Id', "AN94",
@@ -27227,7 +27930,551 @@ return {
 					'BaseJamChance', -20,
 					'WeaponResource', 8800,
 				}),
-				}),
+
+PlaceObj('ModItemInventoryItemCompositeDef', {
+	'Id', "AEK971",
+	'Group',"JAZZ - Firearm - Rifles-Assault",
+	'BurstShots', 5,
+	'comment', "Tier 3-2",
+	'object_class', "AssaultRifle",
+	'ScrapParts', 10,
+	'RepairCost', 10,
+	'Reliability', 90,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/AEK971.png",
+	'DisplayName', T(890000000032101, "АЕК-971"),
+	'DisplayNamePlural', T(890000000032102, "АЕК-971"),
+	'Description', T(890000000032103, "Автомат со сбалансированной автоматикой. Комплект АЕК-973С меняет калибр с 5,45×39 на 7,62×39 мм. Штатный магазин на 30 патронов, складной приклад."),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Valuable', 1,
+	'Cost', 22000,
+	'CanAppearInShop', true,
+	'Tier', 4,
+	'MaxStock', 1,
+	'RestockWeight', 25,
+	'CategoryPair', "AssaultRifles",
+	'Caliber', "JAZZ_Caliber_545",
+	'Damage', 26,
+	'ObjDamageMod', 45,
+	'AimAccuracy', 12,
+	'CritChanceScaled', 20,
+	'MagazineSize', 30,
+	'WeaponRange', 50,
+	'OverwatchAngle', 1320,
+	'Noise', 49,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_AEK971",
+	'fxClass', "AK74",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Barrel",
+			'AvailableComponents', {
+				"JAZZ_AEK_545",
+				"JAZZ_AEK_762",
+			},
+			'DefaultComponent', "JAZZ_AEK_545",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'AvailableComponents', {
+				"JAZZ_MagNormal",
+			},
+			'DefaultComponent', "JAZZ_MagNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Stock",
+			'AvailableComponents', {
+				"JAZZ_StockLightUnFolded",
+				"JAZZ_StockLightFolded",
+			},
+			'DefaultComponent', "JAZZ_StockLightUnFolded",
+		}),
+			PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Reflex_Closed",
+				"JAZZ_Reflex_Eotech",
+				"JAZZ_Reflex_M68",
+				"JAZZ_CombatScope_2x",
+				"JAZZ_CombatScope_ACOG",
+			},
+		}),
+
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Dovetail",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Dovetail_AK",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Rail",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Rail_NATO_AK",
+			},
+		}),
+},
+	'HolsterSlot', "Shoulder",
+	'AvailableAttacks', {
+		"BurstFire",
+		"AutoFire",
+		"SingleShot",
+		"JAZZ_ManeuverAR",
+		"JAZZ_ControllableBurst",
+		"JAZZ_LargeAutoFire",
+	},
+	'ShootAP', 5000,
+	'ReloadAP', 6000,
+	'Recoil', 13,
+	'AutoShots', 9,
+	'WeaponMass', 33,
+	'CyclicRPM', 900,
+	'CloseRange', 8,
+	'CloseRangeFactor', 85,
+	'BulletDropRange', 16,
+	'Grouping', 58,
+	'BaseJamChance', -50,
+	'WeaponResource', 8000,
+	}),
+PlaceObj('ModItemInventoryItemCompositeDef', {'Id',"SCAR",'Group',"JAZZ - Firearm - Rifles-Assault",
+	'MaxStock', 1,
+	'comment', "Tier 3-2",
+	'object_class', "AssaultRifle",
+	'ScrapParts', 10,
+	'RepairCost', 14,
+	'Reliability', 90,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/SCAR_L_Standard.png",
+	'DisplayName', T(890000000034109, "SCAR-L"),
+	'DisplayNamePlural', T(890000000034109, "SCAR-L"),
+	'Description', T(890000000034121, "Модульная винтовка FN SCAR. Комплекты L/H меняют калибр, стволы — длину и характеристики. SSR — боевая винтовка под 7,62×51 мм с одиночным огнём."),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Cost', 22000,
+	'CanAppearInShop', true,
+	'Tier', 4,
+	'RestockWeight', 25,
+	'CategoryPair', "AssaultRifles",
+	'Caliber', "JAZZ_Caliber_556",
+	'Damage', 24,
+	'ObjDamageMod', 50,
+	'AimAccuracy', 13,
+	'CritChanceScaled', 20,
+	'MagazineSize', 30,
+	'WeaponRange', 48,
+	'OverwatchAngle', 1560,
+	'Noise', 55,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_SCAR_L_Standard",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Conversion",
+			'AvailableComponents', {
+				"JAZZ_SCAR_L",
+				"JAZZ_SCAR_H",
+				"JAZZ_SCAR_SSR",
+			},
+			'DefaultComponent', "JAZZ_SCAR_L",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Barrel",
+			'AvailableComponents', {
+				"JAZZ_SCAR_BarrelNormal",
+				"JAZZ_SCAR_BarrelShort",
+				"JAZZ_SCAR_BarrelLong",
+			},
+			'DefaultComponent', "JAZZ_SCAR_BarrelNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Stock",
+			'AvailableComponents', {
+				"JAZZ_SCAR_Stock",
+				"JAZZ_SCAR_StockFolded",
+			},
+			'DefaultComponent', "JAZZ_SCAR_Stock",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'Modifiable', false,
+			'AvailableComponents', {
+				"JAZZ_MagNormal",
+			},
+			'DefaultComponent', "JAZZ_MagNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Muzzle",
+			'AvailableComponents', {
+				"JAZZ_SCAR_Muzzle",
+				"JAZZ_Compensator",
+				"JAZZ_Suppressor",
+			},
+			'DefaultComponent', "JAZZ_SCAR_Muzzle",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Reflex_Closed",
+				"JAZZ_Reflex_Eotech",
+				"JAZZ_Reflex_M68",
+				"JAZZ_CombatScope_2x",
+				"JAZZ_CombatScope_ACOG",
+				"JAZZ_Scope_6x",
+				"JAZZ_NightScope",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Under",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_VerticalGrip",
+				"JAZZ_TacGrip",
+				"JAZZ_Bipod_Under",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Side",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Flashlight",
+				"JAZZ_FlashlightOff",
+				"JAZZ_FlashlightDot",
+				"JAZZ_LaserDot",
+				"JAZZ_UVDot",
+			},
+		}),
+	},
+	'HolsterSlot', "Shoulder",
+	'AvailableAttacks', {"SingleShot","BurstFire","AutoFire","JAZZ_TargetSweep"},
+	'ShootAP', 5000,
+	'ReloadAP', 6000,
+	'Recoil', 16,
+	'BurstShots', 4,
+	'AutoShots', 9,
+	'WeaponMass', 35,
+	'CyclicRPM', 650,
+	'WeaponSizeClass', "Long",
+	'CloseRange', 5,
+	'CloseRangeFactor', 90,
+	'BulletDropRange', 15,
+	'Grouping', 63,
+	'BaseJamChance', -40,
+	'WeaponResource', 10000,
+}),
+PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"F2000",'Group',"JAZZ - Firearm - Rifles-Assault",
+	'WeaponSizeClass', "Long",
+	'MaxStock', 1,
+	'comment', "Tier 3-1",
+	'object_class', "AssaultRifle",
+	'ScrapParts', 10,
+	'RepairCost', 15,
+	'Reliability', 85,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/F2000_Standard.png",
+	'DisplayName', T(890000000039103, "F2000"),
+	'DisplayNamePlural', T(890000000039103, "F2000"),
+	'Description', T(890000000039104, "Бельгийская винтовка схемы булл-пап под 5,56×45 мм. Штатную оптику можно заменить тактической верхней частью с открытым или внешним прицелом."),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Valuable', 1,
+	'Cost', 18000,
+	'CanAppearInShop', true,
+	'Tier', 4,
+	'RestockWeight', 20,
+	'CategoryPair', "AssaultRifles",
+	'Caliber', "JAZZ_Caliber_556",
+	'Damage', 23,
+	'ObjDamageMod', 50,
+	'AimAccuracy', 14,
+	'CritChanceScaled', 20,
+	'MagazineSize', 30,
+	'WeaponRange', 46,
+	'PointBlankBonus', 1,
+	'OverwatchAngle', 1320,
+	'Noise', 50,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_F2000",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'AvailableComponents', {
+				"JAZZ_F2000Scope_Default",
+				"JAZZ_F2000_Ironsight",
+				"JAZZ_Reflex_Closed",
+				"JAZZ_Reflex_Eotech",
+				"JAZZ_Reflex_M68",
+				"JAZZ_CombatScope_2x",
+				"JAZZ_Scope_6x",
+				"JAZZ_NightScope",
+			},
+			'DefaultComponent', "JAZZ_F2000Scope_Default",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'Modifiable', false,
+			'AvailableComponents', {
+				"JAZZ_MagNormal",
+			},
+			'DefaultComponent', "JAZZ_MagNormal",
+		}),
+	},
+	'Color', "Black",
+	'HolsterSlot', "Shoulder",
+	'AvailableAttacks', {
+		"BurstFire",
+		"AutoFire",
+		"SingleShot",
+		"JAZZ_ManeuverAR",
+		"JAZZ_ControllableBurst",
+		"JAZZ_LargeAutoFire",
+	},
+	'ShootAP', 5000,
+	'ReloadAP', 6000,
+	'Recoil', 18,
+	'BurstShots', 3,
+	'AutoShots', 8,
+	'WeaponMass', 36,
+	'CyclicRPM', 850,
+	'BurstLimiter', 3,
+	'CloseRange', 8,
+	'CloseRangeFactor', 85,
+	'BulletDropRange', 16,
+	'Grouping', 63,
+	'BaseJamChance', -10,
+	'WeaponResource', 8500,
+}),
+
+PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"Sig550",'Group',"JAZZ - Firearm - Rifles-Assault",
+	'WeaponSizeClass', "Long",
+	'comment', "Tier 3-1",
+	'object_class', "AssaultRifle",
+	'ScrapParts', 10,
+	'RepairCost', 16,
+	'Reliability', 85,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/SIG_Standard_Standard_Plain_Standard.png",
+	'DisplayName', T(890000000038124,"SIG SG550"),
+	'DisplayNamePlural', T(890000000038124,"SIG SG550"),
+	'Description', T(890000000038125,"Модульное семейство SIG: SG550, SG551, SG553 и снайперский SG550-1. Комплект меняет класс оружия и характеристики; оптика устанавливается отдельно."),
+	'AdditionalHint', T(890000000038126,"Комплект определяет класс оружия. Оптика устанавливается отдельно."),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Cost', 24000,
+	'CanAppearInShop', true,
+	'Tier', 4,
+	'RestockWeight', 40,
+	'CategoryPair', "AssaultRifles",
+	'Caliber', "JAZZ_Caliber_556",
+	'Damage', 24,
+	'ObjDamageMod', 50,
+	'AimAccuracy', 16,
+	'CritChanceScaled', 20,
+	'MagazineSize', 30,
+	'WeaponRange', 48,
+	'OverwatchAngle', 1200,
+	'Noise', 46,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_SIG_Standard",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Barrel",
+			'AvailableComponents', {
+				"JAZZ_SIG_BarrelStandard",
+				"JAZZ_SIG_BarrelCarbine",
+				"JAZZ_SIG_BarrelShort",
+				"JAZZ_SIG_BarrelSniper",
+			},
+			'DefaultComponent', "JAZZ_SIG_BarrelStandard",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Stock",
+			'AvailableComponents', {
+				"JAZZ_SIG_StockStandard",
+			},
+			'DefaultComponent', "JAZZ_SIG_StockStandard",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'AvailableComponents', {
+				"JAZZ_SIG_MagazineStandard",
+			},
+			'DefaultComponent', "JAZZ_SIG_MagazineStandard",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Rail",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_SIG_Rail",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Reflex_Aimpoint5000",
+				"JAZZ_Reflex_Closed",
+				"JAZZ_Reflex_Open",
+				"JAZZ_Reflex_Eotech",
+				"JAZZ_Reflex_M68",
+				"JAZZ_CombatScope_2x",
+				"JAZZ_Scope_6x",
+				"JAZZ_Scope_12x",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Bipod",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_SIG_Bipod",
+			},
+		}),
+	},
+	'HolsterSlot', "Shoulder",
+	'AvailableAttacks', {
+		"BurstFire",
+		"AutoFire",
+		"SingleShot",
+		"JAZZ_ManeuverAR",
+		"JAZZ_ControllableBurst",
+		"JAZZ_LargeAutoFire",
+	},
+	'ShootAP', 5000,
+	'ReloadAP', 6000,
+	'Recoil', 14,
+	'AutoShots', 7,
+	'WeaponMass', 41,
+	'CyclicRPM', 700,
+	'BurstLimiter', 3,
+	'CloseRange', 8,
+	'CloseRangeFactor', 85,
+	'BulletDropRange', 17,
+	'Grouping', 63,
+	'BaseJamChance', -30,
+	'WeaponResource', 9500,
+}),
+PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"Beryl",'Group',"JAZZ - Firearm - Rifles-Assault",
+	'WeaponSizeClass', "Long",
+	'comment', "Tier 3-1",
+	'object_class', "AssaultRifle",
+	'ScrapParts', 10,
+	'RepairCost', 16,
+	'Reliability', 90,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/Beryl_Standard_Telescopic_Plain_Standard.png",
+	'DisplayName', T(890000000038127,"Beryl"),
+	'DisplayNamePlural', T(890000000038127,"Beryl"),
+	'Description', T(890000000038143,"Польское модульное семейство под 5,56×45 мм: Beryl и Mini-Beryl. Сменные приклады, цевья, магазины, планка, рукоятка, сошки и подствольник для полноразмерной конфигурации."),
+	'AdditionalHint', T(890000000038126,"Комплект определяет класс оружия. Оптика устанавливается отдельно."),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Cost', 22000,
+	'CanAppearInShop', true,
+	'Tier', 4,
+	'RestockWeight', 35,
+	'CategoryPair', "AssaultRifles",
+	'Caliber', "JAZZ_Caliber_556",
+	'Damage', 24,
+	'ObjDamageMod', 50,
+	'AimAccuracy', 14,
+	'CritChanceScaled', 20,
+	'MagazineSize', 30,
+	'WeaponRange', 44,
+	'OverwatchAngle', 1200,
+	'Noise', 46,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_Beryl_Standard",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Barrel",
+			'AvailableComponents', {
+				"JAZZ_Beryl_BarrelStandard",
+				"JAZZ_Beryl_BarrelMini",
+			},
+			'DefaultComponent', "JAZZ_Beryl_BarrelStandard",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Stock",
+			'AvailableComponents', {
+				"JAZZ_Beryl_StockTelescopic",
+				"JAZZ_Beryl_StockFrame",
+			},
+			'DefaultComponent', "JAZZ_Beryl_StockTelescopic",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'AvailableComponents', {
+				"JAZZ_Beryl_MagazineStandard",
+				"JAZZ_Beryl_MagazineRIS",
+			},
+			'DefaultComponent', "JAZZ_Beryl_MagazineStandard",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Handguard",
+			'AvailableComponents', {
+				"JAZZ_Beryl_HandguardPlain",
+				"JAZZ_Beryl_HandguardRIS",
+			},
+			'DefaultComponent', "JAZZ_Beryl_HandguardPlain",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Rail",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Beryl_Rail",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Reflex_Aimpoint5000",
+				"JAZZ_Reflex_Closed",
+				"JAZZ_Reflex_Open",
+				"JAZZ_Reflex_Eotech",
+				"JAZZ_Reflex_M68",
+				"JAZZ_CombatScope_2x",
+				"JAZZ_Scope_6x",
+				"JAZZ_Scope_12x",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Bipod",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Beryl_Bipod",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Under",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Beryl_UnderGrip",
+				"JAZZ_Beryl_UnderGL",
+			},
+		}),
+	},
+	'HolsterSlot', "Shoulder",
+	'AvailableAttacks', {
+		"BurstFire",
+		"AutoFire",
+		"SingleShot",
+		"JAZZ_ManeuverAR",
+		"JAZZ_ControllableBurst",
+		"JAZZ_LargeAutoFire",
+	},
+	'ShootAP', 5000,
+	'ReloadAP', 6000,
+	'Recoil', 16,
+	'AutoShots', 7,
+	'WeaponMass', 37,
+	'CyclicRPM', 700,
+	'BurstLimiter', 3,
+	'CloseRange', 8,
+	'CloseRangeFactor', 85,
+	'BulletDropRange', 17,
+	'Grouping', 62,
+	'BaseJamChance', -30,
+	'WeaponResource', 9500,
+}),
+}),
 			PlaceObj('ModItemFolder', {
 				'name', "JAZZ - Firearm - Rifles-Battle",
 			}, {
@@ -27369,7 +28616,7 @@ return {
 								"JAZZ_Scope_ZF4",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Conversion",
 			'CanBeEmpty', true,
@@ -27495,7 +28742,7 @@ return {
 								"JAZZ_Suppressor",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Conversion",
 			'CanBeEmpty', true,
@@ -27636,7 +28883,7 @@ return {
 							},
 							'DefaultComponent', "JAZZ_MagNormal",
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Conversion",
 			'CanBeEmpty', true,
@@ -27778,7 +29025,7 @@ return {
 								"JAZZ_Compensator",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -27809,107 +29056,96 @@ return {
 					'BaseJamChance', -10,
 					'WeaponResource', 6000,
 				}),
-				PlaceObj('ModItemInventoryItemCompositeDef', {
-					'Group', "JAZZ - Firearm - Rifles-Battle",
-					'Id', "M14SAW",
-					'comment', "Tier 2-2",
-					'object_class', "BattleRifle",
-					'ScrapParts', 10,
-					'RepairCost', 10,
-					'Reliability', 50,
-					'Icon', "Mod/e6L4ECj/WeaponIcons/M14.png",
-					'DisplayName', T(929580740853, --[[ModItemInventoryItemCompositeDef M14SAW DisplayName]] "M-14"),
-					'DisplayNamePlural', T(270485818300, --[[ModItemInventoryItemCompositeDef M14SAW DisplayNamePlural]] "M-14s"),
-					'Description', T(513913385785, --[[ModItemInventoryItemCompositeDef M14SAW Description]] "Глубоко модифицированная винтовка M1 - измененный газовый двигатель, магазинное питание, новый на тот момент (начало 1950х) патрон 7.62х51мм. Винтовка оказалась крайне бесполезной в условиях войны в джунглях, из-за чего была заменена M16."),
-					'AdditionalHint', T(895635386126, --[[ModItemInventoryItemCompositeDef M14SAW AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Запах напалма по утрам. \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Сильная отдача"),
-					'LargeItem', 1,
-					'UnitStat', "Marksmanship",
-					'Cost', 7500,
-					'CanAppearInShop', true,
-					'Tier', 2,
-					'RestockWeight', 85,
-					'CategoryPair', "AssaultRifles",
-					'Caliber', "JAZZ_Caliber_762x51",
-					'Damage', 33,
-					'ObjDamageMod', 80,
-					'AimAccuracy', 10,
-					'MagazineSize', 20,
-					'WeaponRange', 62,
-					'OverwatchAngle', 960,
-					'Noise', 65,
-					'HandSlot', "TwoHanded",
-					'Entity', "JAZZ_M14",
-					'ComponentSlots', {
-						PlaceObj('WeaponComponentSlot', {
+				PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"M14SAW",'Group',"JAZZ - Firearm - Rifles-Battle",
+	'comment', "Tier 2-2",
+	'object_class', "BattleRifle",
+	'ScrapParts', 10,
+	'RepairCost', 10,
+	'Reliability', 50,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/M14.png",
+	'DisplayName', T(929580740853, --[[ModItemInventoryItemCompositeDef M14SAW DisplayName]] "M-14"),
+	'DisplayNamePlural', T(270485818300, --[[ModItemInventoryItemCompositeDef M14SAW DisplayNamePlural]] "M-14s"),
+	'Description', T(513913385785, --[[ModItemInventoryItemCompositeDef M14SAW Description]] "Глубоко модифицированная винтовка M1 - измененный газовый двигатель, магазинное питание, новый на тот момент (начало 1950х) патрон 7.62х51мм. Винтовка оказалась крайне бесполезной в условиях войны в джунглях, из-за чего была заменена M16."),
+	'AdditionalHint', T(895635386126, --[[ModItemInventoryItemCompositeDef M14SAW AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Запах напалма по утрам. \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Сильная отдача"),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Cost', 7500,
+	'CanAppearInShop', true,
+	'Tier', 2,
+	'RestockWeight', 85,
+	'CategoryPair', "AssaultRifles",
+	'Caliber', "JAZZ_Caliber_762x51",
+	'Damage', 33,
+	'ObjDamageMod', 80,
+	'AimAccuracy', 10,
+	'MagazineSize', 20,
+	'WeaponRange', 62,
+	'OverwatchAngle', 960,
+	'Noise', 65,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_M14",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
             'SlotType', "Barrel",
             'Modifiable', false,
             'AvailableComponents', { "JAZZ_BarrelNormal" },
             'DefaultComponent', "JAZZ_BarrelNormal",
         }),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Stock",
-							'Modifiable', false,
-							'AvailableComponents', {
-								"JAZZ_StockHeavy",
-								"JAZZ_StockNormal",
-								"JAZZ_StockLight",
-							},
-							'DefaultComponent', "JAZZ_StockNormal",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Magazine",
-							'AvailableComponents', {
-								"JAZZ_MagNormal",
-								"JAZZ_MagSmall20_10_M14",
-							},
-							'DefaultComponent', "JAZZ_MagNormal",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Under",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Bipod_Under",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Muzzle",
-							'AvailableComponents', {
-								"JAZZ_M14_Default_Muzzle",
-								"JAZZ_Compensator",
-								"JAZZ_ImprovisedSuppressor",
-								"JAZZ_Suppressor",
-							},
-							'DefaultComponent', "JAZZ_M14_Default_Muzzle",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Side",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_LaserDot",
-								"JAZZ_FlashlightDot",
-								"JAZZ_UVDot",
-								"JAZZ_Flashlight",
-								"JAZZ_FlashlightOff",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Scope",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Reflex_Aimpoint5000",
-								"JAZZ_Reflex_Closed",
-								"JAZZ_Reflex_Eotech",
-								"JAZZ_Reflex_M68",
-								"JAZZ_CombatScope_2x",
-								"JAZZ_CombatScope_ACOG",
-								"JAZZ_NightScope",
-								"JAZZ_Scope_6x",
-								"JAZZ_Scope_12x",
-								"JAZZ_Scope_Scout",
-								"JAZZ_Scope_M21_ART",
-							},
-						}),
-					
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Stock",
+			'Modifiable', false,
+			'AvailableComponents', {
+				"JAZZ_StockHeavy",
+				"JAZZ_StockNormal",
+				"JAZZ_StockLight",
+			},
+			'DefaultComponent', "JAZZ_StockNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'AvailableComponents', {
+				"JAZZ_MagNormal",
+				"JAZZ_MagSmall20_10_M14",
+			},
+			'DefaultComponent', "JAZZ_MagNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Under",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Bipod_Under",
+			},
+		}),
+
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Side",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_LaserDot",
+				"JAZZ_FlashlightDot",
+				"JAZZ_UVDot",
+				"JAZZ_Flashlight",
+				"JAZZ_FlashlightOff",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Reflex_Aimpoint5000",
+				"JAZZ_Reflex_Closed",
+				"JAZZ_Reflex_Eotech",
+				"JAZZ_Reflex_M68",
+				"JAZZ_CombatScope_2x",
+				"JAZZ_CombatScope_ACOG",
+				"JAZZ_NightScope",
+				"JAZZ_Scope_6x",
+				"JAZZ_Scope_12x",
+				"JAZZ_Scope_Scout",
+				"JAZZ_Scope_M21_ART",
+			},
+		}),
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -27925,28 +29161,28 @@ return {
 			},
 		}),
 },
-					'HolsterSlot', "Shoulder",
-					'ModifyRightHandGrip', true,
-					'AvailableAttacks', {
-						"BurstFire",
-						"AutoFire",
-						"SingleShot",
-						"JAZZ_Salvo",
-						"JAZZ_LargeAutoFire",
-					},
-					'ShootAP', 7000,
-					'ReloadAP', 7000,
-					'Recoil', 36,
-					'BurstShots', 4,
-					'AutoShots', 7,
-					'WeaponMass', 36,
-					'CyclicRPM', 700,
-					'CloseRange', 11,
-					'CloseRangeFactor', 80,
-					'BulletDropRange', 17,
-					'Grouping', 41,
-					'WeaponResource', 4500,
-				}),
+	'HolsterSlot', "Shoulder",
+	'ModifyRightHandGrip', true,
+	'AvailableAttacks', {
+		"BurstFire",
+		"AutoFire",
+		"SingleShot",
+		"JAZZ_Salvo",
+		"JAZZ_LargeAutoFire",
+	},
+	'ShootAP', 7000,
+	'ReloadAP', 7000,
+	'Recoil', 36,
+	'BurstShots', 4,
+	'AutoShots', 7,
+	'WeaponMass', 36,
+	'CyclicRPM', 700,
+	'CloseRange', 11,
+	'CloseRangeFactor', 80,
+	'BulletDropRange', 17,
+	'Grouping', 41,
+	'WeaponResource', 4500,
+}),
 				PlaceObj('ModItemInventoryItemCompositeDef', {
 					'Group', "JAZZ - Firearm - Rifles-Battle",
 					'Id', "MK14EBR",
@@ -28006,7 +29242,7 @@ return {
 							'SlotType', "Under",
 							'CanBeEmpty', true,
 							'AvailableComponents', {
-								
+
 								"JAZZ_TacGrip_M14",
 								"JAZZ_VerticalGrip_M14",
 								"JAZZ_Bipod_Under",
@@ -28198,7 +29434,7 @@ return {
 								"JAZZ_Scope_Scout",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -28479,7 +29715,7 @@ PlaceObj('WeaponComponentSlot', {
 								"JAZZ_UVDot",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -28509,80 +29745,76 @@ PlaceObj('WeaponComponentSlot', {
 					'Grouping', 52,
 					'WeaponResource', 7000,
 				}),
-				PlaceObj('ModItemInventoryItemCompositeDef', {
-					'Group', "JAZZ - Firearm - Rifles-Battle",
-					'Id', "G3A3",
-					'comment', "Tier 2-5",
-					'object_class', "BattleRifle",
-					'ScrapParts', 10,
-					'RepairCost', 13,
-					'Reliability', 80,
-					'Icon', "Mod/e6L4ECj/WeaponIcons/G3A3.png",
-					'DisplayName', T(179839012718, --[[ModItemInventoryItemCompositeDef G3A3 DisplayName]] "G3A3"),
-					'DisplayNamePlural', T(248581813381, --[[ModItemInventoryItemCompositeDef G3A3 DisplayNamePlural]] "G3A3"),
-					'Description', T(995185159847, --[[ModItemInventoryItemCompositeDef G3A3 Description]] "С 1959 по 1995 годы - основное стрелковое оружие Бундесвера. A3 - поздний серийный вариант, с пластиковым вентилируемым цевьем и барабанным целиком. В основе автоматики - фирменная схема с роликовым замедлением полусвободного затвора. Странным путем пошла эволюция оружия, в то время как у советов уже был автомат под промежуточный патрон."),
-					'AdditionalHint', T(350976395234, --[[ModItemInventoryItemCompositeDef G3A3 AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Надежный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Дальнобойный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Точный"),
-					'LargeItem', 1,
-					'UnitStat', "Marksmanship",
-					'Valuable', 1,
-					'Cost', 9750,
-					'CanAppearInShop', true,
-					'Tier', 4,
-					'MaxStock', 1,
-					'RestockWeight', 50,
-					'CategoryPair', "AssaultRifles",
-					'Caliber', "JAZZ_Caliber_762x51",
-					'Damage', 35,
-					'ObjDamageMod', 80,
-					'AimAccuracy', 13,
-					'MagazineSize', 20,
-					'WeaponRange', 58,
-					'OverwatchAngle', 960,
-					'Noise', 62,
-					'HandSlot', "TwoHanded",
-					'Entity', "G3A3",
-					'ComponentSlots', {
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Bipod",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Bipod",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Magazine",
-							'AvailableComponents', {
-								"JAZZ_MagNormal",
-								"JAZZ_MagSmall20_10_G3",
-							},
-							'DefaultComponent', "JAZZ_MagNormal",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Muzzle",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_SuppressorImproved",
-								"JAZZ_Compensator",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Scope",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Reflex_Aimpoint5000",
-								"JAZZ_Reflex_Closed",
-								"JAZZ_Reflex_Eotech",
-								"JAZZ_Reflex_M68",
-								"JAZZ_CombatScope_2x",
-								"JAZZ_NightScope",
-								"JAZZ_Scope_6x",
-								"JAZZ_Scope_12x",
-								"JAZZ_Scope_Scout",
-								"JAZZ_CombatScope_FeroZ24",
-								"JAZZ_Scope_DA15_6x",
-							},
-						}),
-					
+				PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"G3A3",'Group',"JAZZ - Firearm - Rifles-Battle",
+	'WeaponSizeClass', "Long",
+	'BurstShots', 3,
+	'CritChanceScaled', 10,
+	'comment', "Tier 2-5",
+	'object_class', "BattleRifle",
+	'ScrapParts', 10,
+	'RepairCost', 13,
+	'Reliability', 80,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/G3_Standard_Fixed.png",
+	'DisplayName', T(179839012718, --[[ModItemInventoryItemCompositeDef G3A3 DisplayName]] "G3A3"),
+	'DisplayNamePlural', T(248581813381, --[[ModItemInventoryItemCompositeDef G3A3 DisplayNamePlural]] "G3A3"),
+	'Description', T(995185159847, --[[ModItemInventoryItemCompositeDef G3A3 Description]] "С 1959 по 1995 годы - основное стрелковое оружие Бундесвера. A3 - поздний серийный вариант, с пластиковым вентилируемым цевьем и барабанным целиком. В основе автоматики - фирменная схема с роликовым замедлением полусвободного затвора. Странным путем пошла эволюция оружия, в то время как у советов уже был автомат под промежуточный патрон."),
+	'AdditionalHint', T(350976395234, --[[ModItemInventoryItemCompositeDef G3A3 AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Надежный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Дальнобойный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Точный"),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Valuable', 1,
+	'Cost', 9750,
+	'CanAppearInShop', true,
+	'Tier', 4,
+	'MaxStock', 1,
+	'RestockWeight', 50,
+	'CategoryPair', "AssaultRifles",
+	'Caliber', "JAZZ_Caliber_762x51",
+	'Damage', 35,
+	'ObjDamageMod', 80,
+	'AimAccuracy', 13,
+	'MagazineSize', 20,
+	'WeaponRange', 58,
+	'OverwatchAngle', 960,
+	'Noise', 62,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_G3_Standard",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Barrel",
+			'AvailableComponents', {
+				"JAZZ_G3_BarrelNormal",
+				"JAZZ_G3_BarrelShort",
+				"JAZZ_G3_BarrelSniper",
+			},
+			'DefaultComponent', "JAZZ_G3_BarrelNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Stock",
+			'AvailableComponents', {
+				"JAZZ_G3_StockFixed",
+				"JAZZ_G3_StockTelescopic",
+				"JAZZ_G3_StockRetracted",
+			},
+			'DefaultComponent', "JAZZ_G3_StockFixed",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'AvailableComponents', {
+				"JAZZ_MagNormal",
+				"JAZZ_MagSmall20_10_G3",
+				"JAZZ_MagDrum_30_50",
+			},
+			'DefaultComponent', "JAZZ_MagNormal",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Muzzle",
+			'AvailableComponents', {
+				"JAZZ_G3_Muzzle",
+				"JAZZ_Compensator",
+				"JAZZ_SuppressorImproved",
+			},
+			'DefaultComponent', "JAZZ_G3_Muzzle",
+		}),
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -28590,142 +29822,54 @@ PlaceObj('WeaponComponentSlot', {
 				"JAZZ_Rail_G3",
 			},
 		}),
-},
-					'HolsterSlot', "Shoulder",
-					'AvailableAttacks', {
-						"BurstFire",
-						"AutoFire",
-						"SingleShot",
-						"JAZZ_Salvo",
-						"JAZZ_LargeAutoFire",
-					},
-					'ShootAP', 7000,
-					'ReloadAP', 7000,
-					'Recoil', 27,
-					'AutoShots', 6,
-					'WeaponMass', 44,
-					'CyclicRPM', 550,
-					'BurstLimiter', 3,
-					'CloseRange', 11,
-					'CloseRangeFactor', 80,
-					'BulletDropRange', 20,
-					'Grouping', 51,
-					'BaseJamChance', -30,
-					'WeaponResource', 9000,
-				}),
-				PlaceObj('ModItemInventoryItemCompositeDef', {
-					'Group', "JAZZ - Firearm - Rifles-Battle",
-					'Id', "G3A4",
-					'comment', "Tier 2-5",
-					'object_class', "BattleRifle",
-					'ScrapParts', 10,
-					'RepairCost', 13,
-					'Reliability', 80,
-					'Icon', "Mod/e6L4ECj/WeaponIcons/G3A4.png",
-					'DisplayName', T(555464992529, --[[ModItemInventoryItemCompositeDef G3A4 DisplayName]] "G3A4"),
-					'DisplayNamePlural', T(690529267847, --[[ModItemInventoryItemCompositeDef G3A4 DisplayNamePlural]] "G3A4"),
-					'Description', T(384221107329, --[[ModItemInventoryItemCompositeDef G3A4 Description]] "Та же G3A3, но с раздвижным телескопическим прикладом, призванным хоть как-то сократить габариты громоздкой винтовки."),
-					'AdditionalHint', T(816969893415, --[[ModItemInventoryItemCompositeDef G3A4 AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Надежный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Дальнобойный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Можно сложить приклад"),
-					'LargeItem', 1,
-					'UnitStat', "Marksmanship",
-					'Valuable', 1,
-					'Cost', 10250,
-					'CanAppearInShop', true,
-					'Tier', 4,
-					'RestockWeight', 50,
-					'CategoryPair', "AssaultRifles",
-					'Caliber', "JAZZ_Caliber_762x51",
-					'Damage', 35,
-					'ObjDamageMod', 80,
-					'AimAccuracy', 10,
-					'MagazineSize', 20,
-					'WeaponRange', 58,
-					'OverwatchAngle', 960,
-					'Noise', 62,
-					'HandSlot', "TwoHanded",
-					'Entity', "G3A4",
-					'ComponentSlots', {
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Bipod",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Bipod",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Scope",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Reflex_Aimpoint5000",
-								"JAZZ_Reflex_Closed",
-								"JAZZ_Reflex_Eotech",
-								"JAZZ_Reflex_M68",
-								"JAZZ_CombatScope_2x",
-								"JAZZ_NightScope",
-								"JAZZ_Scope_6x",
-								"JAZZ_Scope_12x",
-								"JAZZ_Scope_Scout",
-								"JAZZ_CombatScope_FeroZ24",
-								"JAZZ_Scope_DA15_6x",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Stock",
-							'Modifiable', false,
-							'AvailableComponents', {
-								"JAZZ_StockLightFolded",
-								"JAZZ_StockLightUnFolded",
-							},
-							'DefaultComponent', "JAZZ_StockLightUnFolded",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Muzzle",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_DefMuzzle",
-								"JAZZ_Compensator",
-								"JAZZ_SuppressorImproved",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Magazine",
-							'AvailableComponents', {
-								"JAZZ_MagNormal",
-								"JAZZ_MagSmall20_10_G3",
-							},
-							'DefaultComponent', "JAZZ_MagNormal",
-						}),
-					
 		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Rail",
+			'SlotType', "Scope",
 			'CanBeEmpty', true,
 			'AvailableComponents', {
-				"JAZZ_Rail_G3",
+				"JAZZ_Reflex_Aimpoint5000",
+				"JAZZ_Reflex_Closed",
+				"JAZZ_Reflex_Eotech",
+				"JAZZ_Reflex_M68",
+				"JAZZ_CombatScope_2x",
+				"JAZZ_NightScope",
+				"JAZZ_Scope_6x",
+				"JAZZ_Scope_12x",
+				"JAZZ_Scope_Scout",
+				"JAZZ_CombatScope_FeroZ24",
+				"JAZZ_Scope_DA15_6x",
 			},
 		}),
-},
-					'HolsterSlot', "Shoulder",
-					'AvailableAttacks', {
-						"BurstFire",
-						"AutoFire",
-						"SingleShot",
-						"JAZZ_Salvo",
-						"JAZZ_LargeAutoFire",
-					},
-					'ShootAP', 7000,
-					'ReloadAP', 7000,
-					'Recoil', 28,
-					'AutoShots', 6,
-					'WeaponMass', 43,
-					'CyclicRPM', 550,
-					'BurstLimiter', 3,
-					'CloseRange', 11,
-					'CloseRangeFactor', 80,
-					'BulletDropRange', 20,
-					'Grouping', 51,
-					'BaseJamChance', -30,
-					'WeaponResource', 9000,
-				}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Bipod",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Bipod",
+			},
+		}),
+	},
+	'HolsterSlot', "Shoulder",
+	'AvailableAttacks', {
+		"BurstFire",
+		"AutoFire",
+		"SingleShot",
+		"JAZZ_Salvo",
+		"JAZZ_LargeAutoFire",
+	},
+	'ShootAP', 7000,
+	'ReloadAP', 7000,
+	'Recoil', 27,
+	'AutoShots', 6,
+	'WeaponMass', 44,
+	'CyclicRPM', 550,
+	'BurstLimiter', 3,
+	'CloseRange', 11,
+	'CloseRangeFactor', 80,
+	'BulletDropRange', 20,
+	'Grouping', 51,
+	'BaseJamChance', -30,
+	'WeaponResource', 9000,
+}),
+
 				}),
 			PlaceObj('ModItemFolder', {
 				'name', "JAZZ - Firearm - Rifles-Sniper",
@@ -28775,7 +29919,7 @@ PlaceObj('WeaponComponentSlot', {
 							},
 							'DefaultComponent', "JAZZ_Mosin1891",
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Conversion",
 			'CanBeEmpty', true,
@@ -28834,33 +29978,34 @@ PlaceObj('WeaponComponentSlot', {
 					'HandSlot', "TwoHanded",
 					'Entity', "Weapon_Gewehr98",
 					'ComponentSlots', {
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Scope",
-							'AvailableComponents', {
-								"JAZZ_CombatScope_2x",
-								"JAZZ_Scope_Scout",
-								"JAZZ_Scope_DA15_6x",
-								"JAZZ_IronSight",
-								"JAZZ_Scope_ZF4",
-							},
-							'DefaultComponent', "JAZZ_IronSight",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Muzzle",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_ImprovisedSuppressor",
-							},
-						}),
-					
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'AvailableComponents', {
+				"JAZZ_IronSight",
+				"JAZZ_K98_ZF39",
+				"JAZZ_K98_ModernScope",
+				"JAZZ_CombatScope_2x",
+				"JAZZ_Scope_Scout",
+				"JAZZ_Scope_DA15_6x",
+			},
+			'DefaultComponent', "JAZZ_IronSight",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Muzzle",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_ImprovisedSuppressor",
+			},
+		}),
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Conversion",
 			'CanBeEmpty', true,
 			'AvailableComponents', {
 				"JAZZ_Conversion_Gewehr",
+				"JAZZ_K98_ModernKit",
 			},
 		}),
-},
+	},
 					'HolsterSlot', "Shoulder",
 					'ModifyRightHandGrip', true,
 					'AvailableAttacks', {
@@ -28918,7 +30063,7 @@ PlaceObj('WeaponComponentSlot', {
 								"JAZZ_Scope_Springfield",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Conversion",
 			'CanBeEmpty', true,
@@ -29115,143 +30260,7 @@ PlaceObj('WeaponComponentSlot', {
 					'BaseJamChance', -10,
 					'WeaponResource', 6000,
 				}),
-				PlaceObj('ModItemInventoryItemCompositeDef', {
-					'Group', "JAZZ - Firearm - Rifles-Semi",
-					'Id', "M21",
-					'comment', "Tier 2-3",
-					'object_class', "SniperRifle",
-					'ScrapParts', 10,
-					'RepairCost', 12,
-					'Reliability', 60,
-					'Icon', "Mod/e6L4ECj/WeaponIcons/M21.png",
-					'DisplayName', T(502906359887, --[[ModItemInventoryItemCompositeDef M21 DisplayName]] "M-21"),
-					'DisplayNamePlural', T(838944198380, --[[ModItemInventoryItemCompositeDef M21 DisplayNamePlural]] "M-21"),
-					'Description', T(950654199607, --[[ModItemInventoryItemCompositeDef M21 Description]] "Американская армейская снайперская винтовка, представляет собой винтовку М14 со снятым переводчиком огня, и установленным оптическим прицелом. Дешево, сердито, эффективно."),
-					'AdditionalHint', T(341847967956, --[[ModItemInventoryItemCompositeDef M21 AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> М14 с прицелом"),
-					'LargeItem', 1,
-					'UnitStat', "Marksmanship",
-					'Cost', 11250,
-					'CanAppearInShop', false,
-					'Tier', 3,
-					'RestockWeight', 0,
-					'CategoryPair', "Rifles",
-					'Caliber', "JAZZ_Caliber_762x51",
-					'Damage', 33,
-					'ObjDamageMod', 80,
-					'AimAccuracy', 12,
-					'CritChanceScaled', 30,
-					'MagazineSize', 20,
-					'WeaponRange', 58,
-					'OverwatchAngle', 900,
-					'Noise', 63,
-					'HandSlot', "TwoHanded",
-					'Entity', "JAZZ_M14",
-					'ComponentSlots', {
-						PlaceObj('WeaponComponentSlot', {
-            'SlotType', "Barrel",
-            'Modifiable', false,
-            'AvailableComponents', { "JAZZ_BarrelNormal" },
-            'DefaultComponent', "JAZZ_BarrelNormal",
-        }),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Stock",
-							'Modifiable', false,
-							'AvailableComponents', {
-								"JAZZ_StockHeavy",
-								"JAZZ_StockNormal",
-								"JAZZ_StockLight",
-							},
-							'DefaultComponent', "JAZZ_StockHeavy",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Magazine",
-							'AvailableComponents', {
-								"JAZZ_MagNormal",
-								"JAZZ_MagSmall20_10_M14",
-							},
-							'DefaultComponent', "JAZZ_MagSmall20_10_M14",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Under",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_GrenadeLauncher_M14",
-								"JAZZ_TacGrip_M14",
-								"JAZZ_VerticalGrip_M14",
-								"JAZZ_Bipod_Under",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Muzzle",
-							'AvailableComponents', {
-								"JAZZ_M14_Default_Muzzle",
-								"JAZZ_Compensator",
-								"JAZZ_ImprovisedSuppressor",
-								"JAZZ_Suppressor",
-								"JAZZ_SuppressorImproved",
-							},
-							'DefaultComponent', "JAZZ_M14_Default_Muzzle",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Side",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_LaserDot",
-								"JAZZ_FlashlightDot",
-								"JAZZ_UVDot",
-								"JAZZ_Flashlight",
-								"JAZZ_FlashlightOff",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Scope",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Scope_M21_ART",
-								"JAZZ_Reflex_Aimpoint5000",
-								"JAZZ_Reflex_Closed",
-								"JAZZ_Reflex_Eotech",
-								"JAZZ_Reflex_M68",
-								"JAZZ_CombatScope_2x",
-								"JAZZ_CombatScope_ACOG",
-								"JAZZ_NightScope",
-								"JAZZ_Scope_6x",
-								"JAZZ_Scope_12x",
-								"JAZZ_Scope_Scout",
-							},
-							'DefaultComponent', "JAZZ_Scope_M21_ART",
-						}),
-					
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Rail",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Rail_M21",
-			},
-			'DefaultComponent', "JAZZ_Rail_M21",
-		}),
-},
-					'HolsterSlot', "Shoulder",
-					'ModifyRightHandGrip', true,
-					'AvailableAttacks', {
-						"SingleShot",
-						"JAZZ_JokerShot",
-						"JAZZ_Bullseye",
-					},
-					'ShootAP', 7000,
-					'ReloadAP', 7000,
-					'Recoil', 22,
-					'BurstShots', 0,
-					'AutoShots', 0,
-					'WeaponMass', 55,
-					'WeaponSizeClass', "Long",
-					'CloseRange', 16,
-					'CloseRangeFactor', 70,
-					'BulletDropRange', 17,
-					'Grouping', 45,
-					'BaseJamChance', -10,
-					'WeaponResource', 4000,
-				}),
+
 				PlaceObj('ModItemInventoryItemCompositeDef', {
 					'Group', "JAZZ - Firearm - Rifles-Semi",
 					'Id', "JAZZ_M14_MkIII",
@@ -29357,7 +30366,7 @@ PlaceObj('WeaponComponentSlot', {
 								"JAZZ_Scope_Scout",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -29468,7 +30477,7 @@ PlaceObj('WeaponComponentSlot', {
 							},
 							'DefaultComponent', "JAZZ_Compensator",
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Dovetail",
 			'CanBeEmpty', true,
@@ -29714,111 +30723,7 @@ PlaceObj('WeaponComponentSlot', {
 					'BaseJamChance', -10,
 					'WeaponResource', 5000,
 				}),
-				PlaceObj('ModItemInventoryItemCompositeDef', {
-					'Group', "JAZZ - Firearm - Rifles-Semi",
-					'Id', "G3SniperV1",
-					'comment', "Tier 2-5",
-					'object_class', "SniperRifle",
-					'ScrapParts', 14,
-					'RepairCost', 14,
-					'Reliability', 80,
-					'Icon', "Mod/e6L4ECj/WeaponIcons/G3Sniper.png",
-					'DisplayName', T(958223576910, --[[ModItemInventoryItemCompositeDef G3SniperV1 DisplayName]] "G3 SG"),
-					'DisplayNamePlural', T(933103009214, --[[ModItemInventoryItemCompositeDef G3SniperV1 DisplayNamePlural]] "G3 SG"),
-					'Description', T(213918680889, --[[ModItemInventoryItemCompositeDef G3SniperV1 Description]] "Heckler-Koch G3SG1 - cнайперская целевая винтовка, разработанная путем незначительной доработки серийной штурмовой винтовки G3. Для модернизации отбирались винтовки, показавшие лучшую кучность на заводских тестах."),
-					'AdditionalHint', T(257228948726, --[[ModItemInventoryItemCompositeDef G3SniperV1 AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Надежный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Дальнобойный \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Точный G3 с прицелом"),
-					'LargeItem', 1,
-					'UnitStat', "Marksmanship",
-					'Valuable', 1,
-					'Cost', 15750,
-					'CanAppearInShop', true,
-					'Tier', 4,
-					'RestockWeight', 35,
-					'CategoryPair', "Rifles",
-					'Caliber', "JAZZ_Caliber_762x51",
-					'Damage', 35,
-					'ObjDamageMod', 80,
-					'AimAccuracy', 14,
-					'CritChanceScaled', 30,
-					'MagazineSize', 20,
-					'WeaponRange', 62,
-					'OverwatchAngle', 900,
-					'Noise', 68,
-					'HandSlot', "TwoHanded",
-					'Entity', "G3Sniper",
-					'ComponentSlots', {
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Bipod",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Bipod",
-							},
-							'DefaultComponent', "JAZZ_Bipod",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Muzzle",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Compensator",
-								"JAZZ_SuppressorImproved",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Scope",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Reflex_Aimpoint5000",
-								"JAZZ_Reflex_Closed",
-								"JAZZ_Reflex_Eotech",
-								"JAZZ_Reflex_M68",
-								"JAZZ_CombatScope_2x",
-								"JAZZ_NightScope",
-								"JAZZ_Scope_6x",
-								"JAZZ_Scope_12x",
-								"JAZZ_Scope_Scout",
-								"JAZZ_CombatScope_FeroZ24",
-								"JAZZ_Scope_DA15_6x",
-							},
-							'DefaultComponent', "JAZZ_Scope_DA15_6x",
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Magazine",
-							'AvailableComponents', {
-								"JAZZ_MagSmall20_10_G3",
-								"JAZZ_MagNormal",
-							},
-							'DefaultComponent', "JAZZ_MagSmall20_10_G3",
-						}),
-					
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Rail",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Rail_G3",
-			},
-			'DefaultComponent', "JAZZ_Rail_G3",
-		}),
-},
-					'HolsterSlot', "Shoulder",
-					'AvailableAttacks', {
-						"SingleShot",
-						"JAZZ_JokerShot",
-						"JAZZ_Bullseye",
-					},
-					'ShootAP', 7000,
-					'ReloadAP', 7000,
-					'Recoil', 22,
-					'BurstShots', 0,
-					'AutoShots', 0,
-					'WeaponMass', 55,
-					'WeaponSizeClass', "Long",
-					'CloseRange', 16,
-					'CloseRangeFactor', 70,
-					'BulletDropRange', 20,
-					'Grouping', 50,
-					'BaseJamChance', -30,
-					'WeaponResource', 7000,
-				}),
+
 				PlaceObj('ModItemInventoryItemCompositeDef', {
 					'Group', "JAZZ - Firearm - Rifles-Bolt",
 					'Id', "L42A1",
@@ -29970,7 +30875,7 @@ PlaceObj('WeaponComponentSlot', {
 								"JAZZ_UVDot",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -30114,7 +31019,7 @@ PlaceObj('WeaponComponentSlot', {
 								"JAZZ_Scope_Scout",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -30489,7 +31394,7 @@ PlaceObj('WeaponComponentSlot', {
 								"JAZZ_UVDot_PSG_M1",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -30602,7 +31507,87 @@ PlaceObj('WeaponComponentSlot', {
 					'BaseJamChance', -30,
 					'WeaponResource', 7000,
 				}),
-				}),
+
+PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"VKS",'Group',"JAZZ - Firearm - Rifles-Sniper",
+	'comment', "Tier 3-3; working balance; controlled availability",
+	'CyclicRPM', 0,
+	'Tier', 5,
+	'RestockWeight', 0,
+	'MaxStock', 1,
+	'CanAppearInShop', false,
+	'Cumbersome', 1,
+	'fxClass', "DeLisle",
+	'object_class', "SniperRifle",
+	'ScrapParts', 8,
+	'RepairCost', 3,
+	'Reliability', 85,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/VKS.png",
+	'DisplayName', T(890000000043103,"ВКС «Выхлоп»"),
+	'DisplayNamePlural', T(890000000043103,"ВКС «Выхлоп»"),
+	'Description', T(890000000043104,"Бесшумная крупнокалиберная винтовка под патрон 12,7×55 мм СЦ-130. Ручное перезаряжание, магазин на 5 патронов. Штатная комплектация с оптическим прицелом и глушителем."),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Cost', 55000,
+	'CategoryPair', "Rifles",
+	'CanAppearStandard', false,
+	'Caliber', "JAZZ_Caliber_127x55",
+	'Damage', 55,
+	'ObjDamageMod', 100,
+	'AimAccuracy', 14,
+	'CritChanceScaled', 50,
+	'MagazineSize', 5,
+	'WeaponRange', 50,
+	'OverwatchAngle', 420,
+	'Noise', 5,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_VKS",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'Modifiable', false,
+			'AvailableComponents', {
+				"JAZZ_VKS_Scope",
+			},
+			'DefaultComponent', "JAZZ_VKS_Scope",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'Modifiable', false,
+			'AvailableComponents', {
+				"JAZZ_VKS_Magazine",
+			},
+			'DefaultComponent', "JAZZ_VKS_Magazine",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Muzzle",
+			'Modifiable', false,
+			'AvailableComponents', {
+				"JAZZ_SuppressorIntegrated",
+			},
+			'DefaultComponent', "JAZZ_SuppressorIntegrated",
+		}),
+	},
+	'HolsterSlot', "Shoulder",
+	'ModifyRightHandGrip', true,
+	'AvailableAttacks', {
+		"SingleShot",
+		"JAZZ_JokerShot",
+		"JAZZ_Bullseye",
+	},
+	'ShootAP', 9000,
+	'ReloadAP', 7000,
+	'Recoil', 22,
+	'BurstShots', 0,
+	'AutoShots', 0,
+	'WeaponMass', 70,
+	'WeaponSizeClass', "Long",
+	'CloseRange', 12,
+	'CloseRangeFactor', 75,
+	'BulletDropRange', 12,
+	'Grouping', 60,
+	'WeaponResource', 4000,
+}),
+}),
 			PlaceObj('ModItemFolder', {
 				'name', "JAZZ - Firearm - MG-SAW",
 			}, {
@@ -31383,7 +32368,7 @@ PlaceObj('WeaponComponentSlot', {
 							},
 							'DefaultComponent', "JAZZ_MagNormal",
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -31513,7 +32498,158 @@ PlaceObj('WeaponComponentSlot', {
 					'BaseJamChance', -30,
 					'WeaponResource', 10000,
 				}),
-				}),
+
+PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"MG4",'Group',"JAZZ - Firearm - MG-SAW",
+	'comment', "Tier 3-1",
+	'ModifyRightHandGrip', true,
+	'fxClass', "FNMinimi",
+	'object_class', "LightMachineGun",
+	'ScrapParts', 16,
+	'RepairCost', 10,
+	'Reliability', 92,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/MG4.png",
+	'DisplayName', T(890000000044108,"MG4"),
+	'DisplayNamePlural', T(890000000044108,"MG4"),
+	'Description', T(890000000044109,"Ручной пулемёт под 5,56×45 мм с ленточным питанием на 100 патронов. Штатный оптический прицел снимается вместе с рукояткой; сошки входят в комплектацию."),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Cost', 37000,
+	'CanAppearInShop', true,
+	'Tier', 4,
+	'MaxStock', 1,
+	'RestockWeight', 18,
+	'CategoryPair', "MachineGuns",
+	'Caliber', "JAZZ_Caliber_556",
+	'Damage', 22,
+	'ObjDamageMod', 50,
+	'AimAccuracy', 13,
+	'MagazineSize', 100,
+	'WeaponRange', 52,
+	'OverwatchAngle', 840,
+	'Noise', 55,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_MG4",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'Modifiable', false,
+			'AvailableComponents', {
+				"JAZZ_MG4_Magazine",
+			},
+			'DefaultComponent', "JAZZ_MG4_Magazine",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Bipod",
+			'Modifiable', false,
+			'AvailableComponents', {
+				"JAZZ_MGFour_Bipod",
+			},
+			'DefaultComponent', "JAZZ_MGFour_Bipod",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_MG4_Scope",
+			},
+			'DefaultComponent', "JAZZ_MG4_Scope",
+		}),
+	},
+	'HolsterSlot', "Shoulder",
+	'PreparedAttackType', "Machine Gun",
+	'AvailableAttacks', {
+		"MGBurstFire",
+		"BurstFire",
+		"JAZZ_ControllableBurst",
+		"JAZZ_LargeAutoFire",
+		"JAZZ_TargetSweep",
+	},
+	'ShootAP', 8000,
+	'ReloadAP', 8000,
+	'Recoil', 17,
+	'BurstShots', 4,
+	'AutoShots', 8,
+	'WeaponMass', 82,
+	'CyclicRPM', 850,
+	'WeaponSizeClass', "Long",
+	'CloseRange', 8,
+	'CloseRangeFactor', 85,
+	'BulletDropRange', 17,
+	'Grouping', 60,
+	'WeaponResource', 10000,
+}),
+PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"Negev",'Group',"JAZZ - Firearm - MG-SAW",
+	'comment', "Tier 3-2",
+	'ModifyRightHandGrip', true,
+	'fxClass', "FNMinimi",
+	'object_class', "LightMachineGun",
+	'ScrapParts', 16,
+	'RepairCost', 10,
+	'Reliability', 90,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/Negev.png",
+	'DisplayName', T(890000000044115,"Negev"),
+	'DisplayNamePlural', T(890000000044115,"Negev"),
+	'Description', T(890000000044116,"Ручной пулемёт Negev под 5,56×45 мм. Лента на 150 патронов, передняя рукоятка и открытый прицел."),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Cost', 44000,
+	'CanAppearInShop', true,
+	'Tier', 4,
+	'MaxStock', 1,
+	'RestockWeight', 15,
+	'CategoryPair', "MachineGuns",
+	'Caliber', "JAZZ_Caliber_556",
+	'Damage', 22,
+	'ObjDamageMod', 50,
+	'AimAccuracy', 13,
+	'MagazineSize', 150,
+	'WeaponRange', 54,
+	'OverwatchAngle', 840,
+	'Noise', 55,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_Negev",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'Modifiable', false,
+			'AvailableComponents', {
+				"JAZZ_Negev_Magazine",
+			},
+			'DefaultComponent', "JAZZ_Negev_Magazine",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Under",
+			'Modifiable', false,
+			'AvailableComponents', {
+				"JAZZ_MGFour_Grip",
+			},
+			'DefaultComponent', "JAZZ_MGFour_Grip",
+		}),
+	},
+	'HolsterSlot', "Shoulder",
+	'PreparedAttackType', "Machine Gun",
+	'AvailableAttacks', {
+		"MGBurstFire",
+		"BurstFire",
+		"JAZZ_ControllableBurst",
+		"JAZZ_LargeAutoFire",
+		"JAZZ_TargetSweep",
+	},
+	'ShootAP', 8000,
+	'ReloadAP', 9000,
+	'Recoil', 18,
+	'BurstShots', 5,
+	'AutoShots', 9,
+	'WeaponMass', 74,
+	'CyclicRPM', 900,
+	'WeaponSizeClass', "Long",
+	'CloseRange', 8,
+	'CloseRangeFactor', 85,
+	'BulletDropRange', 17,
+	'Grouping', 58,
+	'WeaponResource', 10000,
+}),
+}),
 			PlaceObj('ModItemFolder', {
 				'name', "JAZZ - Firearm - MG-GPMG",
 			}, {
@@ -32227,7 +33363,161 @@ PlaceObj('WeaponComponentSlot', {
 					'Grouping', 40,
 					'WeaponResource', 9000,
 				}),
-				}),
+
+PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"MG3",'Group',"JAZZ - Firearm - MG-GPMG",
+	'comment', "Tier 2-4",
+	'ModifyRightHandGrip', true,
+	'fxClass', "M60E4",
+	'object_class', "MachineGun",
+	'ScrapParts', 16,
+	'RepairCost', 7,
+	'Reliability', 85,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/MG3.png",
+	'DisplayName', T(890000000044104,"MG3"),
+	'DisplayNamePlural', T(890000000044104,"MG3"),
+	'Description', T(890000000044105,"Единый пулемёт под 7,62×51 мм. Высокий темп огня, лента на 50 патронов и штатные сошки. Открытый прицел."),
+	'LargeItem', 1,
+	'Cumbersome', 1,
+	'UnitStat', "Marksmanship",
+	'Cost', 26000,
+	'CanAppearInShop', true,
+	'Tier', 3,
+	'MaxStock', 1,
+	'RestockWeight', 20,
+	'CategoryPair', "MachineGuns",
+	'Caliber', "JAZZ_Caliber_762x51",
+	'Damage', 35,
+	'ObjDamageMod', 80,
+	'AimAccuracy', 11,
+	'MagazineSize', 50,
+	'WeaponRange', 56,
+	'OverwatchAngle', 600,
+	'Noise', 70,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_MG3",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'Modifiable', false,
+			'AvailableComponents', {
+				"JAZZ_MG3_Magazine",
+			},
+			'DefaultComponent', "JAZZ_MG3_Magazine",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Bipod",
+			'Modifiable', false,
+			'AvailableComponents', {
+				"JAZZ_MGFour_Bipod",
+			},
+			'DefaultComponent', "JAZZ_MGFour_Bipod",
+		}),
+	},
+	'HolsterSlot', "Shoulder",
+	'PreparedAttackType', "Machine Gun",
+	'AvailableAttacks', {
+		"MGBurstFire",
+		"JAZZ_MGSuppressionFire",
+	},
+	'ShootAP', 8000,
+	'ReloadAP', 9000,
+	'Recoil', 26,
+	'BurstShots', 6,
+	'AutoShots', 0,
+	'WeaponMass', 115,
+	'CyclicRPM', 1200,
+	'WeaponSizeClass', "Long",
+	'CloseRange', 8,
+	'CloseRangeFactor', 85,
+	'BulletDropRange', 18,
+	'Grouping', 40,
+	'WeaponResource', 10000,
+}),
+PlaceObj('ModItemInventoryItemCompositeDef',{'Id',"MG5",'Group',"JAZZ - Firearm - MG-GPMG",
+	'comment', "Tier 3-3",
+	'ModifyRightHandGrip', true,
+	'fxClass', "M60E4",
+	'object_class', "MachineGun",
+	'ScrapParts', 16,
+	'RepairCost', 7,
+	'Reliability', 92,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/MG5.png",
+	'DisplayName', T(890000000044112,"MG5"),
+	'DisplayNamePlural', T(890000000044112,"MG5"),
+	'Description', T(890000000044113,"Единый пулемёт под 7,62×51 мм с лентой на 100 патронов, передней рукояткой и сошками. На верхнее крепление устанавливается оптический прицел."),
+	'LargeItem', 1,
+	'Cumbersome', 1,
+	'UnitStat', "Marksmanship",
+	'Cost', 54000,
+	'CanAppearInShop', true,
+	'Tier', 4,
+	'MaxStock', 1,
+	'RestockWeight', 12,
+	'CategoryPair', "MachineGuns",
+	'Caliber', "JAZZ_Caliber_762x51",
+	'Damage', 35,
+	'ObjDamageMod', 80,
+	'AimAccuracy', 14,
+	'MagazineSize', 100,
+	'WeaponRange', 58,
+	'OverwatchAngle', 600,
+	'Noise', 64,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_MG5",
+	'ComponentSlots', {
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Magazine",
+			'Modifiable', false,
+			'AvailableComponents', {
+				"JAZZ_MG5_Magazine",
+			},
+			'DefaultComponent', "JAZZ_MG5_Magazine",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Bipod",
+			'Modifiable', false,
+			'AvailableComponents', {
+				"JAZZ_MGFour_Bipod",
+			},
+			'DefaultComponent', "JAZZ_MGFour_Bipod",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Under",
+			'Modifiable', false,
+			'AvailableComponents', {
+				"JAZZ_MGFour_Grip",
+			},
+			'DefaultComponent', "JAZZ_MGFour_Grip",
+		}),
+		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Scope",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_MG5_Scope",
+			},
+		}),
+	},
+	'HolsterSlot', "Shoulder",
+	'PreparedAttackType', "Machine Gun",
+	'AvailableAttacks', {
+		"MGBurstFire",
+		"JAZZ_MGSuppressionFire",
+	},
+	'ShootAP', 8000,
+	'ReloadAP', 9000,
+	'Recoil', 20,
+	'BurstShots', 4,
+	'AutoShots', 0,
+	'WeaponMass', 116,
+	'CyclicRPM', 800,
+	'WeaponSizeClass', "Long",
+	'CloseRange', 8,
+	'CloseRangeFactor', 85,
+	'BulletDropRange', 18,
+	'Grouping', 50,
+	'WeaponResource', 11000,
+}),
+}),
 			PlaceObj('ModItemFolder', {
 				'name', "JAZZ - Firearm - MG-HMG",
 			}, {
@@ -32486,7 +33776,7 @@ PlaceObj('WeaponComponentSlot', {
 							},
 							'DefaultComponent', "JAZZ_StockNormal",
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -32516,104 +33806,100 @@ PlaceObj('WeaponComponentSlot', {
 					'Grouping', 145,
 					'WeaponResource', 1800,
 				}),
-				PlaceObj('ModItemInventoryItemCompositeDef', {
-					'Group', "JAZZ - Firearm - Shotguns",
-					'Id', "R870",
-					'comment', "Tier 2-2",
-					'object_class', "Shotgun",
-					'ScrapParts', 10,
-					'RepairCost', 9,
-					'Reliability', 85,
-					'Icon', "Mod/e6L4ECj/WeaponIcons/R870.png",
-					'DisplayName', T(228456778686, --[[ModItemInventoryItemCompositeDef R870 DisplayName]] "R870"),
-					'DisplayNamePlural', T(259673733542, --[[ModItemInventoryItemCompositeDef R870 DisplayNamePlural]] "R870"),
-					'Description', T(273443322486, --[[ModItemInventoryItemCompositeDef R870 Description]] 'Классическое "американское" помповое гладкоствольное ружье в охотничьей комплектации с подствольным магазином, вмещающим достаточно маленьких и злых патронов 12 калибра. Охота? Самооборона? Массовые беспорядки? Возьмите Рем, он был для этого сделан.'),
-					'AdditionalHint', T(119486433731, --[[ModItemInventoryItemCompositeDef R870 AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Дробовик \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Надежный  \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Хороший бой"),
-					'LargeItem', 1,
-					'UnitStat', "Marksmanship",
-					'Cost', 3300,
-					'CanAppearInShop', true,
-					'Tier', 2,
-					'RestockWeight', 95,
-					'CategoryPair', "Shotguns",
-					'Caliber', "JAZZ_Caliber_12gauge",
-					'Damage', 4,
-					'ObjDamageMod', 50,
-					'AimAccuracy', 8,
-					'CritChanceScaled', 20,
-					'MagazineSize', 6,
-					'WeaponRange', 22,
-					'PointBlankBonus', 1,
-					'OverwatchAngle', 1440,
-					'BuckshotConeAngle', 120,
-					'BuckshotFalloffDamage', 15,
-					'Noise', 37,
-					'HandSlot', "TwoHanded",
-					'Entity', "R870",
-					'ComponentSlots', {
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Scope",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Reflex_Aimpoint5000",
-								"JAZZ_Reflex_Closed",
-								"JAZZ_Reflex_Open",
-								"JAZZ_Reflex_Eotech",
-								"JAZZ_Reflex_M68",
-								"JAZZ_CombatScope_2x",
-								"JAZZ_CombatScope_ACOG",
-								"JAZZ_NightScope",
-								"JAZZ_Scope_6x",
-								"JAZZ_Scope_12x",
-								"JAZZ_Scope_Scout",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Side",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_Flashlight",
-								"JAZZ_FlashlightOff",
-								"JAZZ_LaserDot",
-							},
-						}),
-						PlaceObj('WeaponComponentSlot', {
-							'SlotType', "Side2",
-							'CanBeEmpty', true,
-							'AvailableComponents', {
-								"JAZZ_SpeedLoader",
-							},
-						}),
-					
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Rail",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Rail_R870",
-			},
-		}),
+				PlaceObj("ModItemInventoryItemCompositeDef",{"Id","R870",	'comment', "Tier 2-2",
+	'object_class', "Shotgun",
+	'ScrapParts', 10,
+	'RepairCost', 9,
+	'Reliability', 85,
+	'Icon', "Mod/e6L4ECj/WeaponIcons/R870_Normal_Stock.png",
+	'DisplayName', T(228456778686, --[[ModItemInventoryItemCompositeDef R870 DisplayName]] "R870"),
+	'DisplayNamePlural', T(259673733542, --[[ModItemInventoryItemCompositeDef R870 DisplayNamePlural]] "R870"),
+	'Description', T(273443322486, --[[ModItemInventoryItemCompositeDef R870 Description]] 'Классическое "американское" помповое гладкоствольное ружье в охотничьей комплектации с подствольным магазином, вмещающим достаточно маленьких и злых патронов 12 калибра. Охота? Самооборона? Массовые беспорядки? Возьмите Рем, он был для этого сделан.'),
+	'AdditionalHint', T(119486433731, --[[ModItemInventoryItemCompositeDef R870 AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Дробовик \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Надежный  \n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Хороший бой"),
+	'LargeItem', 1,
+	'UnitStat', "Marksmanship",
+	'Cost', 3300,
+	'CanAppearInShop', true,
+	'Tier', 2,
+	'RestockWeight', 95,
+	'CategoryPair', "Shotguns",
+	'Caliber', "JAZZ_Caliber_12gauge",
+	'Damage', 4,
+	'ObjDamageMod', 50,
+	'AimAccuracy', 8,
+	'CritChanceScaled', 20,
+	'MagazineSize', 6,
+	'WeaponRange', 22,
+	'PointBlankBonus', 1,
+	'OverwatchAngle', 1440,
+	'BuckshotConeAngle', 120,
+	'BuckshotFalloffDamage', 15,
+	'Noise', 37,
+	'HandSlot', "TwoHanded",
+	'Entity', "JAZZ_R870_Body",
+	'ComponentSlots', {PlaceObj('WeaponComponentSlot', {
+	'SlotType', "Conversion",
+	'CanBeEmpty', true,
+	'AvailableComponents', {
+		"JAZZ_R870_TacticalKit",
+	},
+}),
+PlaceObj('WeaponComponentSlot', {
+	'SlotType', "Barrel",
+	'AvailableComponents', {
+		"JAZZ_R870_Barrel",
+		"JAZZ_R870_BarrelShort",
+	},
+	'DefaultComponent', "JAZZ_R870_Barrel",
+}),
+PlaceObj('WeaponComponentSlot', {
+	'SlotType', "Stock",
+	'AvailableComponents', {
+		"JAZZ_R870_Stock",
+		"JAZZ_R870_PistolStock",
+	},
+	'DefaultComponent', "JAZZ_R870_Stock",
+}),
+PlaceObj('WeaponComponentSlot', {
+	'SlotType', "Handguard",
+	'Modifiable', false,
+	'AvailableComponents', {
+		"JAZZ_R870_Handguard",
+	},
+	'DefaultComponent', "JAZZ_R870_Handguard",
+}),
+PlaceObj('WeaponComponentSlot', {
+	'SlotType', "Scope",
+	'CanBeEmpty', true,
+	'AvailableComponents', {
+		"JAZZ_Reflex_Closed",
+		"JAZZ_Reflex_Eotech",
+		"JAZZ_Reflex_M68",
+		"JAZZ_CombatScope_2x",
+	},
+}),
 },
-					'HolsterSlot', "Shoulder",
-					'ModifyRightHandGrip', true,
-					'AvailableAttacks', {
-						"Buckshot",
-						"JAZZ_JokerShot",
-						"JAZZ_MobileShotgun",
-					},
-					'ShootAP', 6000,
-					'ReloadAP', 7000,
-					'Recoil', 25,
-					'ReloadStyle', "Tube",
-					'BurstShots', 0,
-					'AutoShots', 0,
-					'WeaponMass', 36,
-					'CloseRange', 5,
-					'CloseRangeFactor', 90,
-					'BulletDropRange', 9,
-					'Grouping', 150,
-					'BaseJamChance', -10,
-					'WeaponResource', 1400,
-				}),
+	'HolsterSlot', "Shoulder",
+	'ModifyRightHandGrip', true,
+	'AvailableAttacks', {
+		"Buckshot",
+		"JAZZ_JokerShot",
+		"JAZZ_MobileShotgun",
+	},
+	'ShootAP', 6000,
+	'ReloadAP', 7000,
+	'Recoil', 25,
+	'ReloadStyle', "Tube",
+	'BurstShots', 0,
+	'AutoShots', 0,
+	'WeaponMass', 36,
+	'CloseRange', 5,
+	'CloseRangeFactor', 90,
+	'BulletDropRange', 9,
+	'Grouping', 150,
+	'BaseJamChance', -10,
+	'WeaponResource', 1400,
+}),
 				PlaceObj('ModItemInventoryItemCompositeDef', {
 					'Group', "JAZZ - Firearm - Shotguns",
 					'Id', "Stoeger",
@@ -32672,7 +33958,30 @@ PlaceObj('WeaponComponentSlot', {
 					'BaseJamChance', -100,
 					'WeaponResource', 3000,
 				}),
-				}),
+
+PlaceObj("ModItemFolder",{"name","Shotguns - imported"},{PlaceObj("ModItemInventoryItemCompositeDef",{"Id","KS23","Group","JAZZ - Firearm - Shotgun","object_class","Shotgun","Entity","JAZZ_KS23","Icon","Mod/e6L4ECj/WeaponIcons/KS23.png","DisplayName",T(890000000047107,"КС-23"),"DisplayNamePlural",T(890000000047107,"КС-23"),"Description",T(890000000047108,"КС-23. Собственный боезапас 23 мм."),"Caliber","JAZZ_Caliber_23mm","Damage",7,"MagazineSize",4,"ComponentSlots",{},"Reliability",85,"Repairable",true,"LargeItem",1,"UnitStat","Marksmanship","HandSlot","TwoHanded","HolsterSlot","Shoulder","ShootAP",7000,"ReloadAP",9000,"WeaponRange",24,"Noise",37,"Cost",9500,"Tier",3,"RestockWeight",35,"MaxStock",1,"CanAppearInShop",true,"CategoryPair","Shotguns","fxClass","R870","ModifyRightHandGrip",true,"AvailableAttacks",{"Buckshot","JAZZ_JokerShot","JAZZ_MobileShotgun"},"AimAccuracy",8,"CritChanceScaled",20,"ObjDamageMod",50,"PointBlankBonus",1,"OverwatchAngle",1440,"BuckshotConeAngle",120,"BuckshotFalloffDamage",15,"Recoil",28,"ReloadStyle","Tube","BurstShots",0,"AutoShots",0,"WeaponMass",38,"CloseRange",5,"CloseRangeFactor",90,"BulletDropRange",9,"Grouping",150,"BaseJamChance",-10,"WeaponResource",1400}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","Mossberg500","Group","JAZZ - Firearm - Shotgun","object_class","Shotgun","Entity","JAZZ_Mossberg500","Icon","Mod/e6L4ECj/WeaponIcons/Mossberg500.png","DisplayName",T(890000000047109,"Mossberg 500 Cruiser"),"DisplayNamePlural",T(890000000047109,"Mossberg 500 Cruiser"),"Description",T(890000000047110,"Mossberg 500 Cruiser. Дробовик 12-го калибра."),"Caliber","JAZZ_Caliber_12gauge","Damage",4,"MagazineSize",6,"ComponentSlots",{},"Reliability",85,"Repairable",true,"LargeItem",1,"UnitStat","Marksmanship","HandSlot","TwoHanded","HolsterSlot","Shoulder","ShootAP",6000,"ReloadAP",7000,"WeaponRange",18,"Noise",37,"Cost",4300,"Tier",2,"RestockWeight",65,"MaxStock",1,"CanAppearInShop",true,"CategoryPair","Shotguns","fxClass","R870","ModifyRightHandGrip",true,"AvailableAttacks",{"Buckshot","JAZZ_JokerShot","JAZZ_MobileShotgun"},"AimAccuracy",8,"CritChanceScaled",20,"ObjDamageMod",50,"PointBlankBonus",1,"OverwatchAngle",1440,"BuckshotConeAngle",120,"BuckshotFalloffDamage",15,"Recoil",29,"ReloadStyle","Tube","BurstShots",0,"AutoShots",0,"WeaponMass",36,"CloseRange",5,"CloseRangeFactor",90,"BulletDropRange",9,"Grouping",150,"BaseJamChance",-10,"WeaponResource",1400}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","Saiga12","Group","JAZZ - Firearm - Shotgun","object_class","Shotgun","Entity","JAZZ_Saiga12","Icon","Mod/e6L4ECj/WeaponIcons/Saiga12.png","DisplayName",T(890000000047111,"Сайга-12"),"DisplayNamePlural",T(890000000047111,"Сайга-12"),"Description",T(890000000047112,"Сайга-12. Дробовик 12-го калибра."),"Caliber","JAZZ_Caliber_12gauge","Damage",4,"MagazineSize",8,"ComponentSlots",{PlaceObj('WeaponComponentSlot', {
+	'SlotType', "Magazine",
+	'Modifiable', false,
+	'AvailableComponents', {
+		"JAZZ_MagNormal",
+	},
+	'DefaultComponent', "JAZZ_MagNormal",
+}),
+PlaceObj('WeaponComponentSlot', {
+	'SlotType', "Scope",
+	'CanBeEmpty', true,
+	'AvailableComponents', {
+		"JAZZ_Reflex_Closed",
+		"JAZZ_Reflex_Eotech",
+		"JAZZ_Reflex_M68",
+		"JAZZ_CombatScope_2x",
+	},
+}),
+},"Reliability",85,"Repairable",true,"LargeItem",1,"UnitStat","Marksmanship","HandSlot","TwoHanded","HolsterSlot","Shoulder","ShootAP",5000,"ReloadAP",5000,"WeaponRange",22,"Noise",37,"Cost",12500,"Tier",3,"RestockWeight",35,"MaxStock",1,"CanAppearInShop",true,"CategoryPair","Shotguns","fxClass","R870","ModifyRightHandGrip",true,"AvailableAttacks",{"Buckshot","JAZZ_JokerShot","JAZZ_MobileShotgun"},"AimAccuracy",8,"CritChanceScaled",20,"ObjDamageMod",50,"PointBlankBonus",1,"OverwatchAngle",1440,"BuckshotConeAngle",120,"BuckshotFalloffDamage",15,"Recoil",24,"ReloadStyle","Magazine","BurstShots",0,"AutoShots",0,"WeaponMass",36,"CloseRange",5,"CloseRangeFactor",90,"BulletDropRange",9,"Grouping",150,"BaseJamChance",-10,"WeaponResource",1400}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","Winchester1887","Group","JAZZ - Firearm - Shotgun","object_class","Shotgun","Entity","JAZZ_Winchester1887","Icon","Mod/e6L4ECj/WeaponIcons/Winchester1887.png","DisplayName",T(890000000047113,"Winchester Model 1887"),"DisplayNamePlural",T(890000000047113,"Winchester Model 1887"),"Description",T(890000000047114,"Winchester Model 1887. Дробовик 12-го калибра."),"Caliber","JAZZ_Caliber_12gauge","Damage",4,"MagazineSize",5,"ComponentSlots",{},"Reliability",85,"Repairable",true,"LargeItem",1,"UnitStat","Marksmanship","HandSlot","TwoHanded","HolsterSlot","Shoulder","ShootAP",6000,"ReloadAP",8000,"WeaponRange",21,"Noise",37,"Cost",6500,"Tier",2,"RestockWeight",0,"MaxStock",1,"CanAppearInShop",false,"CategoryPair","Shotguns","fxClass","R870","ModifyRightHandGrip",true,"AvailableAttacks",{"Buckshot","JAZZ_JokerShot","JAZZ_MobileShotgun"},"AimAccuracy",8,"CritChanceScaled",20,"ObjDamageMod",50,"PointBlankBonus",1,"OverwatchAngle",1440,"BuckshotConeAngle",120,"BuckshotFalloffDamage",15,"Recoil",28,"ReloadStyle","Tube","BurstShots",0,"AutoShots",0,"WeaponMass",36,"CloseRange",5,"CloseRangeFactor",90,"BulletDropRange",9,"Grouping",150,"BaseJamChance",-10,"WeaponResource",1400})}),
+}),
 			PlaceObj('ModItemFolder', {
 				'name', "JAZZ - Firearm - Shotguns-Auto",
 			}, {
@@ -33138,7 +34447,7 @@ PlaceObj('WeaponComponentSlot', {
 								"JAZZ_Compensator",
 							},
 						}),
-					
+
 		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Rail",
 			'CanBeEmpty', true,
@@ -33409,45 +34718,48 @@ PlaceObj('WeaponComponentSlot', {
 					'BackfireRange', 2,
 					'BackfireDamage', 8,
 				}),
-				PlaceObj('ModItemInventoryItemCompositeDef', {
-					'Group', "JAZZ - Firearm - Heavy",
-					'Id', "M72LAW",
-					'object_class', "RocketLauncher",
-					'ScrapParts', 16,
-					'Repairable', false,
-					'Reliability', 98,
-					'Caliber', "JAZZ_Caliber_Warhead",
-					'Entity', "M72LAW2",
-					'DisplayName', T(162495707543, --[[ModItemInventoryItemCompositeDef M72LAW DisplayName]] "M72 LAW"),
-					'DisplayNamePlural', T(290561693953, --[[ModItemInventoryItemCompositeDef M72LAW DisplayNamePlural]] "M72 LAW"),
-					'Description', T(152357941079, --[[ModItemInventoryItemCompositeDef M72LAW Description]] "Одноразовый реактивный гранатомет с одним встроенным выстрелом. После пуска труба выбрасывается на землю."),
-					'AdditionalHint', T(980300816631, --[[ModItemInventoryItemCompositeDef M72LAW AdditionalHint]] "<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Одноразовый: не перезаряжается\n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> После выстрела пустая труба падает на землю\n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Выстреливает снаряд по прямой; опасная зона за спиной стрелка\n<image UI/Conversation/T_Dialogue_IconBackgroundCircle.tga 400 130 128 120> Вероятность неудачи растет с увеличением расстояния"),
-					'LargeItem', 1,
-					'Cumbersome', 1,
-					'UnitStat', "Mechanical",
-					'Valuable', 1,
-					'Cost', 9000,
-					'CanAppearInShop', true,
-					'Tier', 3,
-					'MaxStock', 1,
-					'RestockWeight', 45,
-					'CategoryPair', "HeavyWeapons",
-					'ObjDamageMod', 600,
-					'CritChanceScaled', 0,
-					'PenetrationClass', 2,
-					'WeaponRange', 45,
-					'Noise', 30,
-					'HandSlot', "TwoHanded",
-					'fxClass', "RPG7",
-					'HolsterSlot', "Shoulder",
-					'PreparedAttackType', "None",
-					'ShootAP', 9000,
-					'BackfireRange', 2,
-					'BackfireDamage', 8,
-					'DisposableLauncher', true,
-					'EmbeddedOrdnance', "Warhead_Frag",
-				}),
-				}),
+				PlaceObj("ModItemInventoryItemCompositeDef",{"Id","M72LAW","Group","JAZZ - Firearm - Heavy","object_class","RocketLauncher","Entity","JAZZ_M72LAW","Icon","Mod/e6L4ECj/WeaponIcons/M72LAW.png","DisplayName",T(890000000046121,"M72 LAW"),"DisplayNamePlural",T(890000000046121,"M72 LAW"),"Description",T(890000000046122,"M72 LAW: 66 мм LAW. Одноразовая труба со встроенным зарядом."),"Caliber","JAZZ_Caliber_M72LAW","MagazineSize",1,"ComponentSlots",{},"Reliability",90,"Repairable",false,"LargeItem",1,"Cumbersome",1,"UnitStat","Explosives","HandSlot","TwoHanded","HolsterSlot","Shoulder","PreparedAttackType","None","ShootAP",9000,"ReloadAP",7000,"WeaponRange",45,"Noise",70,"Cost",9000,"Tier",3,"RestockWeight",45,"MaxStock",1,"CanAppearInShop",true,"CategoryPair","HeavyWeapons","fxClass","RPG7","BackfireRange",2,"BackfireDamage",8,"DisposableLauncher",true,"ModifyRightHandGrip",true,"EmbeddedOrdnance","JAZZ_AMMO_M72LAW"}),
+
+PlaceObj("ModItemFolder",{"name","Launchers - imported"},{PlaceObj("ModItemInventoryItemCompositeDef",{"Id","CarlGustafM2","Group","JAZZ - Firearm - Heavy","object_class","RocketLauncher","Entity","JAZZ_CarlGustafM2","Icon","Mod/e6L4ECj/WeaponIcons/CarlGustafM2.png","DisplayName",T(890000000046104,"Карл Густав M2"),"DisplayNamePlural",T(890000000046104,"Карл Густав M2"),"Description",T(890000000046105,"Карл Густав M2: 84 мм M2. Использует совместимые выстрелы; перезаряжается."),"Caliber","JAZZ_Caliber_CarlGustafM2","MagazineSize",1,"ComponentSlots",{},"Reliability",90,"Repairable",true,"LargeItem",1,"Cumbersome",1,"UnitStat","Explosives","HandSlot","TwoHanded","HolsterSlot","Shoulder","PreparedAttackType","None","ShootAP",9000,"ReloadAP",7000,"WeaponRange",48,"Noise",70,"Cost",22000,"Tier",3,"RestockWeight",25,"MaxStock",1,"CanAppearInShop",true,"CategoryPair","HeavyWeapons","fxClass","RPG7","BackfireRange",2,"BackfireDamage",8,"DisposableLauncher",false,"ModifyRightHandGrip",true}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","GM94","Group","JAZZ - Firearm - Heavy","object_class","GrenadeLauncher","Entity","JAZZ_GM94","Icon","Mod/e6L4ECj/WeaponIcons/GM94.png","DisplayName",T(890000000046109,"ГМ-94"),"DisplayNamePlural",T(890000000046109,"ГМ-94"),"Description",T(890000000046110,"ГМ-94: 43 мм ГМ-94. Использует совместимые выстрелы; перезаряжается."),"Caliber","JAZZ_Caliber_GM94","MagazineSize",3,"ComponentSlots",{},"Reliability",90,"Repairable",true,"LargeItem",1,"Cumbersome",1,"UnitStat","Explosives","HandSlot","TwoHanded","HolsterSlot","Shoulder","PreparedAttackType","None","ShootAP",7000,"ReloadAP",10000,"WeaponRange",35,"Noise",70,"Cost",27000,"Tier",4,"RestockWeight",15,"MaxStock",1,"CanAppearInShop",true,"CategoryPair","HeavyWeapons","fxClass","M79","BackfireRange",0,"BackfireDamage",8,"DisposableLauncher",false,"ModifyRightHandGrip",true}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","HK69A1","Group","JAZZ - Firearm - Heavy","object_class","GrenadeLauncher","Entity","JAZZ_HK69A1","Icon","Mod/e6L4ECj/WeaponIcons/HK69A1.png","DisplayName",T(890000000046111,"HK69A1"),"DisplayNamePlural",T(890000000046111,"HK69A1"),"Description",T(890000000046112,"HK69A1: 40 мм. Использует совместимые выстрелы; перезаряжается."),"Caliber","JAZZ_Caliber_40mmGrenade","MagazineSize",1,"ComponentSlots",{},"Reliability",90,"Repairable",true,"LargeItem",1,"Cumbersome",1,"UnitStat","Explosives","HandSlot","TwoHanded","HolsterSlot","Shoulder","PreparedAttackType","None","ShootAP",7000,"ReloadAP",7000,"WeaponRange",40,"Noise",70,"Cost",8500,"Tier",2,"RestockWeight",35,"MaxStock",1,"CanAppearInShop",true,"CategoryPair","HeavyWeapons","fxClass","M79","BackfireRange",0,"BackfireDamage",8,"DisposableLauncher",false,"ModifyRightHandGrip",true}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","M1A1Bazooka","Group","JAZZ - Firearm - Heavy","object_class","RocketLauncher","Entity","JAZZ_M1A1Bazooka","Icon","Mod/e6L4ECj/WeaponIcons/M1A1Bazooka.png","DisplayName",T(890000000046116,"M1A1 Bazooka"),"DisplayNamePlural",T(890000000046116,"M1A1 Bazooka"),"Description",T(890000000046117,"M1A1 Bazooka: 60 мм M1A1. Использует совместимые выстрелы; перезаряжается."),"Caliber","JAZZ_Caliber_M1A1Bazooka","MagazineSize",1,"ComponentSlots",{},"Reliability",90,"Repairable",true,"LargeItem",1,"Cumbersome",1,"UnitStat","Explosives","HandSlot","TwoHanded","HolsterSlot","Shoulder","PreparedAttackType","None","ShootAP",9000,"ReloadAP",7000,"WeaponRange",38,"Noise",70,"Cost",9000,"Tier",2,"RestockWeight",0,"MaxStock",1,"CanAppearInShop",false,"CategoryPair","HeavyWeapons","fxClass","RPG7","BackfireRange",2,"BackfireDamage",8,"DisposableLauncher",false,"ModifyRightHandGrip",true}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","M202FLASH","Group","JAZZ - Firearm - Heavy","object_class","RocketLauncher","Entity","JAZZ_M202FLASH","Icon","Mod/e6L4ECj/WeaponIcons/M202FLASH.png","DisplayName",T(890000000046126,"M202 FLASH"),"DisplayNamePlural",T(890000000046126,"M202 FLASH"),"Description",T(890000000046127,"M202 FLASH: 66 мм FLASH. Зажигательная пусковая установка. Собственный боезапас; поджигает цели и землю."),"Caliber","JAZZ_Caliber_M202FLASH","MagazineSize",4,"ComponentSlots",{},"Reliability",90,"Repairable",true,"LargeItem",1,"Cumbersome",1,"UnitStat","Explosives","HandSlot","TwoHanded","HolsterSlot","Shoulder","PreparedAttackType","None","ShootAP",9000,"ReloadAP",10000,"WeaponRange",30,"Noise",40,"Cost",32000,"Tier",4,"RestockWeight",10,"MaxStock",1,"CanAppearInShop",true,"CategoryPair","HeavyWeapons","fxClass","RPG7","BackfireRange",2,"BackfireDamage",8,"DisposableLauncher",false,"ModifyRightHandGrip",true}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","Panzerfaust3","Group","JAZZ - Firearm - Heavy","object_class","RocketLauncher","Entity","JAZZ_Panzerfaust3","Icon","Mod/e6L4ECj/WeaponIcons/Panzerfaust3.png","DisplayName",T(890000000046131,"Panzerfaust 3"),"DisplayNamePlural",T(890000000046131,"Panzerfaust 3"),"Description",T(890000000046132,"Panzerfaust 3: Выстрел Pzf 3. Использует совместимые выстрелы; перезаряжается."),"Caliber","JAZZ_Caliber_Panzerfaust3","MagazineSize",1,"ComponentSlots",{},"Reliability",90,"Repairable",true,"LargeItem",1,"Cumbersome",1,"UnitStat","Explosives","HandSlot","TwoHanded","HolsterSlot","Shoulder","PreparedAttackType","None","ShootAP",9000,"ReloadAP",7000,"WeaponRange",45,"Noise",70,"Cost",26000,"Tier",4,"RestockWeight",15,"MaxStock",1,"CanAppearInShop",true,"CategoryPair","HeavyWeapons","fxClass","RPG7","BackfireRange",2,"BackfireDamage",8,"DisposableLauncher",false,"ModifyRightHandGrip",true}),
+PlaceObj("ModItemInventoryItemCompositeDef",{"Id","RPG22","Group","JAZZ - Firearm - Heavy","object_class","RocketLauncher","Entity","JAZZ_RPG22","Icon","Mod/e6L4ECj/WeaponIcons/RPG22.png","DisplayName",T(890000000046136,"РПГ-22"),"DisplayNamePlural",T(890000000046136,"РПГ-22"),"Description",T(890000000046137,"РПГ-22: 72,5 мм РПГ-22. Одноразовая труба со встроенным зарядом."),"Caliber","JAZZ_Caliber_RPG22","MagazineSize",1,"ComponentSlots",{},"Reliability",90,"Repairable",false,"LargeItem",1,"Cumbersome",1,"UnitStat","Explosives","HandSlot","TwoHanded","HolsterSlot","Shoulder","PreparedAttackType","None","ShootAP",9000,"ReloadAP",7000,"WeaponRange",38,"Noise",70,"Cost",7500,"Tier",3,"RestockWeight",30,"MaxStock",1,"CanAppearInShop",true,"CategoryPair","HeavyWeapons","fxClass","RPG7","BackfireRange",2,"BackfireDamage",8,"DisposableLauncher",true,"ModifyRightHandGrip",true,"EmbeddedOrdnance","JAZZ_AMMO_RPG22"})}),
+
+PlaceObj("ModItemFolder",{"name","GP-25 subweapon"},{PlaceObj("ModItemInventoryItemCompositeDef",{"Id","JAZZ_GP25_Launcher",	'object_class', "GrenadeLauncher",
+	'Reliability', 98,
+	'MinMishapChance', -6,
+	'MaxMishapChance', 45,
+	'MinMishapRange', 1,
+	'MaxMishapRange', 6,
+	'Caliber', "JAZZ_Caliber_GP25",
+	'Icon', "UI/Icons/Upgrades/m16_grenade_launcher",
+	'DisplayName', T(204366158384, --[[ModItemInventoryItemCompositeDef JAZZ_GP25_Launcher DisplayName]] "Underslung Launcher"),
+	'DisplayNamePlural', T(668594626073, --[[ModItemInventoryItemCompositeDef JAZZ_GP25_Launcher DisplayNamePlural]] "Underslung Launchers"),
+	'LargeItem', 1,
+	'UnitStat', "Explosives",
+	'Valuable', 1,
+	'Cost', 5000,
+	'CanAppearInShop', false,
+	'RestockWeight', 0,
+	'MagazineSize', 1,
+	'CategoryPair', "HeavyWeapons",
+	'ObjDamageMod', 25,
+	'CritChanceScaled', 0,
+	'WeaponRange', 40,
+	'Noise', 30,
+	'HandSlot', "TwoHanded",
+	'fxClass', "MGL",
+	'PreparedAttackType', "None",
+	'AvailableAttacks', {
+		"GrenadeLauncherFire",
+	},
+	'ShootAP', 8000,
+	'ReloadAP', 8000,
+})}),
+}),
 			PlaceObj('ModItemFolder', {
 				'name', "Grenades",
 			}, {
@@ -34750,7 +36062,7 @@ PlaceObj('WeaponComponentVisual', {
 					PlaceObj('ModItemWeaponComponent', {
 						Cost = 2,
 						DisplayName = T(990002718, --[[ModItemWeaponComponent JAZZ_Scope_M21_ART DisplayName]] "ART / Leatherwood"),
-						Icon = "UI/Icons/Upgrades/scope_long",
+						Icon = "Mod/e6L4ECj/WeaponComponents/Optics/JAZZ_Scope_M21_ART.png",
 						ModificationDifficulty = -25,
 						Slot = "Scope",
 						Visuals = {
@@ -35172,6 +36484,7 @@ PlaceObj('WeaponComponentVisual', {
 					},
 					Slot = "Under",
 					Visuals = {
+PlaceObj('WeaponComponentVisual', {ApplyTo="SCAR",Entity="WeaponAttA_BipodM24",Slot="Bipod",param_bindings=false}),
 						PlaceObj('WeaponComponentVisual', {
 							ApplyTo = "AK74M",
 							Entity = "WeaponAttA_BipodAK47",
@@ -36314,7 +37627,137 @@ PlaceObj('WeaponComponentVisual', {
 					group = "Default",
 					id = "LaserMark",
 				}),
-				}),
+
+PlaceObj('ModItemWeaponComponentEffect', { id="JAZZ_AEK_762Caliber", group="Caliber", CaliberChange="JAZZ_Caliber_762x39", Description=T(890000000032105, "Калибр 7,62×39 мм") }),
+PlaceObj('ModItemWeaponComponentEffect', { id="JAZZ_AEK_Damage", group="Stats", StatToModify="Damage", ModificationType="Add", Description=T(890000000032106, "Урон +4"), Parameters={PlaceObj('PresetParamNumber', {'Name',"AEKDelta",'Value',4,'Tag',"<AEKDelta>"})} }),
+PlaceObj('ModItemWeaponComponentEffect', { id="JAZZ_AEK_WeaponRange", group="Stats", StatToModify="WeaponRange", ModificationType="Add", Description=T(890000000032107, "Дальность −8"), Parameters={PlaceObj('PresetParamNumber', {'Name',"AEKDelta",'Value',-8,'Tag',"<AEKDelta>"})} }),
+PlaceObj('ModItemWeaponComponentEffect', { id="JAZZ_AEK_Recoil", group="Stats", StatToModify="Recoil", ModificationType="Add", Description=T(890000000032108, "Отдача +4"), Parameters={PlaceObj('PresetParamNumber', {'Name',"AEKDelta",'Value',4,'Tag',"<AEKDelta>"})} }),
+PlaceObj('ModItemWeaponComponentEffect', { id="JAZZ_AEK_AimAccuracy", group="Stats", StatToModify="AimAccuracy", ModificationType="Add", Description=T(890000000032109, "Точность прицеливания −1"), Parameters={PlaceObj('PresetParamNumber', {'Name',"AEKDelta",'Value',-1,'Tag',"<AEKDelta>"})} }),
+PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_Caliber762",group="Caliber",CaliberChange="JAZZ_Caliber_762x51",Description=T(890000000034101, "Калибр 7,62×51 мм")}),
+PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_H_Damage",group="Stats",StatToModify="Damage",ModificationType="Add",Description=T(890000000034102, "SCAR: Damage +9"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',9,'Tag',"<SCARValue>"})}}),
+PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_H_WeaponRange",group="Stats",StatToModify="WeaponRange",ModificationType="Add",Description=T(890000000034103, "SCAR: WeaponRange +8"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',8,'Tag',"<SCARValue>"})}}),
+PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_H_Recoil",group="Stats",StatToModify="Recoil",ModificationType="Add",Description=T(890000000034104, "SCAR: Recoil +11"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',11,'Tag',"<SCARValue>"})}}),
+PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_H_Grouping",group="Stats",StatToModify="Grouping",ModificationType="Add",Description=T(890000000034105, "SCAR: Grouping -3"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',-3,'Tag',"<SCARValue>"})}}),
+PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_H_CyclicRPM",group="Stats",StatToModify="CyclicRPM",ModificationType="Add",Description=T(890000000034106, "SCAR: CyclicRPM -50"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',-50,'Tag',"<SCARValue>"})}}),
+PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_H_MagazineSize",group="Stats",StatToModify="MagazineSize",ModificationType="Set",Description=T(890000000034107, "SCAR: MagazineSize +20"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',20,'Tag',"<SCARValue>"})}}),
+PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_H_ShootAP",group="Stats",StatToModify="ShootAP",ModificationType="Add",Description=T(890000000034108, "SCAR: ShootAP +1000"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',1000,'Tag',"<SCARValue>"})}}),
+PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_Short_Damage",group="Stats",StatToModify="Damage",ModificationType="Add",Description=T(890000000034113, "SCAR: Damage -1"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',-1,'Tag',"<SCARValue>"})}}),
+PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_Short_WeaponRange",group="Stats",StatToModify="WeaponRange",ModificationType="Add",Description=T(890000000034114, "SCAR: WeaponRange -8"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',-8,'Tag',"<SCARValue>"})}}),
+PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_Short_Recoil",group="Stats",StatToModify="Recoil",ModificationType="Add",Description=T(890000000034115, "SCAR: Recoil +2"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',2,'Tag',"<SCARValue>"})}}),
+PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_Short_Grouping",group="Stats",StatToModify="Grouping",ModificationType="Add",Description=T(890000000034105, "SCAR: Grouping -3"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',-3,'Tag',"<SCARValue>"})}}),
+PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_Long_WeaponRange",group="Stats",StatToModify="WeaponRange",ModificationType="Add",Description=T(890000000034103, "SCAR: WeaponRange +8"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',8,'Tag',"<SCARValue>"})}}),
+PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_Long_Grouping",group="Stats",StatToModify="Grouping",ModificationType="Add",Description=T(890000000034117, "SCAR: Grouping +3"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',3,'Tag',"<SCARValue>"})}}),
+PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_Long_AimAccuracy",group="Stats",StatToModify="AimAccuracy",ModificationType="Add",Description=T(890000000034118, "SCAR: AimAccuracy +1"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',1,'Tag',"<SCARValue>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G36_Short_WeaponRange",group="Stats",StatToModify="WeaponRange",ModificationType="Add",Description=T(890000000035102,"Дальность: -5"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G36Value",'Value',-5,'Tag',"<G36Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G36_Short_Recoil",group="Stats",StatToModify="Recoil",ModificationType="Add",Description=T(890000000035103,"Отдача: +5"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G36Value",'Value',5,'Tag',"<G36Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G36_Short_AimAccuracy",group="Stats",StatToModify="AimAccuracy",ModificationType="Add",Description=T(890000000035104,"Прицеливание: -1"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G36Value",'Value',-1,'Tag',"<G36Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G36_Short_ShootAP",group="Stats",StatToModify="ShootAP",ModificationType="Add",Description=T(890000000035105,"Стоимость атаки, ОД: -1"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G36Value",'Value',-1000,'Tag',"<G36Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G36_Short_WeaponMass",group="Stats",StatToModify="WeaponMass",ModificationType="Add",Description=T(890000000035106,"Масса, кг: -0.6"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G36Value",'Value',-6,'Tag',"<G36Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G36_Short_WeaponResource",group="Stats",StatToModify="WeaponResource",ModificationType="Add",Description=T(890000000035107,"Ресурс: -1300"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G36Value",'Value',-1300,'Tag',"<G36Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G36_Short_Reliability",group="Stats",StatToModify="Reliability",ModificationType="Add",Description=T(890000000035108,"Надёжность: +5"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G36Value",'Value',5,'Tag',"<G36Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G36_Short_Noise",group="Stats",StatToModify="Noise",ModificationType="Add",Description=T(890000000035109,"Шум: +2"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G36Value",'Value',2,'Tag',"<G36Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G36_Short_CloseRange",group="Stats",StatToModify="CloseRange",ModificationType="Add",Description=T(890000000035110,"Ближняя зона: -3"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G36Value",'Value',-3,'Tag',"<G36Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G36_Short_CloseRangeFactor",group="Stats",StatToModify="CloseRangeFactor",ModificationType="Add",Description=T(890000000035111,"Множитель ближней зоны: +5"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G36Value",'Value',5,'Tag',"<G36Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G36_Short_BulletDropRange",group="Stats",StatToModify="BulletDropRange",ModificationType="Add",Description=T(890000000035112,"Настильность: -2"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G36Value",'Value',-2,'Tag',"<G36Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G36_MG_WeaponRange",group="Stats",StatToModify="WeaponRange",ModificationType="Add",Description=T(890000000035114,"Дальность: +4"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G36Value",'Value',4,'Tag',"<G36Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G36_MG_Recoil",group="Stats",StatToModify="Recoil",ModificationType="Add",Description=T(890000000035115,"Отдача: -2"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G36Value",'Value',-2,'Tag',"<G36Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G36_MG_Grouping",group="Stats",StatToModify="Grouping",ModificationType="Add",Description=T(890000000035116,"Кучность: +3"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G36Value",'Value',3,'Tag',"<G36Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G36_MG_ShootAP",group="Stats",StatToModify="ShootAP",ModificationType="Add",Description=T(890000000035117,"Стоимость атаки, ОД: +1"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G36Value",'Value',1000,'Tag',"<G36Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G36_MG_WeaponMass",group="Stats",StatToModify="WeaponMass",ModificationType="Add",Description=T(890000000035118,"Масса, кг: +0.6"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G36Value",'Value',6,'Tag',"<G36Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G36_MG_WeaponResource",group="Stats",StatToModify="WeaponResource",ModificationType="Add",Description=T(890000000035119,"Ресурс: +2200"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G36Value",'Value',2200,'Tag',"<G36Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G36_MG_BurstShots",group="Stats",StatToModify="BurstShots",ModificationType="Add",Description=T(890000000035120,"Короткая очередь: +2"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G36Value",'Value',2,'Tag',"<G36Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G36_MG_AutoShots",group="Stats",StatToModify="AutoShots",ModificationType="Add",Description=T(890000000035121,"Длинная очередь: +4"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G36Value",'Value',4,'Tag',"<G36Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Short_WeaponRange",group="Stats",StatToModify="WeaponRange",ModificationType="Add",Description=T(890000000031102,"Дальность: -16"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',-16,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Short_Recoil",group="Stats",StatToModify="Recoil",ModificationType="Add",Description=T(890000000031103,"Отдача: +6"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',6,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Short_AimAccuracy",group="Stats",StatToModify="AimAccuracy",ModificationType="Add",Description=T(890000000031104,"Прицеливание: +1"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',1,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Short_ShootAP",group="Stats",StatToModify="ShootAP",ModificationType="Add",Description=T(890000000031105,"Стоимость атаки, ОД: -1"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',-1000,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Short_WeaponMass",group="Stats",StatToModify="WeaponMass",ModificationType="Add",Description=T(890000000031106,"Масса, кг: -0.7"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',-7,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Short_WeaponResource",group="Stats",StatToModify="WeaponResource",ModificationType="Add",Description=T(890000000031107,"Ресурс: -1000"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',-1000,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Short_Noise",group="Stats",StatToModify="Noise",ModificationType="Add",Description=T(890000000031108,"Шум: +6"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',6,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Short_Grouping",group="Stats",StatToModify="Grouping",ModificationType="Add",Description=T(890000000031109,"Кучность: -5"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',-5,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Short_CloseRange",group="Stats",StatToModify="CloseRange",ModificationType="Add",Description=T(890000000031110,"Ближняя зона: -5"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',-5,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Short_CloseRangeFactor",group="Stats",StatToModify="CloseRangeFactor",ModificationType="Add",Description=T(890000000031111,"Множитель ближней зоны: +10"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',10,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Short_BulletDropRange",group="Stats",StatToModify="BulletDropRange",ModificationType="Add",Description=T(890000000031112,"Настильность: -5"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',-5,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Sniper_WeaponRange",group="Stats",StatToModify="WeaponRange",ModificationType="Add",Description=T(890000000031114,"Дальность: +4"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',4,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Sniper_Recoil",group="Stats",StatToModify="Recoil",ModificationType="Add",Description=T(890000000031115,"Отдача: -5"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',-5,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Sniper_AimAccuracy",group="Stats",StatToModify="AimAccuracy",ModificationType="Add",Description=T(890000000031104,"Прицеливание: +1"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',1,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Sniper_CritChanceScaled",group="Stats",StatToModify="CritChanceScaled",ModificationType="Add",Description=T(890000000031116,"Критический шанс: +20"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',20,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Sniper_WeaponMass",group="Stats",StatToModify="WeaponMass",ModificationType="Add",Description=T(890000000031117,"Масса, кг: +1.1"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',11,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Sniper_WeaponResource",group="Stats",StatToModify="WeaponResource",ModificationType="Add",Description=T(890000000031118,"Ресурс: -2000"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',-2000,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Sniper_Noise",group="Stats",StatToModify="Noise",ModificationType="Add",Description=T(890000000031108,"Шум: +6"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',6,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Sniper_Grouping",group="Stats",StatToModify="Grouping",ModificationType="Add",Description=T(890000000031119,"Кучность: -1"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',-1,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Sniper_CloseRange",group="Stats",StatToModify="CloseRange",ModificationType="Add",Description=T(890000000031120,"Ближняя зона: +5"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',5,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Sniper_CloseRangeFactor",group="Stats",StatToModify="CloseRangeFactor",ModificationType="Add",Description=T(890000000031121,"Множитель ближней зоны: -10"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',-10,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Sniper_OverwatchAngle",group="Stats",StatToModify="OverwatchAngle",ModificationType="Add",Description=T(890000000031122,"Угол контроля: -60"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',-60,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Sniper_BurstShots",group="Stats",StatToModify="BurstShots",ModificationType="Add",Description=T(890000000031123,"Короткая очередь: -3"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',-3,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Sniper_AutoShots",group="Stats",StatToModify="AutoShots",ModificationType="Add",Description=T(890000000031124,"Длинная очередь: -6"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',-6,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Sniper_CyclicRPM",group="Stats",StatToModify="CyclicRPM",ModificationType="Add",Description=T(890000000031125,"Темп стрельбы: -550"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',-550,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Telescopic_AimAccuracy",group="Stats",StatToModify="AimAccuracy",ModificationType="Add",Description=T(890000000031127,"Прицеливание: -3"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',-3,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Telescopic_Recoil",group="Stats",StatToModify="Recoil",ModificationType="Add",Description=T(890000000031128,"Отдача: +1"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',1,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Telescopic_WeaponMass",group="Stats",StatToModify="WeaponMass",ModificationType="Add",Description=T(890000000031129,"Масса, кг: -0.1"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',-1,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Retracted_AimAccuracy",group="Stats",StatToModify="AimAccuracy",ModificationType="Add",Description=T(890000000031131,"Прицеливание: -5"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',-5,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Retracted_Recoil",group="Stats",StatToModify="Recoil",ModificationType="Add",Description=T(890000000031103,"Отдача: +6"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',6,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Retracted_WeaponMass",group="Stats",StatToModify="WeaponMass",ModificationType="Add",Description=T(890000000031129,"Масса, кг: -0.1"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',-1,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_G3_Retracted_ShootAP",group="Stats",StatToModify="ShootAP",ModificationType="Add",Description=T(890000000031105,"Стоимость атаки, ОД: -1"),Parameters={PlaceObj('PresetParamNumber',{'Name',"G3Value",'Value',-1000,'Tag',"<G3Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_ClassChange_Battle",group="UI",Description=T(890000000040101,"Смена класса: боевая винтовка.")}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_ClassChange_Assault",group="UI",Description=T(890000000040102,"Смена класса: штурмовая винтовка.")}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_ClassChange_Carbine",group="UI",Description=T(890000000040103,"Смена класса: карабин.")}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_ClassChange_Sniper",group="UI",Description=T(890000000040104,"Смена класса: снайперская винтовка. Автоматический огонь недоступен.")}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_ClassChange_LMG",group="UI",Description=T(890000000040105,"Смена класса: ручной пулемёт.")}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_ClassChange_SCARKit",group="UI",Description=T(890000000040106,"Класс: штурмовая винтовка; с коротким стволом — карабин.")}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_ClassChange_SCARBarrel",group="UI",Description=T(890000000040107,"Возвращает класс штурмовой винтовки для SCAR-L/H. SSR остаётся боевой винтовкой.")}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_ClassChange_M14",group="UI",Description=T(890000000040108,"Смена класса: снайперская винтовка. Кучность 41 → 45; автоматический огонь недоступен. Планка и прицел устанавливаются отдельно.")}),
+
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_Short_WeaponRange",group="Stats",StatToModify="WeaponRange",ModificationType="Add",Description=T(890000000037102,"Дальность: -10"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',-10,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_Short_Damage",group="Stats",StatToModify="Damage",ModificationType="Add",Description=T(890000000037103,"Урон: -1"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',-1,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_Short_Recoil",group="Stats",StatToModify="Recoil",ModificationType="Add",Description=T(890000000037104,"Отдача: +4"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',4,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_Short_AimAccuracy",group="Stats",StatToModify="AimAccuracy",ModificationType="Add",Description=T(890000000037105,"Прицеливание: -1"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',-1,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_Short_AutoShots",group="Stats",StatToModify="AutoShots",ModificationType="Add",Description=T(890000000037106,"Длинная очередь: +1"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',1,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_Short_CyclicRPM",group="Stats",StatToModify="CyclicRPM",ModificationType="Add",Description=T(890000000037107,"Темп стрельбы: +100"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',100,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_Short_Reliability",group="Stats",StatToModify="Reliability",ModificationType="Add",Description=T(890000000037108,"Надёжность: -5"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',-5,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_Short_BulletDropRange",group="Stats",StatToModify="BulletDropRange",ModificationType="Add",Description=T(890000000037109,"Настильность: -2"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',-2,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_Short_WeaponMass",group="Stats",StatToModify="WeaponMass",ModificationType="Add",Description=T(890000000037110,"Масса, кг: -0.1"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',-1,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_Short_Grouping",group="Stats",StatToModify="Grouping",ModificationType="Add",Description=T(890000000037111,"Кучность: +6"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',6,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_Short_WeaponResource",group="Stats",StatToModify="WeaponResource",ModificationType="Add",Description=T(890000000037112,"Ресурс: -1000"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',-1000,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_Short_Noise",group="Stats",StatToModify="Noise",ModificationType="Add",Description=T(890000000037113,"Шум: +2"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',2,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_Short_OverwatchAngle",group="Stats",StatToModify="OverwatchAngle",ModificationType="Add",Description=T(890000000037114,"Угол контроля: +360"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',360,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_SD_Recoil",group="Stats",StatToModify="Recoil",ModificationType="Add",Description=T(890000000037116,"Отдача: -1"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',-1,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_SD_AimAccuracy",group="Stats",StatToModify="AimAccuracy",ModificationType="Add",Description=T(890000000037105,"Прицеливание: -1"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',-1,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_SD_Reliability",group="Stats",StatToModify="Reliability",ModificationType="Add",Description=T(890000000037117,"Надёжность: -2"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',-2,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_SD_BulletDropRange",group="Stats",StatToModify="BulletDropRange",ModificationType="Add",Description=T(890000000037118,"Настильность: +1"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',1,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_SD_WeaponMass",group="Stats",StatToModify="WeaponMass",ModificationType="Add",Description=T(890000000037119,"Масса, кг: +0.3"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',3,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_SD_Grouping",group="Stats",StatToModify="Grouping",ModificationType="Add",Description=T(890000000037120,"Кучность: -2"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',-2,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_SD_WeaponResource",group="Stats",StatToModify="WeaponResource",ModificationType="Add",Description=T(890000000037112,"Ресурс: -1000"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',-1000,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_SD_Noise",group="Stats",StatToModify="Noise",ModificationType="Add",Description=T(890000000037121,"Шум: -25"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',-25,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_A2_Reliability",group="Stats",StatToModify="Reliability",ModificationType="Add",Description=T(890000000037108,"Надёжность: -5"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',-5,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_A2_AimAccuracy",group="Stats",StatToModify="AimAccuracy",ModificationType="Add",Description=T(890000000037105,"Прицеливание: -1"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',-1,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_A2_Grouping",group="Stats",StatToModify="Grouping",ModificationType="Add",Description=T(890000000037123,"Кучность: -10"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',-10,'Tag',"<MP5Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_MP5_A2_WeaponResource",group="Stats",StatToModify="WeaponResource",ModificationType="Add",Description=T(890000000037124,"Ресурс: -500"),Parameters={PlaceObj('PresetParamNumber',{'Name',"MP5Value",'Value',-500,'Tag',"<MP5Value>"})}}),
+
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_SIG_ClassCarbine",group="Stats",Description=T(890000000038102,"Смена класса: карабин")}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_SIG_Carbine_WeaponRange",group="Stats",StatToModify="WeaponRange",ModificationType="Add",Description=T(890000000038103,"Дальность: -4"),Parameters={PlaceObj("PresetParamNumber",{"Name","Value","Value",-4,"Tag","<Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_SIG_Carbine_WeaponMass",group="Stats",StatToModify="WeaponMass",ModificationType="Add",Description=T(890000000038104,"Масса: -0.5"),Parameters={PlaceObj("PresetParamNumber",{"Name","Value","Value",-5,"Tag","<Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_SIG_Carbine_Recoil",group="Stats",StatToModify="Recoil",ModificationType="Add",Description=T(890000000038105,"Отдача: +2"),Parameters={PlaceObj("PresetParamNumber",{"Name","Value","Value",2,"Tag","<Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_SIG_Carbine_AimAccuracy",group="Stats",StatToModify="AimAccuracy",ModificationType="Add",Description=T(890000000038106,"Прицеливание: -2"),Parameters={PlaceObj("PresetParamNumber",{"Name","Value","Value",-2,"Tag","<Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_SIG_ClassShort",group="Stats",Description=T(890000000038102,"Смена класса: карабин")}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_SIG_Short_WeaponRange",group="Stats",StatToModify="WeaponRange",ModificationType="Add",Description=T(890000000038108,"Дальность: -8"),Parameters={PlaceObj("PresetParamNumber",{"Name","Value","Value",-8,"Tag","<Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_SIG_Short_WeaponMass",group="Stats",StatToModify="WeaponMass",ModificationType="Add",Description=T(890000000038109,"Масса: -0.9"),Parameters={PlaceObj("PresetParamNumber",{"Name","Value","Value",-9,"Tag","<Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_SIG_Short_Recoil",group="Stats",StatToModify="Recoil",ModificationType="Add",Description=T(890000000038110,"Отдача: +6"),Parameters={PlaceObj("PresetParamNumber",{"Name","Value","Value",6,"Tag","<Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_SIG_Short_AimAccuracy",group="Stats",StatToModify="AimAccuracy",ModificationType="Add",Description=T(890000000038111,"Прицеливание: -4"),Parameters={PlaceObj("PresetParamNumber",{"Name","Value","Value",-4,"Tag","<Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_SIG_ClassSniper",group="Stats",Description=T(890000000038113,"Смена класса: снайперская винтовка; только одиночный огонь")}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_SIG_Sniper_WeaponRange",group="Stats",StatToModify="WeaponRange",ModificationType="Add",Description=T(890000000038114,"Дальность: +12"),Parameters={PlaceObj("PresetParamNumber",{"Name","Value","Value",12,"Tag","<Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_SIG_Sniper_WeaponMass",group="Stats",StatToModify="WeaponMass",ModificationType="Add",Description=T(890000000038115,"Масса: +1.2"),Parameters={PlaceObj("PresetParamNumber",{"Name","Value","Value",12,"Tag","<Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_SIG_Sniper_Grouping",group="Stats",StatToModify="Grouping",ModificationType="Add",Description=T(890000000038116,"Кучность: +15"),Parameters={PlaceObj("PresetParamNumber",{"Name","Value","Value",15,"Tag","<Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_SIG_Sniper_AimAccuracy",group="Stats",StatToModify="AimAccuracy",ModificationType="Add",Description=T(890000000038117,"Прицеливание: +3"),Parameters={PlaceObj("PresetParamNumber",{"Name","Value","Value",3,"Tag","<Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_SIG_Sniper_ShootAP",group="Stats",StatToModify="ShootAP",ModificationType="Add",Description=T(890000000038118,"Стоимость атаки: +1"),Parameters={PlaceObj("PresetParamNumber",{"Name","Value","Value",1000,"Tag","<Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_Beryl_ClassMini",group="Stats",Description=T(890000000038102,"Смена класса: карабин")}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_Beryl_Mini_WeaponRange",group="Stats",StatToModify="WeaponRange",ModificationType="Add",Description=T(890000000038128,"Дальность: -10"),Parameters={PlaceObj("PresetParamNumber",{"Name","Value","Value",-10,"Tag","<Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_Beryl_Mini_WeaponMass",group="Stats",StatToModify="WeaponMass",ModificationType="Add",Description=T(890000000038104,"Масса: -0.5"),Parameters={PlaceObj("PresetParamNumber",{"Name","Value","Value",-5,"Tag","<Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_Beryl_Mini_Recoil",group="Stats",StatToModify="Recoil",ModificationType="Add",Description=T(890000000038129,"Отдача: +5"),Parameters={PlaceObj("PresetParamNumber",{"Name","Value","Value",5,"Tag","<Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_Beryl_Mini_AimAccuracy",group="Stats",StatToModify="AimAccuracy",ModificationType="Add",Description=T(890000000038106,"Прицеливание: -2"),Parameters={PlaceObj("PresetParamNumber",{"Name","Value","Value",-2,"Tag","<Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_Beryl_Mini_Grouping",group="Stats",StatToModify="Grouping",ModificationType="Add",Description=T(890000000038130,"Кучность: -4"),Parameters={PlaceObj("PresetParamNumber",{"Name","Value","Value",-4,"Tag","<Value>"})}}),
+PlaceObj('ModItemWeaponComponentEffect',{id="JAZZ_Beryl_Mini_BulletDropRange",group="Stats",StatToModify="BulletDropRange",ModificationType="Add",Description=T(890000000038131,"Настильность: -2"),Parameters={PlaceObj("PresetParamNumber",{"Name","Value","Value",-2,"Tag","<Value>"})}}),
+}),
 			PlaceObj('ModItemFolder', {
 				'name', "ComponentsNew",
 			}, {
@@ -36340,7 +37783,7 @@ PlaceObj('WeaponComponentVisual', {
 						}),
 					},
 					Slot = "Bipod",
-					Visuals = {
+					Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="G3A3",Slot="Bipod",Entity="JAZZ_G3_Bipod",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A4",Slot="Bipod",Entity="JAZZ_G3_Bipod",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3SniperV1",Slot="Bipod",Entity="JAZZ_G3_Bipod",param_bindings=false}),
 						PlaceObj('WeaponComponentVisual', {
 							ApplyTo = "AK74M",
 							Entity = "WeaponAttA_BipodAK47",
@@ -36468,24 +37911,9 @@ PlaceObj('WeaponComponentVisual', {
 							Slot = "Bipod",
 							param_bindings = false,
 						}),
-						PlaceObj('WeaponComponentVisual', {
-							ApplyTo = "G3A3",
-							Entity = "G3Bipod",
-							Slot = "Bipod",
-							param_bindings = false,
-						}),
-						PlaceObj('WeaponComponentVisual', {
-							ApplyTo = "G3SniperV1",
-							Entity = "G3Bipod",
-							Slot = "Bipod",
-							param_bindings = false,
-						}),
-						PlaceObj('WeaponComponentVisual', {
-							ApplyTo = "G3A4",
-							Entity = "G3Bipod",
-							Slot = "Bipod",
-							param_bindings = false,
-						}),
+
+
+
 						PlaceObj('WeaponComponentVisual', {
 							ApplyTo = "HK23e",
 							Entity = "Hk23eBipod",
@@ -38715,7 +40143,166 @@ PlaceObj('WeaponComponentVisual', {
 						group = "Desert Eagle Specific",
 						id = "JAZZ_Barrel50BMG_DesertEagle",
 					}),
+
+PlaceObj('ModItemWeaponComponent', {id="JAZZ_AEK_545",group="Barrel",Slot="Barrel",Cost=100,ModificationDifficulty=25,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000032101, "АЕК-971"),ModificationEffects={},Visuals={} }),
+PlaceObj('ModItemWeaponComponent', {id="JAZZ_AEK_762",group="Barrel",Slot="Barrel",Cost=100,ModificationDifficulty=25,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000032104, "АЕК-973С"),ModificationEffects={"JAZZ_AEK_762Caliber","JAZZ_AEK_Damage","JAZZ_AEK_WeaponRange","JAZZ_AEK_Recoil","JAZZ_AEK_AimAccuracy"},Visuals={} }),
+PlaceObj('ModItemWeaponComponent', {
+						AdditionalCosts = {
+							PlaceObj('WeaponComponentCost', {
+								'Amount', 2,
+								'Type', "JAZZ_BarrelParts",
+							}),
+						},
+						ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_BarrelNormal.png",
+						DisplayName = T(620585440891, --[[ModItemWeaponComponent JAZZ_BarrelNormal DisplayName]] "Default Barrel"),
+						Icon = "Mod/e6L4ECj/WeaponComponents/Barrel/JAZZ_BarrelNormal.png",
+						ModificationDifficulty = 10,
+						Slot = "Barrel",
+						Visuals = {},
+						group = "Barrel",
+						id="JAZZ_HK416_BarrelNormal",
 					}),
+PlaceObj('ModItemWeaponComponent', {
+						AdditionalCosts = {
+							PlaceObj('WeaponComponentCost', {
+								'Amount', 1,
+								'Type', "JAZZ_BarrelParts",
+							}),
+						},
+						BlockSlots = {
+							"Side2",
+						},
+						DisplayName = T(245194528164, --[[ModItemWeaponComponent JAZZ_BarrelShort DisplayName]] "Short Barrel"),
+						Icon = "UI/Icons/Upgrades/galil_barrel_short",
+						ModificationDifficulty = 0,
+						ModificationEffects = {
+							"ReduceReliability",
+							"BarrelRangeReduce",
+							"BarrelBulletDropReduce",
+							"BarrelRecoilIncrease",
+							"BarrelGroupingReduce",
+							"CloseRangeDecrease",
+							"CloseRangeFactorIncrease",
+						},
+						Parameters = {
+							PlaceObj('PresetParamNumber', {
+								'Name', "BarrelRangeReduce",
+								'Value', 1,
+								'Tag', "<BarrelRangeReduce>",
+							}),
+							PlaceObj('PresetParamPercent', {
+								'Name', "BulletDropReduce",
+								'Value', 70,
+								'Tag', "<BulletDropReduce>%",
+							}),
+							PlaceObj('PresetParamNumber', {
+								'Name', "BarrelRecoilIncrease",
+								'Value', 2,
+								'Tag', "<BarrelRecoilIncrease>",
+							}),
+							PlaceObj('PresetParamNumber', {
+								'Name', "CloseRangeDecrease",
+								'Value', 3,
+								'Tag', "<CloseRangeDecrease>",
+							}),
+							PlaceObj('PresetParamNumber', {
+								'Name', "CloseRangeFactorIncrease",
+								'Value', 12,
+								'Tag', "<CloseRangeFactorIncrease>",
+							}),
+							PlaceObj('PresetParamNumber', {
+								'Name', "ReliabilityDecrease",
+								'Value', 10,
+								'Tag', "<ReliabilityDecrease>",
+							}),
+							PlaceObj('PresetParamPercent', {
+								'Name', "BarrelGroupingReduce",
+								'Value', 90,
+								'Tag', "<BarrelGroupingReduce>%",
+							}),
+						},
+						Slot = "Barrel",
+						Visuals = {},
+						group = "Barrel",
+						id="JAZZ_HK416_BarrelShort",
+					}),
+PlaceObj('ModItemWeaponComponent', {
+						AdditionalCosts = {
+							PlaceObj('WeaponComponentCost', {
+								'Amount', 3,
+								'Type', "JAZZ_BarrelParts",
+							}),
+						},
+						ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_BarrelLong.png",
+						DisplayName = T(798912434710, --[[ModItemWeaponComponent JAZZ_BarrelLong DisplayName]] "Extended Barrel"),
+						Icon = "UI/Icons/Upgrades/galil_barrel_long",
+						ModificationDifficulty = 0,
+						ModificationEffects = {
+							"BarrelRangeIncrease",
+							"BarrelBulletDropIncrease",
+							"BarrelRecoilRecude",
+							"BarrelGroupingIncrease",
+							"CloseRangeIncrease",
+							"CloseRangeFactorDecrease",
+						},
+						Parameters = {
+							PlaceObj('PresetParamNumber', {
+								'Name', "BarrelRangeIncrease",
+								'Value', 1,
+								'Tag', "<BarrelRangeIncrease>",
+							}),
+							PlaceObj('PresetParamPercent', {
+								'Name', "BulletDropIncrease",
+								'Value', 130,
+								'Tag', "<BulletDropIncrease>%",
+							}),
+							PlaceObj('PresetParamNumber', {
+								'Name', "BarrelRecoilRecude",
+								'Value', 2,
+								'Tag', "<BarrelRecoilRecude>",
+							}),
+							PlaceObj('PresetParamNumber', {
+								'Name', "CloseRangeIncrease",
+								'Value', 3,
+								'Tag', "<CloseRangeIncrease>",
+							}),
+							PlaceObj('PresetParamNumber', {
+								'Name', "CloseRangeFactorDecrease",
+								'Value', 8,
+								'Tag', "<CloseRangeFactorDecrease>",
+							}),
+							PlaceObj('PresetParamPercent', {
+								'Name', "SilencerGroupingReduce",
+								'Value', 110,
+								'Tag', "<SilencerGroupingReduce>%",
+							}),
+						},
+						Slot = "Barrel",
+						Visuals = {},
+						group = "Barrel",
+						id="JAZZ_HK416_BarrelLong",
+					}),
+PlaceObj('ModItemWeaponComponent', {id="JAZZ_SCAR_BarrelNormal",group="Barrel",Slot="Barrel",Cost=100,ModificationDifficulty=25,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000034112, "Штатный ствол SCAR"),ModificationEffects={"JAZZ_ClassChange_SCARBarrel",},Visuals={},}),
+PlaceObj('ModItemWeaponComponent', {id="JAZZ_SCAR_BarrelShort",group="Barrel",Slot="Barrel",Cost=100,ModificationDifficulty=25,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000034116, "Короткий ствол SCAR"),ModificationEffects={"JAZZ_ClassChange_Carbine","JAZZ_SCAR_Short_Damage","JAZZ_SCAR_Short_WeaponRange","JAZZ_SCAR_Short_Recoil","JAZZ_SCAR_Short_Grouping"},Visuals={},}),
+PlaceObj('ModItemWeaponComponent', {id="JAZZ_SCAR_BarrelLong",group="Barrel",Slot="Barrel",Cost=100,ModificationDifficulty=25,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000034119, "Длинный ствол SCAR"),ModificationEffects={"JAZZ_ClassChange_SCARBarrel","JAZZ_SCAR_Long_WeaponRange","JAZZ_SCAR_Long_Grouping","JAZZ_SCAR_Long_AimAccuracy"},Visuals={},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_G36_BarrelNormal",group="G36",Slot="Barrel",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000035101,"G36"),ModificationEffects={"JAZZ_ClassChange_Assault",},Visuals={},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_G36_BarrelShort",group="G36",Slot="Barrel",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000035113,"G36C"),ModificationEffects={"JAZZ_ClassChange_Carbine","JAZZ_G36_Short_WeaponRange","JAZZ_G36_Short_Recoil","JAZZ_G36_Short_AimAccuracy","JAZZ_G36_Short_ShootAP","JAZZ_G36_Short_WeaponMass","JAZZ_G36_Short_WeaponResource","JAZZ_G36_Short_Reliability","JAZZ_G36_Short_Noise","JAZZ_G36_Short_CloseRange","JAZZ_G36_Short_CloseRangeFactor","JAZZ_G36_Short_BulletDropRange"},Visuals={},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_G36_BarrelMG",group="G36",Slot="Barrel",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000035122,"MG36"),ModificationEffects={"JAZZ_ClassChange_LMG","JAZZ_G36_MG_WeaponRange","JAZZ_G36_MG_Recoil","JAZZ_G36_MG_Grouping","JAZZ_G36_MG_ShootAP","JAZZ_G36_MG_WeaponMass","JAZZ_G36_MG_WeaponResource","JAZZ_G36_MG_BurstShots","JAZZ_G36_MG_AutoShots"},Visuals={},BlockSlots={"Under"},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_G3_BarrelNormal",group="G3",Slot="Barrel",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000031101,"G3A3"),ModificationEffects={"JAZZ_ClassChange_Battle",},Visuals={},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_G3_BarrelShort",group="G3",Slot="Barrel",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000031113,"HK51"),ModificationEffects={"JAZZ_ClassChange_Carbine","JAZZ_G3_Short_WeaponRange","JAZZ_G3_Short_Recoil","JAZZ_G3_Short_AimAccuracy","JAZZ_G3_Short_ShootAP","JAZZ_G3_Short_WeaponMass","JAZZ_G3_Short_WeaponResource","JAZZ_G3_Short_Noise","JAZZ_G3_Short_Grouping","JAZZ_G3_Short_CloseRange","JAZZ_G3_Short_CloseRangeFactor","JAZZ_G3_Short_BulletDropRange"},Visuals={},BlockSlots={"Bipod"},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_G3_BarrelSniper",group="G3",Slot="Barrel",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000031126,"G3SG1"),ModificationEffects={"JAZZ_ClassChange_Sniper","JAZZ_G3_Sniper_WeaponRange","JAZZ_G3_Sniper_Recoil","JAZZ_G3_Sniper_AimAccuracy","JAZZ_G3_Sniper_CritChanceScaled","JAZZ_G3_Sniper_WeaponMass","JAZZ_G3_Sniper_WeaponResource","JAZZ_G3_Sniper_Noise","JAZZ_G3_Sniper_Grouping","JAZZ_G3_Sniper_CloseRange","JAZZ_G3_Sniper_CloseRangeFactor","JAZZ_G3_Sniper_OverwatchAngle","JAZZ_G3_Sniper_BurstShots","JAZZ_G3_Sniper_AutoShots","JAZZ_G3_Sniper_CyclicRPM"},Visuals={},}),
+
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_MP5_BarrelNormal",group="MP5",Slot="Barrel",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000037101,"MP5"),ModificationEffects={},Visuals={},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_MP5_BarrelShort",group="MP5",Slot="Barrel",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000037115,"MP5K"),ModificationEffects={"JAZZ_MP5_Short_WeaponRange","JAZZ_MP5_Short_Damage","JAZZ_MP5_Short_Recoil","JAZZ_MP5_Short_AimAccuracy","JAZZ_MP5_Short_AutoShots","JAZZ_MP5_Short_CyclicRPM","JAZZ_MP5_Short_Reliability","JAZZ_MP5_Short_BulletDropRange","JAZZ_MP5_Short_WeaponMass","JAZZ_MP5_Short_Grouping","JAZZ_MP5_Short_WeaponResource","JAZZ_MP5_Short_Noise","JAZZ_MP5_Short_OverwatchAngle"},Visuals={},BlockSlots={"Side","Under"},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_MP5_BarrelSD",group="MP5",Slot="Barrel",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000037122,"MP5SD"),ModificationEffects={"JAZZ_MP5_SD_Recoil","JAZZ_MP5_SD_AimAccuracy","JAZZ_MP5_SD_Reliability","JAZZ_MP5_SD_BulletDropRange","JAZZ_MP5_SD_WeaponMass","JAZZ_MP5_SD_Grouping","JAZZ_MP5_SD_WeaponResource","JAZZ_MP5_SD_Noise"},Visuals={},BlockSlots={"Side","Under"},}),
+
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_SIG_BarrelStandard",group="SIG",Slot="Barrel",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000038101,"SG550"),ModificationEffects={},Visuals={},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_SIG_BarrelCarbine",group="SIG",Slot="Barrel",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000038107,"SG551"),ModificationEffects={"JAZZ_SIG_ClassCarbine","JAZZ_SIG_Carbine_WeaponRange","JAZZ_SIG_Carbine_WeaponMass","JAZZ_SIG_Carbine_Recoil","JAZZ_SIG_Carbine_AimAccuracy"},Visuals={},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_SIG_BarrelShort",group="SIG",Slot="Barrel",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000038112,"SG553"),ModificationEffects={"JAZZ_SIG_ClassShort","JAZZ_SIG_Short_WeaponRange","JAZZ_SIG_Short_WeaponMass","JAZZ_SIG_Short_Recoil","JAZZ_SIG_Short_AimAccuracy"},Visuals={},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_SIG_BarrelSniper",group="SIG",Slot="Barrel",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000038119,"SG550-1"),ModificationEffects={"JAZZ_SIG_ClassSniper","JAZZ_SIG_Sniper_WeaponRange","JAZZ_SIG_Sniper_WeaponMass","JAZZ_SIG_Sniper_Grouping","JAZZ_SIG_Sniper_AimAccuracy","JAZZ_SIG_Sniper_ShootAP"},Visuals={},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_Beryl_BarrelStandard",group="Beryl",Slot="Barrel",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000038127,"Beryl"),ModificationEffects={},Visuals={},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_Beryl_BarrelMini",group="Beryl",Slot="Barrel",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000038132,"Mini-Beryl"),ModificationEffects={"JAZZ_Beryl_ClassMini","JAZZ_Beryl_Mini_WeaponRange","JAZZ_Beryl_Mini_WeaponMass","JAZZ_Beryl_Mini_Recoil","JAZZ_Beryl_Mini_AimAccuracy","JAZZ_Beryl_Mini_Grouping","JAZZ_Beryl_Mini_BulletDropRange"},Visuals={},}),
+}),
 				PlaceObj('ModItemFolder', {
 					'name', "Bayonets",
 				}, {
@@ -38849,7 +40436,7 @@ PlaceObj('WeaponComponentVisual', {
 							}),
 						},
 						Slot = "Stock",
-						Visuals = {
+						Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Stock",Entity="JAZZ_G36_Stock",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Stock",Entity="JAZZ_G36_Stock",param_bindings=false}),
 	PlaceObj('WeaponComponentVisual', { ApplyTo = "VZ58", Entity = "JAZZ_VZ58_StockModern", Slot = "Stock", param_bindings = false }),
 PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "M16A4",
@@ -38969,13 +40556,7 @@ PlaceObj('WeaponComponentVisual', {
 								Slot = "Stock",
 								param_bindings = false,
 							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G36",
-								Entity = "WeaponAttA_StockHKG36_03",
-								Icon = "UI/Icons/Upgrades/g36_stock_heavy",
-								Slot = "Stock",
-								param_bindings = false,
-							}),
+
 							PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "Sig550",
 								Entity = "SigErgoStock",
@@ -40252,7 +41833,215 @@ PlaceObj('WeaponComponentVisual', {
 						group = "Stock",
 						id = "JAZZ_StockNormal",
 					}),
+
+PlaceObj('ModItemWeaponComponent', {
+						AdditionalCosts = {
+							PlaceObj('WeaponComponentCost', {
+								'Amount', 1,
+								'Type', "Parts",
+							}),
+						},
+						Cost = 25,
+						DisplayName = T(631032173069, --[[ModItemWeaponComponent JAZZ_StockNormal DisplayName]] "Default Stock"),
+						Icon = "UI/Icons/Upgrades/default_stock",
+						ModificationDifficulty = 0,
+						Slot = "Stock",
+						Visuals = {PlaceObj('WeaponComponentVisual', {ApplyTo="HK416",Slot="Stock",Entity="JAZZ_HK416_Stock",param_bindings=false})},
+						comment = "Stock Normal — full default stock, slightly above fold pair",
+						group = "Stock",
+						id="JAZZ_HK416_Stock",
 					}),
+PlaceObj('ModItemWeaponComponent', {
+						Cost = 40,
+						DisplayName=T(890000000033104, "Приклад Magpul CTR"),
+						Icon = "UI/Icons/Upgrades/ak74_stock_wooden",
+						ModificationDifficulty = 10,
+						ModificationEffects = {
+							"RecoilDecrease",
+							"IncreaseAimAccuracy15Percent",
+						},
+						Parameters = {
+							PlaceObj('PresetParamNumber', {
+								'Name', "Recoil",
+								'Value', 5,
+								'Tag', "<Recoil>",
+							}),
+							PlaceObj('PresetParamPercent', {
+								'Name', "AimAccuracyPercent",
+								'Value', 115,
+								'Tag', "<AimAccuracyPercent>%",
+							}),
+						},
+						Slot = "Stock",
+						Visuals = {PlaceObj('WeaponComponentVisual', {ApplyTo="HK416",Slot="Stock",Entity="JAZZ_HK416_StockCTR",param_bindings=false})},
+						group = "Stock",
+						id="JAZZ_HK416_StockCTR",
+					}),
+PlaceObj('ModItemWeaponComponent', {
+						ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_StockLightUnFolded.png",
+						Cost = 20,
+						DisplayName = T(158002281979, --[[ModItemWeaponComponent JAZZ_StockLightUnFolded DisplayName]] "Рамочный приклад (Разложенный)"),
+						Icon = "UI/Icons/Upgrades/MP5_stock_light",
+						ModificationDifficulty = 0,
+						ModificationEffects = {
+
+							"zzStockEquipped",
+						},
+						Parameters = {
+							PlaceObj('PresetParamNumber', {
+								'Name', "Recoil",
+								'Value', 2,
+								'Tag', "<Recoil>",
+							}),
+						},
+						Slot = "Stock",
+						Visuals = {PlaceObj('WeaponComponentVisual', {ApplyTo="SCAR",Slot="Stock",Entity="JAZZ_SCAR_Stock",param_bindings=false}),},
+						group = "Stock",
+						id="JAZZ_SCAR_Stock",
+						zzFoldingPair = {"JAZZ_SCAR_StockFolded"},
+					}),
+PlaceObj('ModItemWeaponComponent', {
+						AdditionalCosts = {
+							PlaceObj('WeaponComponentCost', {
+								'Amount', 1,
+								'Type', "Parts",
+							}),
+						},
+						ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_StockLightFolded.png",
+						Cost = 20,
+						DisplayName = T(624748134446, --[[ModItemWeaponComponent JAZZ_StockLightFolded DisplayName]] "Складной приклад (Сложенный)"),
+						Icon = "UI/Icons/Upgrades/MP5_stock_light",
+						ModificationDifficulty = 0,
+						ModificationEffects = {
+							"ReduceShootAP",
+							"RecoilIncrease",
+							"ReduceAimAccuracy15Percent",
+							"ExtraOverwatchShots",
+							"DecreaseMaxAimActions",
+							"zzStockEquipped",
+						},
+						Parameters = {
+							PlaceObj('PresetParamNumber', {
+								'Name', "ShootAPDecrease",
+								'Value', 1,
+								'Tag', "<ShootAPDecrease>",
+							}),
+							PlaceObj('PresetParamNumber', {
+								'Name', "Recoil",
+								'Value', 5,
+								'Tag', "<Recoil>",
+							}),
+							PlaceObj('PresetParamPercent', {
+								'Name', "AimAccuracyPercent",
+								'Value', 85,
+								'Tag', "<AimAccuracyPercent>%",
+							}),
+							PlaceObj('PresetParamNumber', {
+								'Name', "extra_attacks",
+								'Value', 2,
+								'Tag', "<extra_attacks>",
+							}),
+							PlaceObj('PresetParamNumber', {
+								'Name', "MaxAimActionsDecrease",
+								'Value', 1,
+								'Tag', "<MaxAimActionsDecrease>",
+							}),
+						},
+						Slot = "Stock",
+						Visuals = {PlaceObj('WeaponComponentVisual', {ApplyTo="SCAR",Slot="Stock",Entity="JAZZ_SCAR_StockFolded",param_bindings=false}),},
+						group = "Stock",
+						id="JAZZ_SCAR_StockFolded",
+						zzFoldingPair = {"JAZZ_SCAR_Stock"},
+					}),
+PlaceObj('ModItemWeaponComponent', {
+						ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_StockLightUnFolded.png",
+						Cost = 20,
+						DisplayName = T(158002281979, --[[ModItemWeaponComponent JAZZ_StockLightUnFolded DisplayName]] "Рамочный приклад (Разложенный)"),
+						Icon = "UI/Icons/Upgrades/MP5_stock_light",
+						ModificationDifficulty = 0,
+						ModificationEffects = {
+
+							"zzStockEquipped",
+						},
+						Parameters = {
+							PlaceObj('PresetParamNumber', {
+								'Name', "Recoil",
+								'Value', 2,
+								'Tag', "<Recoil>",
+							}),
+						},
+						Slot = "Stock",
+						Visuals={PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Stock",Entity="JAZZ_G36_Stock",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Stock",Entity="JAZZ_G36_Stock",param_bindings=false}),},
+						group = "Stock",
+						id="JAZZ_G36_Stock",
+						zzFoldingPair={"JAZZ_G36_StockFolded"},
+					}),
+PlaceObj('ModItemWeaponComponent', {
+						AdditionalCosts = {
+							PlaceObj('WeaponComponentCost', {
+								'Amount', 1,
+								'Type', "Parts",
+							}),
+						},
+						ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_StockLightFolded.png",
+						Cost = 20,
+						DisplayName = T(624748134446, --[[ModItemWeaponComponent JAZZ_StockLightFolded DisplayName]] "Складной приклад (Сложенный)"),
+						Icon = "UI/Icons/Upgrades/MP5_stock_light",
+						ModificationDifficulty = 0,
+						ModificationEffects = {
+							"ReduceShootAP",
+							"RecoilIncrease",
+							"ReduceAimAccuracy15Percent",
+							"ExtraOverwatchShots",
+							"DecreaseMaxAimActions",
+							"zzStockEquipped",
+						},
+						Parameters = {
+							PlaceObj('PresetParamNumber', {
+								'Name', "ShootAPDecrease",
+								'Value', 1,
+								'Tag', "<ShootAPDecrease>",
+							}),
+							PlaceObj('PresetParamNumber', {
+								'Name', "Recoil",
+								'Value', 5,
+								'Tag', "<Recoil>",
+							}),
+							PlaceObj('PresetParamPercent', {
+								'Name', "AimAccuracyPercent",
+								'Value', 85,
+								'Tag', "<AimAccuracyPercent>%",
+							}),
+							PlaceObj('PresetParamNumber', {
+								'Name', "extra_attacks",
+								'Value', 2,
+								'Tag', "<extra_attacks>",
+							}),
+							PlaceObj('PresetParamNumber', {
+								'Name', "MaxAimActionsDecrease",
+								'Value', 1,
+								'Tag', "<MaxAimActionsDecrease>",
+							}),
+						},
+						Slot = "Stock",
+						Visuals={PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Stock",Entity="JAZZ_G36_StockFolded",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Stock",Entity="JAZZ_G36_StockFolded",param_bindings=false}),},
+						group = "Stock",
+						id="JAZZ_G36_StockFolded",
+						zzFoldingPair={"JAZZ_G36_Stock"},
+					}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_G3_StockTelescopic",group="G3",Slot="Stock",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000031130,"Телескопический приклад"),ModificationEffects={"JAZZ_G3_Telescopic_AimAccuracy","JAZZ_G3_Telescopic_Recoil","JAZZ_G3_Telescopic_WeaponMass","zzStockEquipped"},Visuals={PlaceObj('WeaponComponentVisual',{ApplyTo="G3A3",Slot="Stock",Entity="JAZZ_G3_TelescopicStock",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A4",Slot="Stock",Entity="JAZZ_G3_TelescopicStock",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3SniperV1",Slot="Stock",Entity="JAZZ_G3_TelescopicStock",param_bindings=false}),},zzFoldingPair={"JAZZ_G3_StockRetracted"},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_G3_StockRetracted",group="G3",Slot="Stock",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000031132,"Телескопический приклад (сдвинут)"),ModificationEffects={"JAZZ_G3_Retracted_AimAccuracy","JAZZ_G3_Retracted_Recoil","JAZZ_G3_Retracted_WeaponMass","JAZZ_G3_Retracted_ShootAP","zzStockEquipped"},Visuals={PlaceObj('WeaponComponentVisual',{ApplyTo="G3A3",Slot="Stock",Entity="JAZZ_G3_TelescopicRetracted",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A4",Slot="Stock",Entity="JAZZ_G3_TelescopicRetracted",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3SniperV1",Slot="Stock",Entity="JAZZ_G3_TelescopicRetracted",param_bindings=false}),},zzFoldingPair={"JAZZ_G3_StockTelescopic"},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_G3_StockFixed",group="G3",Slot="Stock",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000031133,"Постоянный приклад G3"),ModificationEffects={},Visuals={PlaceObj('WeaponComponentVisual',{ApplyTo="G3A3",Slot="Stock",Entity="JAZZ_G3_Standard_Stock",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A4",Slot="Stock",Entity="JAZZ_G3_Standard_Stock",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3SniperV1",Slot="Stock",Entity="JAZZ_G3_Standard_Stock",param_bindings=false}),},}),
+
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_MP5_StockFixed",group="MP5",Slot="Stock",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000037127,"Постоянный приклад"),ModificationEffects={},Visuals={PlaceObj('WeaponComponentVisual',{ApplyTo="MP5",Slot="Stock",Entity="JAZZ_MP5_StockFixed",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A2",Slot="Stock",Entity="JAZZ_MP5_StockFixed",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A4",Slot="Stock",Entity="JAZZ_MP5_StockFixed",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5K",Slot="Stock",Entity="JAZZ_MP5_StockFixed",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5SD",Slot="Stock",Entity="JAZZ_MP5_StockFixed",param_bindings=false}),},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_MP5_StockSliding",group="MP5",Slot="Stock",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000037128,"Выдвижной приклад"),ModificationEffects={"zzStockEquipped"},Visuals={PlaceObj('WeaponComponentVisual',{ApplyTo="MP5",Slot="Stock",Entity="JAZZ_MP5_StockSliding",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A2",Slot="Stock",Entity="JAZZ_MP5_StockSliding",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A4",Slot="Stock",Entity="JAZZ_MP5_StockSliding",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5K",Slot="Stock",Entity="JAZZ_MP5_StockSliding",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5SD",Slot="Stock",Entity="JAZZ_MP5_StockSliding",param_bindings=false}),},zzFoldingPair={"JAZZ_MP5_StockRetracted"},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_MP5_StockRetracted",group="MP5",Slot="Stock",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000037129,"Сдвинутый приклад"),ModificationEffects={"zzStockEquipped"},Visuals={PlaceObj('WeaponComponentVisual',{ApplyTo="MP5",Slot="Stock",Entity="JAZZ_MP5_StockRetracted",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A2",Slot="Stock",Entity="JAZZ_MP5_StockRetracted",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A4",Slot="Stock",Entity="JAZZ_MP5_StockRetracted",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5K",Slot="Stock",Entity="JAZZ_MP5_StockRetracted",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5SD",Slot="Stock",Entity="JAZZ_MP5_StockRetracted",param_bindings=false}),},zzFoldingPair={"JAZZ_MP5_StockSliding"},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_MP5_StockCap",group="MP5",Slot="Stock",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000037130,"Затыльник MP5K"),ModificationEffects={},Visuals={PlaceObj('WeaponComponentVisual',{ApplyTo="MP5",Slot="Stock",Entity="JAZZ_MP5_StockCap",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A2",Slot="Stock",Entity="JAZZ_MP5_StockCap",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A4",Slot="Stock",Entity="JAZZ_MP5_StockCap",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5K",Slot="Stock",Entity="JAZZ_MP5_StockCap",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5SD",Slot="Stock",Entity="JAZZ_MP5_StockCap",param_bindings=false}),},}),
+
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_SIG_StockStandard",group="SIG",Slot="Stock",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_stock",DisplayName=T(890000000038120,"Штатный приклад комплекта SIG"),ModificationEffects={},Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550",Slot="Stock",Entity="JAZZ_SIG_Standard_Stock",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550Custom",Slot="Stock",Entity="JAZZ_SIG_Standard_Stock",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552",Slot="Stock",Entity="JAZZ_SIG_Standard_Stock",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552SWAT",Slot="Stock",Entity="JAZZ_SIG_Standard_Stock",param_bindings=false})},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_Beryl_StockTelescopic",group="Beryl",Slot="Stock",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_stock",DisplayName=T(890000000038133,"Телескопический приклад Beryl"),ModificationEffects={},Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="Beryl",Slot="Stock",Entity="JAZZ_Beryl_StockTelescopic",param_bindings=false})},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_Beryl_StockFrame",group="Beryl",Slot="Stock",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_stock",DisplayName=T(890000000038134,"Рамочный приклад Beryl"),ModificationEffects={},Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="Beryl",Slot="Stock",Entity="JAZZ_Beryl_StockFrame",param_bindings=false})},}),
+}),
 				PlaceObj('ModItemFolder', {
 					'name', "VerticalGrip",
 				}, {
@@ -40278,7 +42067,7 @@ PlaceObj('WeaponComponentVisual', {
 							}),
 						},
 						Slot = "Under",
-						Visuals = {
+						Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="MP5",Slot="Under",Entity="WeaponAttA_HandguardMP5_02",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A2",Slot="Under",Entity="WeaponAttA_HandguardMP5_02",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A4",Slot="Under",Entity="WeaponAttA_HandguardMP5_02",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5K",Slot="Under",Entity="WeaponAttA_HandguardMP5_02",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5SD",Slot="Under",Entity="WeaponAttA_HandguardMP5_02",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Under",Entity="WeaponAttA_GripMP5",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Under",Entity="WeaponAttA_GripMP5",param_bindings=false}),
 PlaceObj('WeaponComponentVisual', {ApplyTo = "HK416", Entity = "WeaponAttA_VerticalGripCAR15", Slot = "Under", param_bindings = false}),
 	PlaceObj('WeaponComponentVisual', { ApplyTo = "VZ58", Entity = "JAZZ_VZ58_Foregrip", Slot = "Under", param_bindings = false }),
 							PlaceObj('WeaponComponentVisual', {
@@ -40316,18 +42105,8 @@ PlaceObj('WeaponComponentVisual', {ApplyTo = "HK416", Entity = "WeaponAttA_Verti
 								Slot = "Under",
 								param_bindings = false,
 							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "MP5",
-								Entity = "WeaponAttA_HandguardMP5_02",
-								Slot = "Side3",
-								param_bindings = false,
-							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "MP5K",
-								Entity = "WeaponAttA_HandguardMP5_02",
-								Slot = "Under",
-								param_bindings = false,
-							}),
+
+
 							PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "MicroUZI",
 								Entity = "WeaponAttA_MountUzi_02",
@@ -40340,19 +42119,9 @@ PlaceObj('WeaponComponentVisual', {ApplyTo = "HK416", Entity = "WeaponAttA_Verti
 								Slot = "Under",
 								param_bindings = false,
 							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G36",
-								Entity = "WeaponAttA_GripMP5",
-								Slot = "Grip",
-								param_bindings = false,
-							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G36",
-								Entity = "WeaponAttA_MountHKG36_02",
-								Slot = "Mount2",
-								param_bindings = false,
-							}),
-							
+
+
+
 							PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "M4A1",
 								Entity = "WeaponAttA_VerticalGripCAR15",
@@ -40510,7 +42279,7 @@ PlaceObj('WeaponComponentVisual', {ApplyTo = "HK416", Entity = "WeaponAttA_Verti
 							}),
 						},
 						Slot = "Under",
-						Visuals = {
+						Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="MP5",Slot="Under",Entity="WeaponAttA_VerticalGripGlock18",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A2",Slot="Under",Entity="WeaponAttA_VerticalGripGlock18",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A4",Slot="Under",Entity="WeaponAttA_VerticalGripGlock18",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5K",Slot="Under",Entity="WeaponAttA_VerticalGripGlock18",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5SD",Slot="Under",Entity="WeaponAttA_VerticalGripGlock18",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Under",Entity="WeaponAttA_VerticalGripGlock18",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Under",Entity="WeaponAttA_VerticalGripGlock18",param_bindings=false}),
 							PlaceObj('WeaponComponentVisual', {
 								Entity = "WeaponAttA_VerticalGripGlock18",
 								Slot = "Under",
@@ -40559,18 +42328,8 @@ PlaceObj('WeaponComponentVisual', {ApplyTo = "HK416", Entity = "WeaponAttA_Verti
 								Slot = "Under",
 								param_bindings = false,
 							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G36",
-								Entity = "WeaponAttA_VerticalGripGlock18",
-								Slot = "Grip",
-								param_bindings = false,
-							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G36",
-								Entity = "WeaponAttA_MountHKG36_02",
-								Slot = "Mount2",
-								param_bindings = false,
-							}),
+
+
 						},
 						group = "Underslung",
 						id = "JAZZ_TacGrip",
@@ -40733,7 +42492,69 @@ PlaceObj('WeaponComponentVisual', {
 						group = "Underslung",
 						id = "JAZZ_Handgrip_Default",
 					}),
+
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_SIG_Bipod",group="SIG",Slot="Bipod",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/ak47_bipod",DisplayName=T(890000000038123,"Сошки SIG"),ModificationEffects={"AccuracyBonusProne","ShotsBeforeRecoilProne"},Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550",Slot="Bipod",Entity="JAZZ_SIG_Standard_Bipod",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550Custom",Slot="Bipod",Entity="JAZZ_SIG_Standard_Bipod",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552",Slot="Bipod",Entity="JAZZ_SIG_Standard_Bipod",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552SWAT",Slot="Bipod",Entity="JAZZ_SIG_Standard_Bipod",param_bindings=false})},Parameters={PlaceObj("PresetParamNumber",{"Name","bonus_cth_bipod","Value",10,"Tag","<bonus_cth_bipod>"}),PlaceObj("PresetParamNumber",{"Name","ShotsBeforeRecoilProne","Value",1,"Tag","<ShotsBeforeRecoilProne>"})},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_Beryl_Bipod",group="Beryl",Slot="Bipod",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/ak47_bipod",DisplayName=T(890000000038138,"Сошки Beryl"),ModificationEffects={"AccuracyBonusProne","ShotsBeforeRecoilProne"},Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="Beryl",Slot="Bipod",Entity="JAZZ_Beryl_Bipod",param_bindings=false})},Parameters={PlaceObj("PresetParamNumber",{"Name","bonus_cth_bipod","Value",10,"Tag","<bonus_cth_bipod>"}),PlaceObj("PresetParamNumber",{"Name","ShotsBeforeRecoilProne","Value",1,"Tag","<ShotsBeforeRecoilProne>"})},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_Beryl_UnderGrip",group="Beryl",Slot="Under",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/tactical_grip",DisplayName=T(890000000038141,"Передняя рукоятка Beryl"),ModificationEffects={},Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="Beryl",Slot="Under",Entity="JAZZ_Beryl_GripRIS",param_bindings=false})},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_Beryl_UnderGL",group="Beryl",Slot="Under",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/tactical_grip",DisplayName=T(890000000038142,"Подствольный гранатомёт Beryl"),ModificationEffects={"GrenadeLauncher"},Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="Beryl",Slot="Under",Entity="JAZZ_Beryl_GrenadeLauncher",param_bindings=false})},EnableWeapon="UnderslungGrenadeLauncher",}),
+
+PlaceObj('ModItemWeaponComponent', {
+					Cost = 50,
+					DisplayName=T(890000000044101,"Штатные сошки пулемёта"),
+					Icon = "UI/Icons/Upgrades/ak47_bipod",
+					ModificationDifficulty = 10,
+					ModificationEffects = {
+						"AccuracyBonusProne",
+						"ShotsBeforeRecoilProne",
+					},
+					Parameters = {
+						PlaceObj('PresetParamNumber', {
+							'Name', "bonus_cth_bipod",
+							'Value', 10,
+							'Tag', "<bonus_cth_bipod>",
+						}),
+						PlaceObj('PresetParamNumber', {
+							'Name', "ShotsBeforeRecoilProne",
+							'Value', 1,
+							'Tag', "<ShotsBeforeRecoilProne>",
+						}),
+					},
+					Slot = "Bipod",
+					Visuals={},
+					comment = "Bipod — prone CTH+10 +1 shot before recoil",
+					group = "Underslung",
+					id="JAZZ_MGFour_Bipod",
+					zzFoldingPair = {
+						"",
+					},
+				}),
+PlaceObj('ModItemWeaponComponent', {
+						AdditionalCosts = {
+							PlaceObj('WeaponComponentCost', {
+								'Amount', 1,
+								'Type', "Parts",
+							}),
+						},
+						Cost = 15,
+						DisplayName=T(890000000044102,"Штатная передняя рукоятка"),
+						Icon = "UI/Icons/Upgrades/mp5_grip",
+						ModificationDifficulty = 0,
+						ModificationEffects = {
+							"RecoilDecrease",
+						},
+						Parameters = {
+							PlaceObj('PresetParamNumber', {
+								'Name', "Recoil",
+								'Value', 1,
+								'Tag', "<Recoil>",
+							}),
+						},
+						Slot = "Under",
+						Visuals={},
+						group = "Underslung",
+						id="JAZZ_MGFour_Grip",
 					}),
+}),
 				PlaceObj('ModItemFolder', {
 					'name', "Side",
 				}, {
@@ -40747,7 +42568,7 @@ PlaceObj('WeaponComponentVisual', {
 							"IgnoreInTheDark",
 						},
 						Slot = "Side",
-						Visuals = {
+						Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="MP5",Slot="Side",Entity="MP5A4Flashlight",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A2",Slot="Side",Entity="MP5A4Flashlight",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A4",Slot="Side",Entity="MP5A4Flashlight",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5K",Slot="Side",Entity="MP5A4Flashlight",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5SD",Slot="Side",Entity="MP5A4Flashlight",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Side",Entity="WeaponAttA_SideLight",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Side",Entity="WeaponAttA_SideLight",param_bindings=false}),
 PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "M21",
 								Entity = "WeaponAttA_SideMountM14",
@@ -40784,18 +42605,8 @@ PlaceObj('WeaponComponentVisual', {
 								Slot = "Mount3",
 								param_bindings = false,
 							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "MP5",
-								Entity = "WeaponAttA_SideLight",
-								Slot = "Side2",
-								param_bindings = false,
-							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "MP5K",
-								Entity = "WeaponAttA_SideLight",
-								Slot = "Side2",
-								param_bindings = false,
-							}),
+
+
 														PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "AK47",
 								Entity = "WeaponAttA_FrontMountAK47",
@@ -40922,18 +42733,8 @@ PlaceObj('WeaponComponentVisual', {
 								Slot = "Side1",
 								param_bindings = false,
 							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G36",
-								Entity = "WeaponAttA_MountHKG36_03",
-								Slot = "Mount3",
-								param_bindings = false,
-							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G36",
-								Entity = "WeaponAttA_SideLight",
-								Slot = "Side1",
-								param_bindings = false,
-							}),
+
+
 							PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "P90",
 								Entity = "P90Planks",
@@ -40946,12 +42747,7 @@ PlaceObj('WeaponComponentVisual', {
 								Slot = "Side",
 								param_bindings = false,
 							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "MP5A4",
-								Entity = "MP5A4Flashlight",
-								Slot = "Side",
-								param_bindings = false,
-							}),
+
 							PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "VSS",
 								Entity = "VSSFlash",
@@ -40990,7 +42786,7 @@ PlaceObj('WeaponComponentVisual', {
 						Icon = "UI/Icons/Upgrades/side_light",
 						ModificationDifficulty = -25,
 						Slot = "Side",
-						Visuals = {
+						Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="MP5",Slot="Side",Entity="WeaponAttA_SideLight",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A2",Slot="Side",Entity="WeaponAttA_SideLight",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A4",Slot="Side",Entity="WeaponAttA_SideLight",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5K",Slot="Side",Entity="WeaponAttA_SideLight",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5SD",Slot="Side",Entity="WeaponAttA_SideLight",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Side",Entity="WeaponAttA_SideLight",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Side",Entity="WeaponAttA_SideLight",param_bindings=false}),
 PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "M21",
 								Entity = "WeaponAttA_SideMountM14",
@@ -41085,7 +42881,7 @@ PlaceObj('WeaponComponentVisual', {
 							}),
 						},
 						Slot = "Side",
-						Visuals = {
+						Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Side",Entity="WeaponAttA_SideLaserLight",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Side",Entity="WeaponAttA_SideLaserLight",param_bindings=false}),
 PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "M21",
 								Entity = "WeaponAttA_SideMountM14",
@@ -41266,18 +43062,8 @@ PlaceObj('WeaponComponentVisual', {
 								Slot = "Side1",
 								param_bindings = false,
 							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G36",
-								Entity = "WeaponAttA_MountHKG36_03",
-								Slot = "Mount3",
-								param_bindings = false,
-							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G36",
-								Entity = "WeaponAttA_SideLaserLight",
-								Slot = "Side1",
-								param_bindings = false,
-							}),
+
+
 							PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "P90",
 								Entity = "P90Planks",
@@ -41458,7 +43244,7 @@ PlaceObj('WeaponComponentVisual', {
 							}),
 						},
 						Slot = "Side",
-						Visuals = {
+						Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="MP5",Slot="Side",Entity="WeaponAttA_SideLaser",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A2",Slot="Side",Entity="WeaponAttA_SideLaser",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A4",Slot="Side",Entity="WeaponAttA_SideLaser",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5K",Slot="Side",Entity="WeaponAttA_SideLaser",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5SD",Slot="Side",Entity="WeaponAttA_SideLaser",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Side",Entity="WeaponAttA_SideLaser",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Side",Entity="WeaponAttA_SideLaser",param_bindings=false}),
 							PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "AK74M",
 								Entity = "WeaponAttA_FrontMountAK47",
@@ -41542,18 +43328,8 @@ PlaceObj('WeaponComponentVisual', {
 								Slot = "Mountfront",
 								param_bindings = false,
 							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "MP5",
-								Entity = "WeaponAttA_SideLaser",
-								Slot = "Side2",
-								param_bindings = false,
-							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "MP5K",
-								Entity = "WeaponAttA_SideLaser",
-								Slot = "Side2",
-								param_bindings = false,
-							}),
+
+
 							PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "M4Commando",
 								Entity = "WeaponAttA_SideLaser",
@@ -41644,18 +43420,8 @@ PlaceObj('WeaponComponentVisual', {
 								Slot = "Side1",
 								param_bindings = false,
 							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G36",
-								Entity = "WeaponAttA_MountHKG36_03",
-								Slot = "Mount3",
-								param_bindings = false,
-							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G36",
-								Entity = "WeaponAttA_SideLaser",
-								Slot = "Side1",
-								param_bindings = false,
-							}),
+
+
 							PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "P90",
 								Entity = "P90Planks",
@@ -41850,7 +43616,7 @@ PlaceObj('WeaponComponentVisual', {
 							}),
 						},
 						Slot = "Side",
-						Visuals = {
+						Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Side",Entity="WeaponAttA_SideLaser",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Side",Entity="WeaponAttA_SideLaser",param_bindings=false}),
 							PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "AK74M",
 								Entity = "WeaponAttA_FrontMountAK47",
@@ -42030,18 +43796,8 @@ PlaceObj('WeaponComponentVisual', {
 								Slot = "Side1",
 								param_bindings = false,
 							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G36",
-								Entity = "WeaponAttA_MountHKG36_03",
-								Slot = "Mount3",
-								param_bindings = false,
-							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G36",
-								Entity = "WeaponAttA_SideLaser",
-								Slot = "Side1",
-								param_bindings = false,
-							}),
+
+
 							PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "P90",
 								Entity = "P90Planks",
@@ -42234,7 +43990,7 @@ PlaceObj('WeaponComponentVisual', {
 							}),
 						},
 						Slot = "Muzzle",
-						Visuals = {
+						Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="G3A3",Slot="Muzzle",Entity="G3Muzzle",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A4",Slot="Muzzle",Entity="G3Muzzle",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3SniperV1",Slot="Muzzle",Entity="G3Muzzle",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Muzzle",Entity="WeaponAttA_CompensatorHKG36_01",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Muzzle",Entity="WeaponAttA_CompensatorHKG36_01",param_bindings=false}),
 PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "M4A1",
 								Entity = "WeaponAttA_CompensatorM4",
@@ -42421,12 +44177,7 @@ PlaceObj('WeaponComponentVisual', {
 								Slot = "Muzzle",
 								param_bindings = false,
 							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G36",
-								Entity = "WeaponAttA_CompensatorHKG36_01",
-								Slot = "Muzzle",
-								param_bindings = false,
-							}),
+
 							PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "M4Commando",
 								Entity = "WeaponAttA_Muzzle_01",
@@ -42469,24 +44220,9 @@ PlaceObj('WeaponComponentVisual', {
 								Slot = "Muzzle",
 								param_bindings = false,
 							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G3A3",
-								Entity = "G3Muzzle",
-								Slot = "Muzzle",
-								param_bindings = false,
-							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G3A4",
-								Entity = "G3Muzzle",
-								Slot = "Muzzle",
-								param_bindings = false,
-							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G3SniperV1",
-								Entity = "G3Muzzle",
-								Slot = "Muzzle",
-								param_bindings = false,
-							}),
+
+
+
 							PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "AR10",
 								Entity = "AR_10_Muzzle",
@@ -42543,7 +44279,7 @@ PlaceObj('WeaponComponentVisual', {
 							}),
 						},
 						Slot = "Muzzle",
-						Visuals = {
+						Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="MP5",Slot="Muzzle",Entity="MP5Silencer",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A2",Slot="Muzzle",Entity="MP5Silencer",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A4",Slot="Muzzle",Entity="MP5Silencer",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5K",Slot="Muzzle",Entity="MP5Silencer",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5SD",Slot="Muzzle",Entity="MP5Silencer",param_bindings=false}),
 							PlaceObj('WeaponComponentVisual', {
 								Entity = "MP5Silencer",
 								Slot = "Muzzle",
@@ -42598,18 +44334,8 @@ PlaceObj('WeaponComponentVisual', {
 								Slot = "Muzzle",
 								param_bindings = false,
 							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "MP5A4",
-								Entity = "MP5Silencer",
-								Slot = "Muzzle",
-								param_bindings = false,
-							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "MP5A2",
-								Entity = "MP5Silencer",
-								Slot = "Muzzle",
-								param_bindings = false,
-							}),
+
+
 							PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "TMP",
 								Entity = "TMP_Supressor",
@@ -42664,7 +44390,7 @@ PlaceObj('WeaponComponentVisual', {
 							}),
 						},
 						Slot = "Muzzle",
-						Visuals = {
+						Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Muzzle",Entity="WeaponAttA_OilFilterSuppressor_01",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Muzzle",Entity="WeaponAttA_OilFilterSuppressor_01",param_bindings=false}),
 							PlaceObj('WeaponComponentVisual', {
 								Entity = "WeaponAttA_OilFilterSuppressor_01",
 								Slot = "Muzzle",
@@ -42743,7 +44469,7 @@ PlaceObj('WeaponComponentVisual', {
 							}),
 						},
 						Slot = "Muzzle",
-						Visuals = {
+						Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Muzzle",Entity="WeaponAttA_SuppressorNATO",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Muzzle",Entity="WeaponAttA_SuppressorNATO",param_bindings=false}),
 	PlaceObj('WeaponComponentVisual', { ApplyTo = "VZ58", Entity = "JAZZ_VZ58_Suppressor", Slot = "Muzzle", param_bindings = false }),
 							PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "AK74M",
@@ -42978,13 +44704,7 @@ PlaceObj('WeaponComponentVisual', {
 								Slot = "Muzzle",
 								param_bindings = false,
 							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G36",
-								Entity = "WeaponAttA_SuppressorNATO",
-								Icon = "UI/Icons/Upgrades/556_suppressor",
-								Slot = "Muzzle",
-								param_bindings = false,
-							}),
+
 							PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "Agram2000",
 								Entity = "Agram2000Silencer",
@@ -43164,7 +44884,7 @@ PlaceObj('WeaponComponentVisual', {
 							}),
 						},
 						Slot = "Muzzle",
-						Visuals = {
+						Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="G3A3",Slot="Muzzle",Entity="M4ModernSupressor",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A4",Slot="Muzzle",Entity="M4ModernSupressor",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3SniperV1",Slot="Muzzle",Entity="M4ModernSupressor",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Muzzle",Entity="WeaponAttA_SilencerDesertEagle",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Muzzle",Entity="WeaponAttA_SilencerDesertEagle",param_bindings=false}),
 							PlaceObj('WeaponComponentVisual', {
 								Entity = "M4ModernSupressor",
 								Icon = "UI/Icons/Upgrades/shotgun_suppressor",
@@ -43192,13 +44912,7 @@ PlaceObj('WeaponComponentVisual', {
 								Slot = "Muzzle",
 								param_bindings = false,
 							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G36",
-								Entity = "WeaponAttA_SilencerDesertEagle",
-								Icon = "UI/Icons/Upgrades/shotgun_suppressor",
-								Slot = "Muzzle",
-								param_bindings = false,
-							}),
+
 						},
 						group = "Muzzle",
 						id = "JAZZ_SuppressorImproved",
@@ -43289,7 +45003,13 @@ PlaceObj('WeaponComponentVisual', {
 						group = "Muzzle",
 						id = "JAZZ_FullChoke",
 					}),
-					}),
+
+PlaceObj('ModItemWeaponComponent', {id="JAZZ_SCAR_Muzzle",group="Muzzle",Slot="Muzzle",Cost=100,ModificationDifficulty=25,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000034120, "Штатный пламегаситель SCAR"),ModificationEffects={},Visuals={PlaceObj('WeaponComponentVisual', {ApplyTo="SCAR",Slot="Muzzle",Entity="JAZZ_SCAR_L_Muzzle",param_bindings=false}),},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_G36_Muzzle",group="G36",Slot="Muzzle",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000035124,"РЁС‚Р°С‚РЅС‹Р№ РїР»Р°РјРµРіР°СЃРёС‚РµР»СЊ G36"),ModificationEffects={},Visuals={PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Muzzle",Entity="JAZZ_G36_Standard_Muzzle",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Muzzle",Entity="JAZZ_G36_Standard_Muzzle",param_bindings=false}),},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_G3_Muzzle",group="G3",Slot="Muzzle",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000031134,"Штатный пламегаситель G3"),ModificationEffects={},Visuals={PlaceObj('WeaponComponentVisual',{ApplyTo="G3A3",Slot="Muzzle",Entity="JAZZ_G3_Standard_Muzzle",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A4",Slot="Muzzle",Entity="JAZZ_G3_Standard_Muzzle",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3SniperV1",Slot="Muzzle",Entity="JAZZ_G3_Standard_Muzzle",param_bindings=false}),},}),
+
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_MP5_Muzzle",group="MP5",Slot="Muzzle",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000037131,"Штатный дульный узел MP5"),ModificationEffects={},Visuals={},}),
+}),
 				PlaceObj('ModItemFolder', {
 					'name', "ScopeOld",
 				}, {
@@ -43694,7 +45414,7 @@ PlaceObj('WeaponComponentVisual', {
 							ReticleInner = "Mod/e6L4ECj/Icons/scope/Aimpoint_reticle.png",
 							ReticleOuter = "Mod/e6L4ECj/Icons/scope/ScopeOuter.png",
 							Slot = "Scope",
-							Visuals = {
+							Visuals = {PlaceObj("WeaponComponentVisual",{ApplyTo="Beryl",Slot="Scope",Entity="Aimpoint5000",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550",Slot="Scope",Entity="Aimpoint5000",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550Custom",Slot="Scope",Entity="Aimpoint5000",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552",Slot="Scope",Entity="Aimpoint5000",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552SWAT",Slot="Scope",Entity="Aimpoint5000",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5",Slot="Scope",Entity="Aimpoint5000",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A2",Slot="Scope",Entity="Aimpoint5000",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A4",Slot="Scope",Entity="Aimpoint5000",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5K",Slot="Scope",Entity="Aimpoint5000",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5SD",Slot="Scope",Entity="Aimpoint5000",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A3",Slot="Scope",Entity="Aimpoint5000",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A4",Slot="Scope",Entity="Aimpoint5000",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3SniperV1",Slot="Scope",Entity="Aimpoint5000",param_bindings=false}),
 																								PlaceObj('WeaponComponentVisual', {
 									Entity = "Aimpoint5000",
 									Icon = "Mod/e6L4ECj/WeaponComponents/Optics/Aimpoint5000.png",
@@ -43739,24 +45459,9 @@ PlaceObj('WeaponComponentVisual', {
 									Slot = "Mount",
 									param_bindings = false,
 								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5A2",
-									Entity = "MP5Plank",
-									Slot = "Mount",
-									param_bindings = false,
-								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5A4",
-									Entity = "MP5Plank",
-									Slot = "Mount",
-									param_bindings = false,
-								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5SD",
-									Entity = "MP5Plank",
-									Slot = "Mount",
-									param_bindings = false,
-								}),
+
+
+
 																																								PlaceObj('WeaponComponentVisual', {
 									ApplyTo = "M14SAW",
 									Entity = "",
@@ -43781,7 +45486,7 @@ PlaceObj('WeaponComponentVisual', {
 									Slot = "Mount",
 									param_bindings = false,
 								}),
-																																																
+
 																																																								PlaceObj('WeaponComponentVisual', {
 									ApplyTo = "HK23e",
 									Entity = "Hk23eFurniture",
@@ -43839,7 +45544,7 @@ PlaceObj('WeaponComponentVisual', {
 							ReticleInner = "Mod/e6L4ECj/Icons/scope/Aimpoint_reticle.png",
 							ReticleOuter = "Mod/e6L4ECj/Icons/scope/ScopeOuterBox.png",
 							Slot = "Scope",
-							Visuals = {
+							Visuals = {PlaceObj("WeaponComponentVisual",{ApplyTo="Beryl",Slot="Scope",Entity="PKM_Scope",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550",Slot="Scope",Entity="PKM_Scope",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550Custom",Slot="Scope",Entity="PKM_Scope",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552",Slot="Scope",Entity="PKM_Scope",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552SWAT",Slot="Scope",Entity="PKM_Scope",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5",Slot="Scope",Entity="PKM_Scope",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A2",Slot="Scope",Entity="PKM_Scope",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A4",Slot="Scope",Entity="PKM_Scope",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5K",Slot="Scope",Entity="PKM_Scope",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5SD",Slot="Scope",Entity="PKM_Scope",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="F2000",Slot="Scope",Entity="PKM_Scope",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="F2000",Slot="Mount",Entity="JAZZ_F2000_Rail",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A3",Slot="Scope",Entity="PKM_Scope",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A4",Slot="Scope",Entity="PKM_Scope",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3SniperV1",Slot="Scope",Entity="PKM_Scope",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Scope",Entity="PKM_Scope",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Scope",Entity="PKM_Scope",param_bindings=false}),
 	PlaceObj('WeaponComponentVisual', { ApplyTo = "VZ58", Entity = "JAZZ_VZ58_Reflex", Slot = "Scope", param_bindings = false }),
 																								PlaceObj('WeaponComponentVisual', {
 									Entity = "PKM_Scope",
@@ -43891,24 +45596,9 @@ PlaceObj('WeaponComponentVisual', {
 									Slot = "Scope",
 									param_bindings = false,
 								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5A2",
-									Entity = "MP5Plank",
-									Slot = "Mount",
-									param_bindings = false,
-								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5A4",
-									Entity = "MP5Plank",
-									Slot = "Mount",
-									param_bindings = false,
-								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5SD",
-									Entity = "MP5Plank",
-									Slot = "Mount",
-									param_bindings = false,
-								}),
+
+
+
 																																								PlaceObj('WeaponComponentVisual', {
 									ApplyTo = "M14SAW",
 									Entity = "",
@@ -43933,7 +45623,7 @@ PlaceObj('WeaponComponentVisual', {
 									Slot = "Mount",
 									param_bindings = false,
 								}),
-																																																
+
 																																																								PlaceObj('WeaponComponentVisual', {
 									ApplyTo = "HK23e",
 									Entity = "Hk23eFurniture",
@@ -44089,7 +45779,7 @@ PlaceObj('WeaponComponentVisual', {
 							ReticleInner = "Mod/e6L4ECj/Icons/scope/Aimpoint_reticle.png",
 							ReticleOuter = "Mod/e6L4ECj/Icons/scope/ScopeOuter.png",
 							Slot = "Scope",
-							Visuals = {
+							Visuals = {PlaceObj("WeaponComponentVisual",{ApplyTo="Beryl",Slot="Scope",Entity="Ithaca_AimPoint",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550",Slot="Scope",Entity="Ithaca_AimPoint",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550Custom",Slot="Scope",Entity="Ithaca_AimPoint",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552",Slot="Scope",Entity="Ithaca_AimPoint",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552SWAT",Slot="Scope",Entity="Ithaca_AimPoint",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5",Slot="Scope",Entity="Ithaca_AimPoint",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A2",Slot="Scope",Entity="Ithaca_AimPoint",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A4",Slot="Scope",Entity="Ithaca_AimPoint",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5K",Slot="Scope",Entity="Ithaca_AimPoint",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5SD",Slot="Scope",Entity="Ithaca_AimPoint",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="F2000",Slot="Scope",Entity="Ithaca_AimPoint",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="F2000",Slot="Mount",Entity="JAZZ_F2000_Rail",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A3",Slot="Scope",Entity="Ithaca_AimPoint",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A4",Slot="Scope",Entity="Ithaca_AimPoint",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3SniperV1",Slot="Scope",Entity="Ithaca_AimPoint",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Scope",Entity="Ithaca_AimPoint",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Scope",Entity="Ithaca_AimPoint",param_bindings=false}),
 																								PlaceObj('WeaponComponentVisual', {
 									Entity = "Ithaca_AimPoint",
 									Icon = "Mod/e6L4ECj/WeaponComponents/Optics/M68.png",
@@ -44140,24 +45830,9 @@ PlaceObj('WeaponComponentVisual', {
 									Slot = "Scope",
 									param_bindings = false,
 								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5A2",
-									Entity = "MP5Plank",
-									Slot = "Mount",
-									param_bindings = false,
-								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5A4",
-									Entity = "MP5Plank",
-									Slot = "Mount",
-									param_bindings = false,
-								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5SD",
-									Entity = "MP5Plank",
-									Slot = "Mount",
-									param_bindings = false,
-								}),
+
+
+
 																																								PlaceObj('WeaponComponentVisual', {
 									ApplyTo = "M14SAW",
 									Entity = "",
@@ -44182,7 +45857,7 @@ PlaceObj('WeaponComponentVisual', {
 									Slot = "Mount",
 									param_bindings = false,
 								}),
-																																																
+
 																																																								PlaceObj('WeaponComponentVisual', {
 									ApplyTo = "HK23e",
 									Entity = "Hk23eFurniture",
@@ -44247,7 +45922,7 @@ PlaceObj('WeaponComponentVisual', {
 							ReticleInner = "Mod/e6L4ECj/Icons/scope/Aimpoint_reticle.png",
 							ReticleOuter = "Mod/e6L4ECj/Icons/scope/ScopeOuter.png",
 							Slot = "Scope",
-							Visuals = {
+							Visuals = {PlaceObj("WeaponComponentVisual",{ApplyTo="Beryl",Slot="Scope",Entity="WeaponAttA_CompactReflexSight",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550",Slot="Scope",Entity="WeaponAttA_CompactReflexSight",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550Custom",Slot="Scope",Entity="WeaponAttA_CompactReflexSight",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552",Slot="Scope",Entity="WeaponAttA_CompactReflexSight",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552SWAT",Slot="Scope",Entity="WeaponAttA_CompactReflexSight",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5",Slot="Scope",Entity="WeaponAttA_CompactReflexSight",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A2",Slot="Scope",Entity="WeaponAttA_CompactReflexSight",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A4",Slot="Scope",Entity="WeaponAttA_CompactReflexSight",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5K",Slot="Scope",Entity="WeaponAttA_CompactReflexSight",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5SD",Slot="Scope",Entity="WeaponAttA_CompactReflexSight",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Scope",Entity="WeaponAttA_CompactReflexSight",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Scope",Entity="WeaponAttA_CompactReflexSight",param_bindings=false}),
 																								PlaceObj('WeaponComponentVisual', {
 									Entity = "WeaponAttA_CompactReflexSight",
 									Icon = "Mod/e6L4ECj/WeaponComponents/Optics/ReflexOpen.png",
@@ -44304,24 +45979,9 @@ PlaceObj('WeaponComponentVisual', {
 									Slot = "Mount",
 									param_bindings = false,
 								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5A2",
-									Entity = "MP5Plank",
-									Slot = "Mount",
-									param_bindings = false,
-								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5A4",
-									Entity = "MP5Plank",
-									Slot = "Mount",
-									param_bindings = false,
-								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5SD",
-									Entity = "MP5Plank",
-									Slot = "Mount",
-									param_bindings = false,
-								}),
+
+
+
 																								PlaceObj('WeaponComponentVisual', {
 									ApplyTo = "M14SAW",
 									Entity = "",
@@ -44346,7 +46006,7 @@ PlaceObj('WeaponComponentVisual', {
 									Slot = "Mount",
 									param_bindings = false,
 								}),
-																																																
+
 																																																								PlaceObj('WeaponComponentVisual', {
 									ApplyTo = "HK23e",
 									Entity = "Hk23eFurniture",
@@ -44567,7 +46227,7 @@ PlaceObj('WeaponComponentVisual', {
 							ReticleInner = "Mod/e6L4ECj/Icons/scope/Eotech_Reticle.png",
 							ReticleOuter = "Mod/e6L4ECj/Icons/scope/ScopeOuterBox.png",
 							Slot = "Scope",
-							Visuals = {
+							Visuals = {PlaceObj("WeaponComponentVisual",{ApplyTo="Beryl",Slot="Scope",Entity="WeaponAttA_ScopeReflex",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550",Slot="Scope",Entity="WeaponAttA_ScopeReflex",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550Custom",Slot="Scope",Entity="WeaponAttA_ScopeReflex",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552",Slot="Scope",Entity="WeaponAttA_ScopeReflex",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552SWAT",Slot="Scope",Entity="WeaponAttA_ScopeReflex",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5",Slot="Scope",Entity="WeaponAttA_ScopeReflex",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A2",Slot="Scope",Entity="WeaponAttA_ScopeReflex",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A4",Slot="Scope",Entity="WeaponAttA_ScopeReflex",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5K",Slot="Scope",Entity="WeaponAttA_ScopeReflex",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5SD",Slot="Scope",Entity="WeaponAttA_ScopeReflex",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="F2000",Slot="Scope",Entity="WeaponAttA_ScopeReflex",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="F2000",Slot="Mount",Entity="JAZZ_F2000_Rail",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A3",Slot="Scope",Entity="WeaponAttA_ScopeReflex",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A4",Slot="Scope",Entity="WeaponAttA_ScopeReflex",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3SniperV1",Slot="Scope",Entity="WeaponAttA_ScopeReflex",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Scope",Entity="WeaponAttA_ScopeReflex",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Scope",Entity="WeaponAttA_ScopeReflex",param_bindings=false}),
 																								PlaceObj('WeaponComponentVisual', {
 									Entity = "WeaponAttA_ScopeReflex",
 									Icon = "Mod/e6L4ECj/WeaponComponents/Optics/Eotech.png",
@@ -44598,24 +46258,9 @@ PlaceObj('WeaponComponentVisual', {
 									Slot = "Mount",
 									param_bindings = false,
 								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5A2",
-									Entity = "MP5Plank",
-									Slot = "Mount",
-									param_bindings = false,
-								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5A4",
-									Entity = "MP5Plank",
-									Slot = "Mount",
-									param_bindings = false,
-								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5SD",
-									Entity = "MP5Plank",
-									Slot = "Mount",
-									param_bindings = false,
-								}),
+
+
+
 																																								PlaceObj('WeaponComponentVisual', {
 									ApplyTo = "M14SAW",
 									Entity = "",
@@ -44640,7 +46285,7 @@ PlaceObj('WeaponComponentVisual', {
 									Slot = "Mount",
 									param_bindings = false,
 								}),
-																																																
+
 																																																								PlaceObj('WeaponComponentVisual', {
 									ApplyTo = "HK23e",
 									Entity = "Hk23eFurniture",
@@ -44732,7 +46377,7 @@ PlaceObj('WeaponComponentVisual', {
 							ReticleInner = "Mod/e6L4ECj/Icons/scope/Cross_reticle.png",
 							ReticleOuter = "Mod/e6L4ECj/Icons/scope/ScopeOuter.png",
 							Slot = "Scope",
-							Visuals = {
+							Visuals = {PlaceObj("WeaponComponentVisual",{ApplyTo="Beryl",Slot="Scope",Entity="WeaponAttA_ScopeCOG",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550",Slot="Scope",Entity="WeaponAttA_ScopeCOG",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550Custom",Slot="Scope",Entity="WeaponAttA_ScopeCOG",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552",Slot="Scope",Entity="WeaponAttA_ScopeCOG",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552SWAT",Slot="Scope",Entity="WeaponAttA_ScopeCOG",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5",Slot="Scope",Entity="WeaponAttA_ScopeCOG",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A2",Slot="Scope",Entity="WeaponAttA_ScopeCOG",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A4",Slot="Scope",Entity="WeaponAttA_ScopeCOG",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5K",Slot="Scope",Entity="WeaponAttA_ScopeCOG",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5SD",Slot="Scope",Entity="WeaponAttA_ScopeCOG",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="F2000",Slot="Scope",Entity="WeaponAttA_ScopeCOG",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="F2000",Slot="Mount",Entity="JAZZ_F2000_Rail",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A3",Slot="Scope",Entity="WeaponAttA_ScopeCOG",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A4",Slot="Scope",Entity="WeaponAttA_ScopeCOG",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3SniperV1",Slot="Scope",Entity="WeaponAttA_ScopeCOG",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Scope",Entity="WeaponAttA_ScopeCOG",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Scope",Entity="WeaponAttA_ScopeCOG",param_bindings=false}),
 								PlaceObj('WeaponComponentVisual', {
 									Entity = "WeaponAttA_ScopeCOG",
 									Icon = "Mod/e6L4ECj/WeaponComponents/Optics/2x.png",
@@ -44759,24 +46404,9 @@ PlaceObj('WeaponComponentVisual', {
 									Slot = "Mount",
 									param_bindings = false,
 								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5A2",
-									Entity = "MP5Plank",
-									Slot = "Mount",
-									param_bindings = false,
-								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5A4",
-									Entity = "MP5Plank",
-									Slot = "Mount",
-									param_bindings = false,
-								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5SD",
-									Entity = "MP5Plank",
-									Slot = "Mount",
-									param_bindings = false,
-								}),
+
+
+
 																																								PlaceObj('WeaponComponentVisual', {
 									ApplyTo = "M14SAW",
 									Entity = "",
@@ -44801,7 +46431,7 @@ PlaceObj('WeaponComponentVisual', {
 									Slot = "Mount",
 									param_bindings = false,
 								}),
-																																																
+
 																																																								PlaceObj('WeaponComponentVisual', {
 									ApplyTo = "HK23e",
 									Entity = "Hk23eFurniture",
@@ -45058,7 +46688,7 @@ PlaceObj('WeaponComponentVisual', {
 							ReticleInner = "Mod/e6L4ECj/Icons/scope/FeroZ24_reticle.png",
 							ReticleOuter = "Mod/e6L4ECj/Icons/scope/ScopeOuter.png",
 							Slot = "Scope",
-							Visuals = {
+							Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="MP5",Slot="Scope",Entity="G3SimpleScope",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A2",Slot="Scope",Entity="G3SimpleScope",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A4",Slot="Scope",Entity="G3SimpleScope",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5K",Slot="Scope",Entity="G3SimpleScope",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5SD",Slot="Scope",Entity="G3SimpleScope",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A3",Slot="Scope",Entity="G3SimpleScope",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A4",Slot="Scope",Entity="G3SimpleScope",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3SniperV1",Slot="Scope",Entity="G3SimpleScope",param_bindings=false}),
 								PlaceObj('WeaponComponentVisual', {
 									Entity = "G3SimpleScope",
 									Icon = "Mod/e6L4ECj/WeaponComponents/Optics/FeroZ24.png",
@@ -45066,30 +46696,9 @@ PlaceObj('WeaponComponentVisual', {
 									Slot = "Scope",
 									param_bindings = false,
 								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "G3A3",
-									Entity = "G3SimpleScope",
-									Icon = "Mod/e6L4ECj/WeaponComponents/Optics/FeroZ24.png",
-									Offset = point(0, 0, -15),
-									Slot = "Scope",
-									param_bindings = false,
-								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "G3A4",
-									Entity = "G3SimpleScope",
-									Icon = "Mod/e6L4ECj/WeaponComponents/Optics/FeroZ24.png",
-									Offset = point(0, 0, -15),
-									Slot = "Scope",
-									param_bindings = false,
-								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "G3SniperV1",
-									Entity = "G3SimpleScope",
-									Icon = "Mod/e6L4ECj/WeaponComponents/Optics/FeroZ24.png",
-									Offset = point(0, 0, -15),
-									Slot = "Scope",
-									param_bindings = false,
-								}),
+
+
+
 								PlaceObj('WeaponComponentVisual', {
 									ApplyTo = "Gewehr98",
 									Entity = "G3SimpleScope",
@@ -45167,7 +46776,7 @@ PlaceObj('WeaponComponentVisual', {
 							ReticleInner = "Mod/e6L4ECj/Icons/scope/ACOG_reticle.png",
 							ReticleOuter = "Mod/e6L4ECj/Icons/scope/ScopeOuter.png",
 							Slot = "Scope",
-							Visuals = {
+							Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Scope",Entity="ACOGV2",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Scope",Entity="ACOGV2",param_bindings=false}),
 								PlaceObj('WeaponComponentVisual', {
 									Entity = "ACOGV2",
 									Slot = "Scope",
@@ -45205,7 +46814,7 @@ PlaceObj('WeaponComponentVisual', {
 									Slot = "Mount",
 									param_bindings = false,
 								}),
-																																																
+
 																																																								PlaceObj('WeaponComponentVisual', {
 									ApplyTo = "HK23e",
 									Entity = "Hk23eFurniture",
@@ -45308,14 +46917,8 @@ PlaceObj('WeaponComponentVisual', {
 							},
 							ReticleOuter = "Mod/e6L4ECj/Icons/scope/ScopeOuter.png",
 							Slot = "Scope",
-							Visuals = {
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "G36",
-									Entity = "WeaponAttA_ScopeHKG36_01",
-									Icon = "UI/Icons/Upgrades/g36_scope_01",
-									Slot = "Scope",
-									param_bindings = false,
-								}),
+							Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Scope",Entity="JAZZ_G36_Optic",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Scope",Entity="JAZZ_G36_Optic",param_bindings=false}),
+
 							},
 							group = "AUG Specific",
 							id = "JAZZ_G36Sight",
@@ -45372,20 +46975,184 @@ PlaceObj('WeaponComponentVisual', {
 							},
 							ReticleOuter = "Mod/e6L4ECj/Icons/scope/ScopeOuter.png",
 							Slot = "Scope",
-							Visuals = {
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "G36",
-									Entity = "WeaponAttA_ScopeHKG36_02",
-									Icon = "UI/Icons/Upgrades/g36_scope_02",
-									Slot = "Scope",
-									param_bindings = false,
-								}),
+							Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Scope",Entity="JAZZ_G36_Optic",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Scope",Entity="JAZZ_G36_Optic",param_bindings=false}),
+
 							},
 							comment = "Combat Universal T2 — G36 3x, mild near ~9, OW 78%, AimAccuracy 140",
 							group = "AUG Specific",
 							id = "JAZZ_G36Scope",
 						}),
+
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_G36_Ironsight",group="G36",Slot="Scope",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000035123,"Открытый прицел G36C"),ModificationEffects={},Visuals={PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Scope",Entity="JAZZ_G36_Rail",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Scope",Entity="JAZZ_G36_Rail",param_bindings=false}),},}),
+PlaceObj('ModItemWeaponComponent', {
+							DisplayName=T(890000000039101, "Штатный прицел F2000 (1,5x)"),
+							Icon = "UI/Icons/Upgrades/custom_Steyr_AUG_scope",
+							ModificationDifficulty = -25,
+							ModificationEffects = {
+								"ScopeMagnification",
+							},
+							Parameters = {
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeMagnification",
+									'Value', 1,
+									'Tag', "<ScopeMagnification>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeSubMagnification",
+									'Value', 5,
+									'Tag', "<ScopeSubMagnification>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeAimLevel",
+									'Value', 1,
+									'Tag', "<ScopeAimLevel>",
+								}),
+							},
+							ReticleOuter = "Mod/e6L4ECj/Icons/scope/ScopeOuter.png",
+							Slot = "Scope",
+							Visuals={PlaceObj('WeaponComponentVisual',{ApplyTo="F2000",Slot="Scope",Entity="JAZZ_F2000_Optic",param_bindings=false})},
+							group = "AUG Specific",
+							id="JAZZ_F2000Scope_Default",
 						}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_F2000_Ironsight",group="F2000",Slot="Scope",Cost=30,ModificationDifficulty=0,Icon="UI/Icons/Upgrades/ironsights",DisplayName=T(890000000039102, "Открытый прицел F2000 Tactical"),ModificationEffects={},Visuals={PlaceObj('WeaponComponentVisual',{ApplyTo="F2000",Slot="Scope",Entity="JAZZ_F2000_Rail",param_bindings=false})}}),
+
+PlaceObj('ModItemWeaponComponent', {
+							AdditionalCosts = {
+								PlaceObj('WeaponComponentCost', {
+									'Amount', 1,
+									'Type', "Parts",
+								}),
+								PlaceObj('WeaponComponentCost', {
+									'Amount', 1,
+									'Type', "Parts",
+								}),
+							},
+							Cost = 50,
+							DisplayName=T(890000000044107,"Оптический прицел MG4"),
+							Icon = "UI/Icons/Upgrades/prism_scope",
+							ModificationDifficulty = 0,
+							ModificationEffects = {
+								"ScopeMagnification",
+								"ScopeOverwatchAngleDecrease",
+							},
+							Parameters = {
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeMagnification",
+									'Value', 2,
+									'Tag', "<ScopeMagnification>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeSubMagnification",
+									'Tag', "<ScopeSubMagnification>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeAimLevel",
+									'Value', 1,
+									'Tag', "<ScopeAimLevel>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "AimAccuracyAimLevel",
+									'Value', 1,
+									'Tag', "<AimAccuracyAimLevel>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "OpticMinRange",
+									'Value', 6,
+									'Tag', "<OpticMinRange>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "OpticNearFactor",
+									'Value', 92,
+									'Tag', "<OpticNearFactor>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeOverwatchAngle",
+									'Value', 85,
+									'Tag', "<ScopeOverwatchAngle>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "AimAccuracyPercent",
+									'Value', 125,
+									'Tag', "<AimAccuracyPercent>",
+								}),
+							},
+							ReticleInner = "Mod/e6L4ECj/Icons/scope/Cross_reticle.png",
+							ReticleOuter = "Mod/e6L4ECj/Icons/scope/ScopeOuter.png",
+							Slot = "Scope",
+							Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="MG4",Slot="Scope",Entity="JAZZ_MG4_Scope",param_bindings=false})},
+							comment = "Combat Universal T1 — mid 2x, mild near ~6, OW 85%, AimAccuracy 125",
+							group = "Scope",
+							id="JAZZ_MG4_Scope",
+						}),
+PlaceObj('ModItemWeaponComponent', {
+							AdditionalCosts = {
+								PlaceObj('WeaponComponentCost', {
+									'Amount', 1,
+									'Type', "Parts",
+								}),
+								PlaceObj('WeaponComponentCost', {
+									'Amount', 1,
+									'Type', "Parts",
+								}),
+							},
+							Cost = 50,
+							DisplayName=T(890000000044111,"Оптический прицел MG5"),
+							Icon = "UI/Icons/Upgrades/prism_scope",
+							ModificationDifficulty = 0,
+							ModificationEffects = {
+								"ScopeMagnification",
+								"ScopeOverwatchAngleDecrease",
+							},
+							Parameters = {
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeMagnification",
+									'Value', 2,
+									'Tag', "<ScopeMagnification>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeSubMagnification",
+									'Tag', "<ScopeSubMagnification>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeAimLevel",
+									'Value', 1,
+									'Tag', "<ScopeAimLevel>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "AimAccuracyAimLevel",
+									'Value', 1,
+									'Tag', "<AimAccuracyAimLevel>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "OpticMinRange",
+									'Value', 6,
+									'Tag', "<OpticMinRange>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "OpticNearFactor",
+									'Value', 92,
+									'Tag', "<OpticNearFactor>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeOverwatchAngle",
+									'Value', 85,
+									'Tag', "<ScopeOverwatchAngle>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "AimAccuracyPercent",
+									'Value', 125,
+									'Tag', "<AimAccuracyPercent>",
+								}),
+							},
+							ReticleInner = "Mod/e6L4ECj/Icons/scope/Cross_reticle.png",
+							ReticleOuter = "Mod/e6L4ECj/Icons/scope/ScopeOuter.png",
+							Slot = "Scope",
+							Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="MG5",Slot="Scope",Entity="JAZZ_MG5_Scope",param_bindings=false})},
+							comment = "Combat Universal T1 — mid 2x, mild near ~6, OW 85%, AimAccuracy 125",
+							group = "Scope",
+							id="JAZZ_MG5_Scope",
+						}),
+}),
 					PlaceObj('ModItemFolder', {
 						'name', "Sniper",
 					}, {
@@ -45547,7 +47314,7 @@ PlaceObj('WeaponComponentVisual', {
 							ReticleInnerSub = "Mod/e6L4ECj/Icons/scope/Mildotx10_reticle.png",
 							ReticleOuter = "Mod/e6L4ECj/Icons/scope/ScopeOuter.png",
 							Slot = "Scope",
-							Visuals = {
+							Visuals = {PlaceObj("WeaponComponentVisual",{ApplyTo="Beryl",Slot="Scope",Entity="WeaponAttA_ScopeSniperX10",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550",Slot="Scope",Entity="WeaponAttA_ScopeSniperX10",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550Custom",Slot="Scope",Entity="WeaponAttA_ScopeSniperX10",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552",Slot="Scope",Entity="WeaponAttA_ScopeSniperX10",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552SWAT",Slot="Scope",Entity="WeaponAttA_ScopeSniperX10",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A3",Slot="Scope",Entity="WeaponAttA_ScopeSniperX10",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A4",Slot="Scope",Entity="WeaponAttA_ScopeSniperX10",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3SniperV1",Slot="Scope",Entity="WeaponAttA_ScopeSniperX10",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Scope",Entity="WeaponAttA_ScopeSniperX10",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Scope",Entity="WeaponAttA_ScopeSniperX10",param_bindings=false}),
 PlaceObj('WeaponComponentVisual', { ApplyTo = "JAZZ_M14_MkIII", Entity = "JAZZ_M14_MkIII_Scope", Slot = "Scope", param_bindings = false }),
 								PlaceObj('WeaponComponentVisual', {
 									Entity = "WeaponAttA_ScopeSniperX10",
@@ -45578,7 +47345,7 @@ PlaceObj('WeaponComponentVisual', { ApplyTo = "JAZZ_M14_MkIII", Entity = "JAZZ_M
 									Slot = "Mount",
 									param_bindings = false,
 								}),
-																																																
+
 																																																								PlaceObj('WeaponComponentVisual', {
 									ApplyTo = "HK23e",
 									Entity = "Hk23eFurniture",
@@ -45688,7 +47455,7 @@ PlaceObj('WeaponComponentVisual', { ApplyTo = "JAZZ_M14_MkIII", Entity = "JAZZ_M
 							ReticleInnerSub = "Mod/e6L4ECj/Icons/scope/ScopeCrossZoom1.png",
 							ReticleOuter = "Mod/e6L4ECj/Icons/scope/ScopeOuter.png",
 							Slot = "Scope",
-							Visuals = {
+							Visuals = {PlaceObj("WeaponComponentVisual",{ApplyTo="Beryl",Slot="Scope",Entity="WeaponAttA_ScopeLongRange",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550",Slot="Scope",Entity="WeaponAttA_ScopeLongRange",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550Custom",Slot="Scope",Entity="WeaponAttA_ScopeLongRange",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552",Slot="Scope",Entity="WeaponAttA_ScopeLongRange",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552SWAT",Slot="Scope",Entity="WeaponAttA_ScopeLongRange",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="F2000",Slot="Scope",Entity="WeaponAttA_ScopeLongRange",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="F2000",Slot="Mount",Entity="JAZZ_F2000_Rail",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A3",Slot="Scope",Entity="WeaponAttA_ScopeLongRange",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A4",Slot="Scope",Entity="WeaponAttA_ScopeLongRange",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3SniperV1",Slot="Scope",Entity="WeaponAttA_ScopeLongRange",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Scope",Entity="WeaponAttA_ScopeLongRange",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Scope",Entity="WeaponAttA_ScopeLongRange",param_bindings=false}),
 								PlaceObj('WeaponComponentVisual', {
 									Entity = "WeaponAttA_ScopeLongRange",
 									Slot = "Scope",
@@ -45718,7 +47485,7 @@ PlaceObj('WeaponComponentVisual', { ApplyTo = "JAZZ_M14_MkIII", Entity = "JAZZ_M
 									Slot = "Mount",
 									param_bindings = false,
 								}),
-																																																
+
 																																																								PlaceObj('WeaponComponentVisual', {
 									ApplyTo = "HK23e",
 									Entity = "Hk23eFurniture",
@@ -45836,7 +47603,7 @@ PlaceObj('WeaponComponentVisual', { ApplyTo = "JAZZ_M14_MkIII", Entity = "JAZZ_M
 									Slot = "Mount",
 									param_bindings = false,
 								}),
-																																																
+
 																																																								PlaceObj('WeaponComponentVisual', {
 									ApplyTo = "HK23e",
 									Entity = "Hk23eFurniture",
@@ -45940,7 +47707,7 @@ PlaceObj('WeaponComponentVisual', { ApplyTo = "JAZZ_M14_MkIII", Entity = "JAZZ_M
 							ReticleInnerSub = "Mod/e6L4ECj/Icons/scope/ScopeCrossZoom1.png",
 							ReticleOuter = "Mod/e6L4ECj/Icons/scope/ScopeOuter.png",
 							Slot = "Scope",
-							Visuals = {
+							Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="G3A3",Slot="Scope",Entity="SteyrS_Scope",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A4",Slot="Scope",Entity="SteyrS_Scope",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3SniperV1",Slot="Scope",Entity="SteyrS_Scope",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Scope",Entity="SteyrS_Scope",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Scope",Entity="SteyrS_Scope",param_bindings=false}),
 								PlaceObj('WeaponComponentVisual', {
 									Entity = "SteyrS_Scope",
 									Slot = "Scope",
@@ -45970,7 +47737,7 @@ PlaceObj('WeaponComponentVisual', { ApplyTo = "JAZZ_M14_MkIII", Entity = "JAZZ_M
 									Slot = "Mount",
 									param_bindings = false,
 								}),
-																																																
+
 																																																								PlaceObj('WeaponComponentVisual', {
 									ApplyTo = "HK23e",
 									Entity = "Hk23eFurniture",
@@ -46122,7 +47889,7 @@ PlaceObj('WeaponComponentVisual', { ApplyTo = "JAZZ_M14_MkIII", Entity = "JAZZ_M
 									Slot = "Mount",
 									param_bindings = false,
 								}),
-																																																
+
 																																																								PlaceObj('WeaponComponentVisual', {
 									ApplyTo = "HK23e",
 									Entity = "Hk23eFurniture",
@@ -46487,30 +48254,15 @@ PlaceObj('WeaponComponentVisual', { ApplyTo = "JAZZ_M14_MkIII", Entity = "JAZZ_M
 							ReticleInnerSub = "Mod/e6L4ECj/Icons/scope/DA15_reticle.png",
 							ReticleOuter = "Mod/e6L4ECj/Icons/scope/ScopeOuter.png",
 							Slot = "Scope",
-							Visuals = {
+							Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="MP5",Slot="Scope",Entity="G3Scope_Rail",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A2",Slot="Scope",Entity="G3Scope_Rail",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A4",Slot="Scope",Entity="G3Scope_Rail",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5K",Slot="Scope",Entity="G3Scope_Rail",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5SD",Slot="Scope",Entity="G3Scope_Rail",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A3",Slot="Scope",Entity="G3Scope_Rail",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A4",Slot="Scope",Entity="G3Scope_Rail",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3SniperV1",Slot="Scope",Entity="G3Scope_Rail",param_bindings=false}),
 								PlaceObj('WeaponComponentVisual', {
 									Entity = "G3Scope_Rail",
 									Slot = "Scope",
 									param_bindings = false,
 								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5A2",
-									Entity = "MP5Plank",
-									Slot = "Mount",
-									param_bindings = false,
-								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5A4",
-									Entity = "MP5Plank",
-									Slot = "Mount",
-									param_bindings = false,
-								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5SD",
-									Entity = "MP5Plank",
-									Slot = "Mount",
-									param_bindings = false,
-								}),
+
+
+
 																																								PlaceObj('WeaponComponentVisual', {
 									ApplyTo = "HK23e",
 									Entity = "Hk23eFurniture",
@@ -46527,6 +48279,98 @@ PlaceObj('WeaponComponentVisual', { ApplyTo = "JAZZ_M14_MkIII", Entity = "JAZZ_M
 							comment = "Long Scope T3 — Zeiss 1.5-6x + mild AimAccuracy 115",
 							group = "Scope",
 							id = "JAZZ_Scope_DA15_6x",
+						}),
+PlaceObj('ModItemWeaponComponent', {
+							AdditionalCosts = {
+								PlaceObj('WeaponComponentCost', {
+									'Amount', 2,
+									'Type', "Parts",
+								}),
+								PlaceObj('WeaponComponentCost', {
+									'Amount', 1,
+									'Type', "Parts",
+								}),
+							},
+							Cost = 80,
+							DisplayName = T(890000000045105,"Современный прицел K98"),
+							Icon = "Mod/e6L4ECj/WeaponComponents/Optics/DA15_6x.png",
+							ModificationDifficulty = 0,
+							ModificationEffects = {
+								"ScopeMagnification",
+								"SmallMagnification",
+								"IncreaseShotAP",
+								"CritBonusWhenFullyAimed",
+								"ScopeOverwatchAngleDecreaseBig",
+							},
+							Parameters = {
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeMagnification",
+									'Value', 6,
+									'Tag', "<ScopeMagnification>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeSubMagnification",
+									'Tag', "<ScopeSubMagnification>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeAimLevel",
+									'Value', 3,
+									'Tag', "<ScopeAimLevel>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "OpticMinRange",
+									'Value', 10,
+									'Tag', "<OpticMinRange>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "OpticNearFactor",
+									'Value', 62,
+									'Tag', "<OpticNearFactor>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeOverwatchAngle",
+									'Value', 55,
+									'Tag', "<ScopeOverwatchAngle>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "ShotAP",
+									'Value', 1,
+									'Tag', "<ShotAP>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "AimAccuracyPercent",
+									'Value', 115,
+									'Tag', "<AimAccuracyPercent>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "AimAccuracyAimLevel",
+									'Value', 3,
+									'Tag', "<AimAccuracyAimLevel>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "SmallMagnification",
+									'Value', 1,
+									'Tag', "<SmallMagnification>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "SmallSubMagnification",
+									'Value', 5,
+									'Tag', "<SmallSubMagnification>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "SmallAimLevel",
+									'Value', 1,
+									'Tag', "<SmallAimLevel>",
+								}),
+							},
+							ReticleInner = "Mod/e6L4ECj/Icons/scope/DA6_reticle.png",
+							ReticleInnerSub = "Mod/e6L4ECj/Icons/scope/DA15_reticle.png",
+							ReticleOuter = "Mod/e6L4ECj/Icons/scope/ScopeOuter.png",
+							Slot = "Scope",
+							Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="Gewehr98",Slot="Scope",Entity="JAZZ_K98_ModernScope",param_bindings=false})},
+							comment = "Long Scope T3 — Zeiss 1.5-6x + mild AimAccuracy 115",
+							group = "Scope",
+							id = "JAZZ_K98_ModernScope",
 						}),
 						PlaceObj('ModItemWeaponComponent', {
 							AdditionalCosts = {
@@ -46785,6 +48629,82 @@ PlaceObj('WeaponComponentVisual', { ApplyTo = "JAZZ_M14_MkIII", Entity = "JAZZ_M
 							group = "Scope",
 							id = "JAZZ_Scope_ZF4",
 						}),
+PlaceObj('ModItemWeaponComponent', {
+							AdditionalCosts = {
+								PlaceObj('WeaponComponentCost', {
+									'Amount', 2,
+									'Type', "Parts",
+								}),
+								PlaceObj('WeaponComponentCost', {
+									'Amount', 1,
+									'Type', "Parts",
+								}),
+							},
+							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_Scope_ZF4.png",
+							Cost = 60,
+							DisplayName = T(890000000045104,"Прицел ZF39 для K98"),
+							Icon = "Mod/e6L4ECj/WeaponComponents/Optics/ZF4.png",
+							ModificationDifficulty = 0,
+							ModificationEffects = {
+								"ScopeMagnification",
+								"IncreaseShotAP",
+								"CritBonusWhenFullyAimed",
+								"ScopeOverwatchAngleDecreaseBig",
+							},
+							Parameters = {
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeMagnification",
+									'Value', 4,
+									'Tag', "<ScopeMagnification>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeSubMagnification",
+									'Tag', "<ScopeSubMagnification>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeAimLevel",
+									'Value', 3,
+									'Tag', "<ScopeAimLevel>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "OpticMinRange",
+									'Value', 8,
+									'Tag', "<OpticMinRange>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "OpticNearFactor",
+									'Value', 78,
+									'Tag', "<OpticNearFactor>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeOverwatchAngle",
+									'Value', 65,
+									'Tag', "<ScopeOverwatchAngle>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "ShotAP",
+									'Value', 1,
+									'Tag', "<ShotAP>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "AimAccuracyPercent",
+									'Value', 155,
+									'Tag', "<AimAccuracyPercent>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "AimAccuracyAimLevel",
+									'Value', 3,
+									'Tag', "<AimAccuracyAimLevel>",
+								}),
+							},
+							ReticleInner = "Mod/e6L4ECj/Icons/scope/PU_reticle.png",
+							ReticleOuter = "Mod/e6L4ECj/Icons/scope/ScopeOuter.png",
+							Slot = "Scope",
+							Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="Gewehr98",Slot="Scope",Entity="JAZZ_K98_ZF39",param_bindings=false})},
+							comment = "Long Scope T2 — ZF4 4x, AA 155 @ AimLevel 3",
+							group = "Scope",
+							id = "JAZZ_K98_ZF39",
+						}),
 						PlaceObj('ModItemWeaponComponent', {
 							AdditionalCosts = {
 								PlaceObj('WeaponComponentCost', {
@@ -46845,7 +48765,99 @@ PlaceObj('WeaponComponentVisual', { ApplyTo = "JAZZ_M14_MkIII", Entity = "JAZZ_M
 							group = "Scope",
 							id = "JAZZ_Scope_PSG",
 						}),
+
+PlaceObj('ModItemWeaponComponent', {
+							AdditionalCosts = {
+								PlaceObj('WeaponComponentCost', {
+									'Amount', 2,
+									'Type', "Parts",
+								}),
+								PlaceObj('WeaponComponentCost', {
+									'Amount', 1,
+									'Type', "Parts",
+								}),
+							},
+							Cost = 80,
+							DisplayName=T(890000000043101,"Штатный прицел ВКС"),
+							Icon = "Mod/e6L4ECj/WeaponComponents/Optics/ScopeX5.png",
+							ModificationDifficulty = 0,
+							ModificationEffects = {
+								"ScopeMagnification",
+								"SmallMagnification",
+								"IncreaseShotAP",
+								"CritBonusWhenFullyAimed",
+								"ScopeOverwatchAngleDecreaseBig",
+							},
+							Parameters = {
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeMagnification",
+									'Value', 6,
+									'Tag', "<ScopeMagnification>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeSubMagnification",
+									'Tag', "<ScopeSubMagnification>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeAimLevel",
+									'Value', 3,
+									'Tag', "<ScopeAimLevel>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "OpticMinRange",
+									'Value', 10,
+									'Tag', "<OpticMinRange>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "OpticNearFactor",
+									'Value', 62,
+									'Tag', "<OpticNearFactor>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "ScopeOverwatchAngle",
+									'Value', 55,
+									'Tag', "<ScopeOverwatchAngle>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "ShotAP",
+									'Value', 1,
+									'Tag', "<ShotAP>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "AimAccuracyPercent",
+									'Value', 115,
+									'Tag', "<AimAccuracyPercent>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "AimAccuracyAimLevel",
+									'Value', 3,
+									'Tag', "<AimAccuracyAimLevel>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "SmallMagnification",
+									'Value', 1,
+									'Tag', "<SmallMagnification>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "SmallSubMagnification",
+									'Tag', "<SmallSubMagnification>",
+								}),
+								PlaceObj('PresetParamNumber', {
+									'Name', "SmallAimLevel",
+									'Value', 1,
+									'Tag', "<SmallAimLevel>",
+								}),
+							},
+							ReticleInner = "Mod/e6L4ECj/Icons/scope/Cross_reticle.png",
+							ReticleInnerSub = "Mod/e6L4ECj/Icons/scope/ScopeCrossZoom1.png",
+							ReticleOuter = "Mod/e6L4ECj/Icons/scope/ScopeOuter.png",
+							Slot = "Scope",
+							Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="VKS",Slot="Scope",Entity="JAZZ_VKS_Scope",param_bindings=false})},
+							comment = "Long Scope T3 — 1-6x variable + mild AimAccuracy 115",
+							group = "Scope",
+							id="JAZZ_VKS_Scope",
 						}),
+}),
 					PlaceObj('ModItemFolder', {
 						'name', "Night",
 					}, {
@@ -47008,7 +49020,7 @@ PlaceObj('WeaponComponentVisual', { ApplyTo = "JAZZ_M14_MkIII", Entity = "JAZZ_M
 							ReticleInner = "Mod/e6L4ECj/Icons/scope/Mildotx10_reticle.png",
 							ReticleOuter = "Mod/e6L4ECj/Icons/scope/ScopeOuterGreen.png",
 							Slot = "Scope",
-							Visuals = {
+							Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="F2000",Slot="Scope",Entity="WeaponAttA_ScopeThermal",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="F2000",Slot="Mount",Entity="JAZZ_F2000_Rail",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A3",Slot="Scope",Entity="WeaponAttA_ScopeThermal",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A4",Slot="Scope",Entity="WeaponAttA_ScopeThermal",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3SniperV1",Slot="Scope",Entity="WeaponAttA_ScopeThermal",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Scope",Entity="WeaponAttA_ScopeThermal",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Scope",Entity="WeaponAttA_ScopeThermal",param_bindings=false}),
 																								PlaceObj('WeaponComponentVisual', {
 									Entity = "WeaponAttA_ScopeThermal",
 									Icon = "Mod/e6L4ECj/WeaponComponents/Optics/NVS.png",
@@ -47057,7 +49069,7 @@ PlaceObj('WeaponComponentVisual', { ApplyTo = "JAZZ_M14_MkIII", Entity = "JAZZ_M
 									Slot = "Mount",
 									param_bindings = false,
 								}),
-																																																
+
 																																																								PlaceObj('WeaponComponentVisual', {
 									ApplyTo = "HK23e",
 									Entity = "Hk23eFurniture",
@@ -47524,7 +49536,7 @@ PlaceObj('WeaponComponentVisual', {
 						"GrenadeLauncher",
 					},
 					Slot = "Under",
-					Visuals = {
+					Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Under",Entity="WeaponAttA_GrenadeLauncherM14",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Under",Entity="WeaponAttA_GrenadeLauncherM14",param_bindings=false}),
 PlaceObj('WeaponComponentVisual', {ApplyTo = "HK416", Entity = "WeaponAttA_GrenadeLauncherM14", Slot = "Under", param_bindings = false}),
 						PlaceObj('WeaponComponentVisual', {
 							ApplyTo = "AK74M",
@@ -47613,12 +49625,7 @@ PlaceObj('WeaponComponentVisual', {ApplyTo = "HK416", Entity = "WeaponAttA_Grena
 							Slot = "Under",
 							param_bindings = false,
 						}),
-						PlaceObj('WeaponComponentVisual', {
-							ApplyTo = "G36",
-							Entity = "WeaponAttA_GrenadeLauncherM14",
-							Slot = "Mount2",
-							param_bindings = false,
-						}),
+
 					},
 					group = "Underslung",
 					id = "JAZZ_GrenadeLauncher",
@@ -47850,7 +49857,25 @@ PlaceObj('WeaponComponentVisual', {
 						group = "Underslung",
 						id = "JAZZ_Handguard_RIS",
 					}),
+
+PlaceObj('ModItemWeaponComponent', {
+						DisplayName = T(375576659076, --[[ModItemWeaponComponent JAZZ_Handguard DisplayName]] "Цевьё"),
+						Icon = "UI/Icons/Upgrades/default_grenadelauncher",
+						Slot = "Handguard",
+						BlockSlots = { "Scope", "Under" },
+	Visuals = {
+	PlaceObj('WeaponComponentVisual', { ApplyTo = "VZ58", Entity = "JAZZ_VZ58_HandguardWood", Slot = "Handguard", param_bindings = false }),},
+						comment = "--Цевья",
+						group = "Underslung",
+						id = "JAZZ_VZ58_HandguardWood",
 					}),
+
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_MP5_HandguardStandard",group="MP5",Slot="Handguard",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000037132,"Штатное цевьё MP5"),ModificationEffects={},Visuals={},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_MP5_HandguardRIS",group="MP5",Slot="Handguard",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000037133,"Цевьё MP5 с планками"),ModificationEffects={},Visuals={},}),
+
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_Beryl_HandguardPlain",group="Beryl",Slot="Handguard",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_handguard",DisplayName=T(890000000038139,"Штатное цевьё Beryl"),ModificationEffects={},Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="Beryl",Slot="Handguard",Entity="JAZZ_Beryl_HandguardPlain",param_bindings=false})},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_Beryl_HandguardRIS",group="Beryl",Slot="Handguard",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_handguard",DisplayName=T(890000000038140,"Цевьё Beryl RIS"),ModificationEffects={},Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="Beryl",Slot="Handguard",Entity="JAZZ_Beryl_HandguardRIS",param_bindings=false})},}),
+}),
 				PlaceObj('ModItemWeaponComponent', {
 					AdditionalCosts = {
 						PlaceObj('WeaponComponentCost', {
@@ -47864,7 +49889,7 @@ PlaceObj('WeaponComponentVisual', {
 					ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_GP25.png",
 					Cost = 50,
 					DisplayName = T(304182346557, --[[ModItemWeaponComponent JAZZ_GP25 DisplayName]] "ГП-25"),
-					EnableWeapon = "M79",
+					EnableWeapon = "JAZZ_GP25_Launcher",
 					Icon = "UI/Icons/Upgrades/m16_grenade_launcher",
 					ModificationDifficulty = 20,
 					ModificationEffects = {
@@ -48020,7 +50045,7 @@ PlaceObj('WeaponComponentVisual', {
 						Icon = "UI/Icons/Upgrades/default_magazine",
 						ModificationDifficulty = 0,
 						Slot = "Magazine",
-						Visuals = {PlaceObj('WeaponComponentVisual', {ApplyTo="SCAR",Slot="Magazine",Entity="JAZZ_SCAR_L_Magazine",param_bindings=false}),PlaceObj('WeaponComponentVisual', {ApplyTo="HK416",Entity="JAZZ_HK416_Magazine",Slot="Magazine",param_bindings=false}),PlaceObj('WeaponComponentVisual', {ApplyTo="AEK971",Entity="JAZZ_AEK971_Magazine",Slot="Magazine",param_bindings=false}),
+						Visuals = {PlaceObj("WeaponComponentVisual",{ApplyTo="Saiga12",Slot="Magazine",Entity="JAZZ_Saiga12_Magazine",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5",Slot="Magazine",Entity="JAZZ_MP5_Magazine30",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A2",Slot="Magazine",Entity="JAZZ_MP5_Magazine30",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A4",Slot="Magazine",Entity="JAZZ_MP5_Magazine30",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5K",Slot="Magazine",Entity="JAZZ_MP5_Magazine30",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5SD",Slot="Magazine",Entity="JAZZ_MP5_Magazine30",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="F2000",Slot="Magazine",Entity="JAZZ_F2000_Magazine",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A3",Slot="Magazine",Entity="JAZZ_G3_Magazine",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A4",Slot="Magazine",Entity="JAZZ_G3_Magazine",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3SniperV1",Slot="Magazine",Entity="JAZZ_G3_Magazine",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Magazine",Entity="JAZZ_G36_Magazine",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Magazine",Entity="JAZZ_G36_Magazine",param_bindings=false}),PlaceObj('WeaponComponentVisual', {ApplyTo="SCAR",Slot="Magazine",Entity="JAZZ_SCAR_L_Magazine",param_bindings=false}),PlaceObj('WeaponComponentVisual', {ApplyTo="HK416",Entity="JAZZ_HK416_Magazine",Slot="Magazine",param_bindings=false}),PlaceObj('WeaponComponentVisual', {ApplyTo="AEK971",Entity="JAZZ_AEK971_Magazine",Slot="Magazine",param_bindings=false}),
 	PlaceObj('WeaponComponentVisual', { ApplyTo = "VZ58", Entity = "JAZZ_VZ58_Magazine", Slot = "Magazine", param_bindings = false }),
 			PlaceObj('WeaponComponentVisual', { ApplyTo = "AK103", Entity = "AKMWaffleMag", Slot = "Magazine", param_bindings = false, Icon = "UI/Icons/Upgrades/AK47_magazine" }),
 							PlaceObj('WeaponComponentVisual', {
@@ -48110,20 +50135,8 @@ PlaceObj('WeaponComponentVisual', {
 								Slot = "Magazine",
 								param_bindings = false,
 							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "MP5",
-								Entity = "WeaponAttA_MagazineMP5_01",
-								Icon = "Mod/e6L4ECj/WeaponComponents/Magazine/MP5_Mag30.png",
-								Slot = "Magazine",
-								param_bindings = false,
-							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "MP5K",
-								Entity = "WeaponAttA_MagazineMP5_02",
-								Icon = "Mod/e6L4ECj/WeaponComponents/Magazine/MP5_Mag30.png",
-								Slot = "Magazine",
-								param_bindings = false,
-							}),
+
+
 							PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "MP40",
 								Entity = "WeaponAttA_MagazineMP40_01",
@@ -48222,13 +50235,7 @@ PlaceObj('WeaponComponentVisual', {
 								Slot = "Magazine",
 								param_bindings = false,
 							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G36",
-								Entity = "WeaponAttA_MagazineHKG36_01",
-								Icon = "Mod/e6L4ECj/WeaponComponents/Magazine/G36_Mag30.png",
-								Slot = "Magazine",
-								param_bindings = false,
-							}),
+
 							PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "RPK74",
 								Entity = "WeaponAttA_MagazineAK74_01",
@@ -48377,13 +50384,7 @@ PlaceObj('WeaponComponentVisual', {
 								Slot = "Magazine",
 								param_bindings = false,
 							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G36c",
-								Entity = "G36cMag",
-								Icon = "Mod/e6L4ECj/WeaponComponents/Magazine/G36_Mag30.png",
-								Slot = "Magazine",
-								param_bindings = false,
-							}),
+
 							PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "FNMAG",
 								Entity = "M60MagOld",
@@ -48524,24 +50525,9 @@ PlaceObj('WeaponComponentVisual', {
 								Slot = "Magazine",
 								param_bindings = false,
 							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G3A3",
-								Entity = "G3Mag_20",
-								Slot = "Magazine",
-								param_bindings = false,
-							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G3A4",
-								Entity = "G3A4Magazine_20",
-								Slot = "Magazine",
-								param_bindings = false,
-							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "G3SniperV1",
-								Entity = "G3SniperMag_20",
-								Slot = "Magazine",
-								param_bindings = false,
-							}),
+
+
+
 							PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "CAR15",
 								Entity = "Stanag",
@@ -48549,27 +50535,9 @@ PlaceObj('WeaponComponentVisual', {
 								Slot = "Magazine",
 								param_bindings = false,
 							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "MP5A2",
-								Entity = "MP5Mag",
-								Icon = "Mod/e6L4ECj/WeaponComponents/Magazine/MP5_Mag30.png",
-								Slot = "Magazine",
-								param_bindings = false,
-							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "MP5A4",
-								Entity = "MP5MagV2",
-								Icon = "Mod/e6L4ECj/WeaponComponents/Magazine/MP5_Mag30.png",
-								Slot = "Magazine",
-								param_bindings = false,
-							}),
-							PlaceObj('WeaponComponentVisual', {
-								ApplyTo = "MP5SD",
-								Entity = "MP5MagV2",
-								Icon = "Mod/e6L4ECj/WeaponComponents/Magazine/MP5_Mag30.png",
-								Slot = "Magazine",
-								param_bindings = false,
-							}),
+
+
+
 							PlaceObj('WeaponComponentVisual', {
 								ApplyTo = "M16A1",
 								Entity = "Stanag30V2",
@@ -51875,7 +53843,7 @@ PlaceObj('WeaponComponentVisual', {
 							id = "JAZZ_MagDrum_30_100_HK33",
 						}),
 						PlaceObj('ModItemWeaponComponent', {
-							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_MagDrum_30_50.png",
+							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_MagDrum_30-50.png",
 							Cost = 50,
 							DisplayName = T(202821670683, --[[ModItemWeaponComponent JAZZ_MagDrum_30_50_THOMPSON DisplayName]] "Бубен"),
 							Icon = "UI/Icons/Upgrades/galil_magazine_large",
@@ -51923,7 +53891,7 @@ PlaceObj('WeaponComponentVisual', {
 							id = "JAZZ_MagDrum_30_50_THOMPSON",
 						}),
 						PlaceObj('ModItemWeaponComponent', {
-							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_MagDrum_30_50.png",
+							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_MagDrum_30-50.png",
 							Cost = 50,
 							DisplayName = T(202821670683, --[[ModItemWeaponComponent JAZZ_MagDrum_30_50_UZI DisplayName]] "Бубен"),
 							Icon = "UI/Icons/Upgrades/galil_magazine_large",
@@ -53228,19 +55196,13 @@ PlaceObj('WeaponComponentVisual', {
 								}),
 							},
 							Slot = "Magazine",
-							Visuals = {
+							Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Magazine",Entity="JAZZ_G36_Magazine",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Magazine",Entity="JAZZ_G36_Magazine",param_bindings=false}),
 								PlaceObj('WeaponComponentVisual', {
 									Entity = "WeaponAttA_Magazine_01",
 									Slot = "Magazine",
 									param_bindings = false,
 								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "G36",
-									Entity = "WeaponAttA_MagazineHKG36_03",
-									Icon = "UI/Icons/Upgrades/quick_G36_magazine",
-									Slot = "Magazine",
-									param_bindings = false,
-								}),
+
 							},
 							comment = "Mag family G36 — split from JAZZ_MagQuick",
 							group = "Clip",
@@ -53371,33 +55333,15 @@ PlaceObj('WeaponComponentVisual', {
 								}),
 							},
 							Slot = "Magazine",
-							Visuals = {
+							Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="G3A3",Slot="Magazine",Entity="G3SniperMag_10",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A4",Slot="Magazine",Entity="G3SniperMag_10",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3SniperV1",Slot="Magazine",Entity="G3SniperMag_10",param_bindings=false}),
 								PlaceObj('WeaponComponentVisual', {
 									Entity = "WeaponAttA_Magazine_01",
 									Slot = "Magazine",
 									param_bindings = false,
 								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "G3A3",
-									Entity = "G3SniperMag_10",
-									Icon = "UI/Icons/Upgrades/M14_magazine",
-									Slot = "Magazine",
-									param_bindings = false,
-								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "G3A4",
-									Entity = "G3SniperMag_10",
-									Icon = "UI/Icons/Upgrades/M14_magazine",
-									Slot = "Magazine",
-									param_bindings = false,
-								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "G3SniperV1",
-									Entity = "G3SniperMag_10",
-									Icon = "UI/Icons/Upgrades/M14_magazine",
-									Slot = "Magazine",
-									param_bindings = false,
-								}),
+
+
+
 							},
 							comment = "Mag family G3 — split from JAZZ_MagSmall20_10",
 							group = "Clip",
@@ -53551,47 +55495,17 @@ PlaceObj('WeaponComponentVisual', {
 								}),
 							},
 							Slot = "Magazine",
-							Visuals = {
+							Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="MP5",Slot="Magazine",Entity="MP5SmallMag",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A2",Slot="Magazine",Entity="MP5SmallMag",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A4",Slot="Magazine",Entity="MP5SmallMag",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5K",Slot="Magazine",Entity="MP5SmallMag",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5SD",Slot="Magazine",Entity="MP5SmallMag",param_bindings=false}),
 								PlaceObj('WeaponComponentVisual', {
 									Entity = "WeaponAttA_Magazine_01",
 									Slot = "Magazine",
 									param_bindings = false,
 								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5",
-									Entity = "WeaponAttA_MagazineMP5_03",
-									Icon = "Mod/e6L4ECj/WeaponComponents/Magazine/MP5_Mag15.png",
-									Slot = "Magazine",
-									param_bindings = false,
-								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5K",
-									Entity = "WeaponAttA_MagazineMP5_01",
-									Icon = "Mod/e6L4ECj/WeaponComponents/Magazine/MP5_Mag15.png",
-									Slot = "Magazine",
-									param_bindings = false,
-								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5A2",
-									Entity = "MP5SmallMag",
-									Icon = "Mod/e6L4ECj/WeaponComponents/Magazine/MP5_Mag15.png",
-									Slot = "Magazine",
-									param_bindings = false,
-								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5A4",
-									Entity = "MP5SmallMag",
-									Icon = "Mod/e6L4ECj/WeaponComponents/Magazine/MP5_Mag15.png",
-									Slot = "Magazine",
-									param_bindings = false,
-								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "MP5SD",
-									Entity = "MP5SmallMag",
-									Icon = "Mod/e6L4ECj/WeaponComponents/Magazine/MP5_Mag15.png",
-									Slot = "Magazine",
-									param_bindings = false,
-								}),
+
+
+
+
+
 							},
 							comment = "Mag family MP5 — split from JAZZ_MagSmall30_15",
 							group = "Clip",
@@ -55238,7 +57152,7 @@ PlaceObj('WeaponComponentVisual', {
 						'name', "MagDrum and belt",
 					}, {
 						PlaceObj('ModItemWeaponComponent', {
-							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_MagDrum_30_50.png",
+							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_MagDrum_30-50.png",
 							Cost = 50,
 							DisplayName = T(202821670683, --[[ModItemWeaponComponent JAZZ_MagDrum_30_50 DisplayName]] "Бубен"),
 							Icon = "UI/Icons/Upgrades/galil_magazine_large",
@@ -55267,7 +57181,7 @@ PlaceObj('WeaponComponentVisual', {
 								}),
 							},
 							Slot = "Magazine",
-							Visuals = {
+							Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="MP5",Slot="Magazine",Entity="JAZZ_MP5_Magazine50",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A2",Slot="Magazine",Entity="JAZZ_MP5_Magazine50",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A4",Slot="Magazine",Entity="JAZZ_MP5_Magazine50",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5K",Slot="Magazine",Entity="JAZZ_MP5_Magazine50",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5SD",Slot="Magazine",Entity="JAZZ_MP5_Magazine50",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A3",Slot="Magazine",Entity="JAZZ_G3_Drum",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A4",Slot="Magazine",Entity="JAZZ_G3_Drum",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3SniperV1",Slot="Magazine",Entity="JAZZ_G3_Drum",param_bindings=false}),
 								PlaceObj('WeaponComponentVisual', {
 									Entity = "WeaponAttA_Magazine_01",
 									Slot = "Magazine",
@@ -55341,7 +57255,7 @@ PlaceObj('WeaponComponentVisual', {
 							id = "JAZZ_MagDrum_35_71",
 						}),
 						PlaceObj('ModItemWeaponComponent', {
-							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_MagDrum_30_75.png",
+							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_MagDrum_30-75.png",
 							Cost = 50,
 							DisplayName = T(571428420057, --[[ModItemWeaponComponent JAZZ_MagDrum_30_75 DisplayName]] "Бубен"),
 							Icon = "UI/Icons/Upgrades/galil_magazine_large",
@@ -55497,7 +57411,7 @@ PlaceObj('WeaponComponentVisual', {
 							id = "JAZZ_MagDrum_30_100",
 						}),
 						PlaceObj('ModItemWeaponComponent', {
-							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_MagDrum_30_100_cumbersome.png",
+							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_MagDrum_30-100_cumbersome.png",
 							Cost = 50,
 							DisplayName = T(436643816571, --[[ModItemWeaponComponent JAZZ_MagDrum_30_100_cumbersome DisplayName]] "Бубен"),
 							Icon = "UI/Icons/Upgrades/galil_magazine_large",
@@ -55526,19 +57440,13 @@ PlaceObj('WeaponComponentVisual', {
 								}),
 							},
 							Slot = "Magazine",
-							Visuals = {
+							Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Magazine",Entity="JAZZ_G36_Drum",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Magazine",Entity="JAZZ_G36_Drum",param_bindings=false}),
 								PlaceObj('WeaponComponentVisual', {
 									Entity = "WeaponAttA_Magazine_01",
 									Slot = "Magazine",
 									param_bindings = false,
 								}),
-								PlaceObj('WeaponComponentVisual', {
-									ApplyTo = "G36",
-									Entity = "WeaponAttA_MagazineHKG36_02",
-									Icon = "UI/Icons/Upgrades/expanded_drum_G36_magazine",
-									Slot = "Magazine",
-									param_bindings = false,
-								}),
+
 								PlaceObj('WeaponComponentVisual', {
 									ApplyTo = "U100",
 									Entity = "U100_magazine_ext",
@@ -55716,8 +57624,1184 @@ PlaceObj('WeaponComponentVisual', {
 								id = "JAZZ_FNFAL_TacHandguard",
 							}),
 						}),
-					}),
-				}),
+
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_SIG_MagazineStandard",group="SIG",Slot="Magazine",Cost=100,ModificationDifficulty=20,Icon="Mod/e6L4ECj/WeaponComponents/Magazine/JAZZ_SIG_MagazineStandard.png",DisplayName=T(890000000038121,"Магазин SIG штатный (30)"),ModificationEffects={},Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550",Slot="Magazine",Entity="JAZZ_SIG_Standard_Magazine",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550Custom",Slot="Magazine",Entity="JAZZ_SIG_Standard_Magazine",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552",Slot="Magazine",Entity="JAZZ_SIG_Standard_Magazine",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552SWAT",Slot="Magazine",Entity="JAZZ_SIG_Standard_Magazine",param_bindings=false})},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_Beryl_MagazineStandard",group="Beryl",Slot="Magazine",Cost=100,ModificationDifficulty=20,Icon="Mod/e6L4ECj/WeaponComponents/Magazine/JAZZ_Beryl_MagazineStandard.png",DisplayName=T(890000000038135,"Магазин Beryl штатный (30)"),ModificationEffects={},Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="Beryl",Slot="Magazine",Entity="JAZZ_Beryl_Magazine",param_bindings=false})},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_Beryl_MagazineRIS",group="Beryl",Slot="Magazine",Cost=100,ModificationDifficulty=20,Icon="Mod/e6L4ECj/WeaponComponents/Magazine/JAZZ_Beryl_MagazineRIS.png",DisplayName=T(890000000038136,"Магазин Beryl полимерный (30)"),ModificationEffects={},Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="Beryl",Slot="Magazine",Entity="JAZZ_Beryl_MagazineRIS",param_bindings=false})},}),
+
+PlaceObj("ModItemWeaponComponent",{id="JAZZ_VKS_Magazine",group="Magazine",Slot="Magazine",Cost=0,ModificationDifficulty=0,Icon="UI/Icons/Upgrades/default_magazine",DisplayName=T(890000000043102,"Магазин ВКС, 5 патронов"),Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="VKS",Slot="Magazine",Entity="JAZZ_VKS_Magazine",param_bindings=false})}}),
+
+PlaceObj("ModItemWeaponComponent",{id="JAZZ_MG3_Magazine",group="Magazine",Slot="Magazine",Cost=0,ModificationDifficulty=0,Icon="UI/Icons/Upgrades/default_magazine",DisplayName=T(890000000044103,"Лента MG3, 50 патронов"),Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="MG3",Slot="Magazine",Entity="JAZZ_MG3_Magazine",param_bindings=false})}}),
+PlaceObj("ModItemWeaponComponent",{id="JAZZ_MG4_Magazine",group="Magazine",Slot="Magazine",Cost=0,ModificationDifficulty=0,Icon="UI/Icons/Upgrades/default_magazine",DisplayName=T(890000000044106,"Лента MG4, 100 патронов"),Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="MG4",Slot="Magazine",Entity="JAZZ_MG4_Magazine",param_bindings=false})}}),
+PlaceObj("ModItemWeaponComponent",{id="JAZZ_MG5_Magazine",group="Magazine",Slot="Magazine",Cost=0,ModificationDifficulty=0,Icon="UI/Icons/Upgrades/default_magazine",DisplayName=T(890000000044110,"Лента MG5, 100 патронов"),Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="MG5",Slot="Magazine",Entity="JAZZ_MG5_Magazine",param_bindings=false})}}),
+PlaceObj("ModItemWeaponComponent",{id="JAZZ_Negev_Magazine",group="Magazine",Slot="Magazine",Cost=0,ModificationDifficulty=0,Icon="UI/Icons/Upgrades/default_magazine",DisplayName=T(890000000044114,"Лента Negev, 150 патронов"),Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="Negev",Slot="Magazine",Entity="JAZZ_Negev_Magazine",param_bindings=false})}}),
+}),
+
+PlaceObj('ModItemFolder',{'name',"Rails"},{
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 300,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003101, --[[ModItemWeaponComponent JAZZ_Dovetail_AK DisplayName]] "Ласточкин хвост"),
+	DisplayNamePlural = T(990003101, --[[ModItemWeaponComponent JAZZ_Dovetail_AK DisplayNamePlural]] "Ласточкин хвост"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/AKSeriaMount.png",
+	ModificationDifficulty = 0,
+	Slot = "Dovetail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "AKM",
+				Entity = "AKSeriaMount",
+				Slot = "General",
+				param_bindings = false,
+			}),
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "AK74",
+				Entity = "AKSeriaMount",
+				Slot = "General",
+				param_bindings = false,
+			}),
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "AEK971",
+				Entity = "AKSeriaMount",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "PP19Bizon",
+				Entity = "AKSeriaMount",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Dovetail_AK",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 300,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003101, --[[ModItemWeaponComponent JAZZ_Dovetail_AKSU DisplayName]] "Ласточкин хвост"),
+	DisplayNamePlural = T(990003101, --[[ModItemWeaponComponent JAZZ_Dovetail_AKSU DisplayNamePlural]] "Ласточкин хвост"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountAKS74U_01.png",
+	ModificationDifficulty = 0,
+	Slot = "Dovetail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "AKSU",
+				Entity = "WeaponAttA_MountAKS74U_01",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Dovetail_AKSU",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 300,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003101, --[[ModItemWeaponComponent JAZZ_Dovetail_SVD DisplayName]] "Ласточкин хвост"),
+	DisplayNamePlural = T(990003101, --[[ModItemWeaponComponent JAZZ_Dovetail_SVD DisplayNamePlural]] "Ласточкин хвост"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountDragunov_01.png",
+	ModificationDifficulty = 0,
+	Slot = "Dovetail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "DragunovSVD",
+				Entity = "WeaponAttA_MountDragunov_01",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Dovetail_SVD",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 300,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003101, --[[ModItemWeaponComponent JAZZ_Dovetail_Val DisplayName]] "Ласточкин хвост"),
+	DisplayNamePlural = T(990003101, --[[ModItemWeaponComponent JAZZ_Dovetail_Val DisplayNamePlural]] "Ласточкин хвост"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/ValVSSMount.png",
+	ModificationDifficulty = 0,
+	Slot = "Dovetail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "AS_Val",
+				Entity = "ValVSSMount",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "VSS",
+				Entity = "ValVSSMount",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Dovetail_Val",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003105, --[[ModItemWeaponComponent JAZZ_Rail_NATO_AK DisplayName]] "Переходник НАТО"),
+	DisplayNamePlural = T(990003105, --[[ModItemWeaponComponent JAZZ_Rail_NATO_AK DisplayNamePlural]] "Переходник НАТО"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountAK47.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "AKM",
+				Entity = "WeaponAttA_MountAK47",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "AEK971",
+				Entity = "WeaponAttA_MountAK47",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "AK74M",
+				Entity = "WeaponAttA_MountAK47",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "AK105",
+				Entity = "WeaponAttA_MountAK47",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_NATO_AK",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003105, --[[ModItemWeaponComponent JAZZ_Rail_NATO_SVD DisplayName]] "Переходник НАТО"),
+	DisplayNamePlural = T(990003105, --[[ModItemWeaponComponent JAZZ_Rail_NATO_SVD DisplayNamePlural]] "Переходник НАТО"),
+	Icon = "UI/Icons/Upgrades/default_handguard",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_NATO_SVD",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003105, --[[ModItemWeaponComponent JAZZ_Rail_NATO_Val DisplayName]] "Переходник НАТО"),
+	DisplayNamePlural = T(990003105, --[[ModItemWeaponComponent JAZZ_Rail_NATO_Val DisplayNamePlural]] "Переходник НАТО"),
+	Icon = "UI/Icons/Upgrades/default_handguard",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_NATO_Val",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_AR DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_AR DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/CAR15Mount.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "CAR15",
+				Entity = "CAR15Mount",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "M16A1",
+				Entity = "CAR15Mount",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "AR10",
+				Entity = "CAR15Mount",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_AR",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M16A2 DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M16A2 DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/CAR15Mount.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "M16A2",
+				Entity = "CAR15Mount",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_M16A2",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M16A2_Side DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M16A2_Side DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountFrontCAR15.png",
+	ModificationDifficulty = 0,
+	Slot = "RailSide",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "M16A2",
+				Entity = "WeaponAttA_MountFrontCAR15",
+				Slot = "Mount3",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_M16A2_Side",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_AUG DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_AUG DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountSteyr.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "AUG",
+				Entity = "WeaponAttA_MountSteyr",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_AUG",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_AUG_Side DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_AUG_Side DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_SideMountSteyr.png",
+	ModificationDifficulty = 0,
+	Slot = "RailSide",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "AUG",
+				Entity = "WeaponAttA_SideMountSteyr",
+				Slot = "Mountside",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_AUG_Side",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_FAMAS DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_FAMAS DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountAnaconda.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "FAMAS",
+				Entity = "WeaponAttA_MountAnaconda",
+				Slot = "Mount1",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_FAMAS",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_FAL DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_FAL DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountFNFal_01.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "FNFAL",
+				Entity = "WeaponAttA_MountFNFal_01",
+				Slot = "Mount1",
+				param_bindings = false,
+			}),
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "JAZZ_FNFAL_Tactical",
+				Entity = "WeaponAttA_MountFNFal_01",
+				Slot = "Mount1",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_FAL",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_G3 DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_G3 DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/G3Mount.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="G3A3",Slot="Rail",Entity="JAZZ_G3_Rail",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3A4",Slot="Rail",Entity="JAZZ_G3_Rail",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G3SniperV1",Slot="Rail",Entity="JAZZ_G3_Rail",param_bindings=false}),
+
+
+
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_G3",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_G36 DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_G36 DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountHKG36_01.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Rail",Entity="JAZZ_G36_Rail",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Rail",Entity="JAZZ_G36_Rail",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36",Slot="Mount",Entity="JAZZ_G36_Standard_SideRails",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="G36c",Slot="Mount",Entity="JAZZ_G36_Standard_SideRails",param_bindings=false}),
+
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_G36",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_HK21 DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_HK21 DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountHK21_01.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "HK21",
+				Entity = "WeaponAttA_MountHK21_01",
+				Slot = "Mount1",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_HK21",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_HK33 DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_HK33 DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/HK33__Mount.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "HK33",
+				Entity = "HK33__Mount",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_HK33",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Galil DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Galil DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountGalil.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "Galil",
+				Entity = "WeaponAttA_MountGalil",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_Galil",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M24 DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M24 DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountM24.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "M24Sniper",
+				Entity = "WeaponAttA_MountM24",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_M24",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Winchester DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Winchester DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountWinchester.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "Winchester1894",
+				Entity = "WeaponAttA_MountWinchester",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_Winchester",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_AA12 DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_AA12 DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountAA12_02.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "AA12",
+				Entity = "WeaponAttA_MountAA12_02",
+				Slot = "Mount2",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_AA12",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Ithaca DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Ithaca DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/Ithaca_Rail.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "Ithaca",
+				Entity = "Ithaca_Rail",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_Ithaca",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_R870 DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_R870 DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/UMPScopeRail.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "R870",
+				Entity = "UMPScopeRail",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_R870",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_UMP DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_UMP DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/UMPScopeRail.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "UMP45",
+				Entity = "UMPScopeRail",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_UMP",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_MP5K DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_MP5K DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountMP5.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {PlaceObj('WeaponComponentVisual',{ApplyTo="MP5",Slot="Rail",Entity="JAZZ_MP5_Rail",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A2",Slot="Rail",Entity="JAZZ_MP5_Rail",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5A4",Slot="Rail",Entity="JAZZ_MP5_Rail",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5K",Slot="Rail",Entity="JAZZ_MP5_Rail",param_bindings=false}),PlaceObj('WeaponComponentVisual',{ApplyTo="MP5SD",Slot="Rail",Entity="JAZZ_MP5_Rail",param_bindings=false}),
+
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_MP5K",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_UZI DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_UZI DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountUzi_02.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "UZI",
+				Entity = "WeaponAttA_MountUzi_02",
+				Slot = "Mount2",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_UZI",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_MicroUZI DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_MicroUZI DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountUzi_01.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "MicroUZI",
+				Entity = "WeaponAttA_MountUzi_01",
+				Slot = "Mount1",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_MicroUZI",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M14 DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M14 DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/JAZZ_M14_OpticsMount.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "M14SAW",
+				Entity = "JAZZ_M14_OpticsMount",
+				Slot = "Opticsmount",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_M14",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M21 DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M21 DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/JAZZ_M14_OpticsMount.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "M21",
+				Entity = "JAZZ_M14_OpticsMount",
+				Slot = "Opticsmount",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_M21",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_MkIII DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_MkIII DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_SideMountM14.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "JAZZ_M14_MkIII",
+				Entity = "WeaponAttA_SideMountM14",
+				Slot = "Mountside",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_MkIII",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M1A DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M1A DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/JAZZ_M14_OpticsMount.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "M1A",
+				Entity = "JAZZ_M14_OpticsMount",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_M1A",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Commando DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Commando DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountFrontCAR15.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "M4Commando",
+				Entity = "WeaponAttA_MountFrontCAR15",
+				Slot = "Mountfront",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_Commando",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_PSG DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_PSG DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_FrontMountM24.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "PSG1",
+				Entity = "WeaponAttA_FrontMountM24",
+				Slot = "Mountfront",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_PSG",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Beretta DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Beretta DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountBeretta.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "Bereta92",
+				Entity = "WeaponAttA_MountBeretta",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_Beretta",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_PistolUnder DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_PistolUnder DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountBottomCAR15.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "CZ52",
+				Entity = "WeaponAttA_MountBottomCAR15",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "MAC1950",
+				Entity = "WeaponAttA_MountBottomCAR15",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_PistolUnder",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_P220 DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_P220 DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/P220RailUnder.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "P220",
+				Entity = "P220RailUnder",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_P220",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 100,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Anaconda DisplayName]] "Планка"),
+	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Anaconda DisplayNamePlural]] "Планка"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountAnaconda.png",
+	ModificationDifficulty = 0,
+	Slot = "Rail",
+	Visuals = {
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "ColtAnaconda",
+				Entity = "WeaponAttA_MountAnaconda",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Rail_Anaconda",
+}),
+
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_SIG_Rail",group="SIG",Slot="Rail",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/prism_scope",DisplayName=T(890000000038122,"Планка SIG"),ModificationEffects={},Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550",Slot="Rail",Entity="JAZZ_SIG_Rail",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig550Custom",Slot="Rail",Entity="JAZZ_SIG_Rail",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552",Slot="Rail",Entity="JAZZ_SIG_Rail",param_bindings=false}),PlaceObj("WeaponComponentVisual",{ApplyTo="Sig552SWAT",Slot="Rail",Entity="JAZZ_SIG_Rail",param_bindings=false})},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_Beryl_Rail",group="Beryl",Slot="Rail",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/prism_scope",DisplayName=T(890000000038137,"Планка Beryl"),ModificationEffects={},Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="Beryl",Slot="Rail",Entity="JAZZ_Beryl_Rail",param_bindings=false})},}),
+}),
+
+PlaceObj('ModItemFolder',{'name',"Conversions"},{
+PlaceObj('ModItemWeaponComponent', {ModificationEffects={"JAZZ_ClassChange_M14",},
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 1000,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003124, --[[ModItemWeaponComponent JAZZ_M14_SniperKit DisplayName]] "Sniper Kit"),
+	DisplayNamePlural = T(990003124, --[[ModItemWeaponComponent JAZZ_M14_SniperKit DisplayNamePlural]] "Sniper Kit"),
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/JAZZ_M14_OpticsMount.png",
+	ModificationDifficulty = 0,
+	Slot = "Conversion",
+	Visuals = {},
+	comment = "JAZZ-WEAPON-M14M21-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_M14_SniperKit",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 1000,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003111, --[[ModItemWeaponComponent JAZZ_Conversion_Mosin DisplayName]] "Снайперская винтовка Мосина"),
+	DisplayNamePlural = T(990003111, --[[ModItemWeaponComponent JAZZ_Conversion_Mosin DisplayNamePlural]] "Снайперская винтовка Мосина"),
+	Icon = "UI/Icons/Upgrades/default_handguard",
+	ModificationDifficulty = 0,
+	Slot = "Conversion",
+	Visuals = {
+
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Conversion_Mosin",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 1000,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003112, --[[ModItemWeaponComponent JAZZ_Conversion_SVT DisplayName]] "СВТ-40 с ПУ"),
+	DisplayNamePlural = T(990003112, --[[ModItemWeaponComponent JAZZ_Conversion_SVT DisplayNamePlural]] "СВТ-40 с ПУ"),
+	Icon = "UI/Icons/Upgrades/default_handguard",
+	ModificationDifficulty = 0,
+	Slot = "Conversion",
+	Visuals = {
+
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Conversion_SVT",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 1000,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003113, --[[ModItemWeaponComponent JAZZ_Conversion_G43 DisplayName]] "G43 с ZF4"),
+	DisplayNamePlural = T(990003113, --[[ModItemWeaponComponent JAZZ_Conversion_G43 DisplayNamePlural]] "G43 с ZF4"),
+	Icon = "UI/Icons/Upgrades/default_handguard",
+	ModificationDifficulty = 0,
+	Slot = "Conversion",
+	Visuals = {
+
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Conversion_G43",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 1000,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003114, --[[ModItemWeaponComponent JAZZ_Conversion_Springfield DisplayName]] "Springfield M1903A4"),
+	DisplayNamePlural = T(990003114, --[[ModItemWeaponComponent JAZZ_Conversion_Springfield DisplayNamePlural]] "Springfield M1903A4"),
+	Icon = "UI/Icons/Upgrades/default_handguard",
+	ModificationDifficulty = 0,
+	Slot = "Conversion",
+	Visuals = {
+
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Conversion_Springfield",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 1000,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(890000000045101,"Историческое боковое крепление K98"),
+	DisplayNamePlural = T(890000000045101,"Историческое боковое крепление K98"),
+	Icon = "UI/Icons/Upgrades/default_handguard",
+	ModificationDifficulty = 0,
+	Slot = "Conversion",
+	Visuals = {PlaceObj("WeaponComponentVisual",{ApplyTo="Gewehr98",Slot="Origin",Entity="JAZZ_K98_HistoricMount",param_bindings=false})},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Conversion_Gewehr",
+}),
+PlaceObj("ModItemWeaponComponent",{id="JAZZ_K98_ModernKit",Slot="Conversion",group="JAZZ K98",Cost=0,AdditionalCosts={PlaceObj("WeaponComponentCost",{Amount=3000,Type="Parts"})},ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_handguard",DisplayName=T(890000000045102,"K98: глубокая модернизация"),Description=T(890000000045103,"Меняет ложу и устанавливает верхнюю планку. Открывает современную оптику; прицел покупается отдельно. Калибр и ручное перезаряжание сохраняются."),Visuals={}}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 1000,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003116, --[[ModItemWeaponComponent JAZZ_Conversion_STG DisplayName]] "StG-44 с ZF4"),
+	DisplayNamePlural = T(990003116, --[[ModItemWeaponComponent JAZZ_Conversion_STG DisplayNamePlural]] "StG-44 с ZF4"),
+	Icon = "UI/Icons/Upgrades/default_handguard",
+	ModificationDifficulty = 0,
+	Slot = "Conversion",
+	Visuals = {
+
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Conversion_STG",
+}),
+PlaceObj('ModItemWeaponComponent', {
+	AdditionalCosts = {
+		PlaceObj('WeaponComponentCost', {
+			'Amount', 1000,
+			'Type', "Parts",
+		}),
+	},
+	Cost = 0,
+	DisplayName = T(990003117, --[[ModItemWeaponComponent JAZZ_Conversion_Garand DisplayName]] "Снайперский М1 Гаранд"),
+	DisplayNamePlural = T(990003117, --[[ModItemWeaponComponent JAZZ_Conversion_Garand DisplayNamePlural]] "Снайперский М1 Гаранд"),
+	Icon = "UI/Icons/Upgrades/default_handguard",
+	ModificationDifficulty = 0,
+	Slot = "Conversion",
+	Visuals = {
+
+	},
+	comment = "JAZZ-WEAPON-RAIL-001",
+	group = "JAZZ Rails",
+	id = "JAZZ_Conversion_Garand",
+}),
+PlaceObj('ModItemWeaponComponent', {id="JAZZ_SCAR_L",group="Conversion",Slot="Conversion",Cost=100,ModificationDifficulty=25,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000034109, "SCAR-L"),ModificationEffects={"JAZZ_ClassChange_SCARKit",},Visuals={},}),
+PlaceObj('ModItemWeaponComponent', {id="JAZZ_SCAR_H",group="Conversion",Slot="Conversion",Cost=100,ModificationDifficulty=25,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000034110, "SCAR-H"),ModificationEffects={"JAZZ_ClassChange_SCARKit","JAZZ_SCAR_Caliber762","JAZZ_SCAR_H_Damage","JAZZ_SCAR_H_WeaponRange","JAZZ_SCAR_H_Recoil","JAZZ_SCAR_H_Grouping","JAZZ_SCAR_H_CyclicRPM","JAZZ_SCAR_H_MagazineSize","JAZZ_SCAR_H_ShootAP"},Visuals={},}),
+PlaceObj('ModItemWeaponComponent', {id="JAZZ_SCAR_SSR",group="Conversion",Slot="Conversion",Cost=100,ModificationDifficulty=25,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000034111, "SCAR SSR"),ModificationEffects={"JAZZ_ClassChange_Battle","JAZZ_SCAR_Caliber762","JAZZ_SCAR_H_Damage","JAZZ_SCAR_H_WeaponRange","JAZZ_SCAR_H_Recoil","JAZZ_SCAR_H_Grouping","JAZZ_SCAR_H_CyclicRPM","JAZZ_SCAR_H_MagazineSize","JAZZ_SCAR_H_ShootAP"},Visuals={},BlockSlots={"Barrel","Stock"},}),
+
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_MP5_TriggerA2",group="MP5",Slot="Conversion",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000037125,"A2"),ModificationEffects={"JAZZ_MP5_A2_Reliability","JAZZ_MP5_A2_AimAccuracy","JAZZ_MP5_A2_Grouping","JAZZ_MP5_A2_WeaponResource"},Visuals={},}),
+PlaceObj('ModItemWeaponComponent',{id="JAZZ_MP5_TriggerA4",group="MP5",Slot="Conversion",Cost=100,ModificationDifficulty=20,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000037126,"A4"),ModificationEffects={},Visuals={},}),
+}),
+}),
 			PlaceObj('ModItemFolder', {
 				'name', "Resources",
 			}, {
@@ -58298,7 +61382,14 @@ PlaceObj('WeaponComponentVisual', {
 				id = "Conversion",
 			}),
 
-			}),
+
+PlaceObj("ModItemFolder",{"name","R870 modular"},{PlaceObj("ModItemWeaponComponent",{id="JAZZ_R870_Barrel",Slot="Barrel",group="JAZZ R870",Cost=0,AdditionalCosts={PlaceObj("WeaponComponentCost",{Amount=0,Type="Parts"})},ModificationDifficulty=10,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000047101,"Штатный ствол R870"),Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="R870",Slot="Barrel",Entity="JAZZ_R870_Barrel",param_bindings=false})}}),
+PlaceObj("ModItemWeaponComponent",{id="JAZZ_R870_BarrelShort",Slot="Barrel",group="JAZZ R870",Cost=0,AdditionalCosts={PlaceObj("WeaponComponentCost",{Amount=600,Type="Parts"})},ModificationDifficulty=10,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000047102,"Короткий ствол R870"),Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="R870",Slot="Barrel",Entity="JAZZ_R870_BarrelShort",param_bindings=false})}}),
+PlaceObj("ModItemWeaponComponent",{id="JAZZ_R870_Stock",Slot="Stock",group="JAZZ R870",Cost=0,AdditionalCosts={PlaceObj("WeaponComponentCost",{Amount=0,Type="Parts"})},ModificationDifficulty=10,Icon="UI/Icons/Upgrades/default_stock",DisplayName=T(890000000047103,"Приклад R870"),Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="R870",Slot="Stock",Entity="JAZZ_R870_Stock",param_bindings=false})}}),
+PlaceObj("ModItemWeaponComponent",{id="JAZZ_R870_PistolStock",Slot="Stock",group="JAZZ R870",Cost=0,AdditionalCosts={PlaceObj("WeaponComponentCost",{Amount=400,Type="Parts"})},ModificationDifficulty=10,Icon="UI/Icons/Upgrades/default_stock",DisplayName=T(890000000047104,"Пистолетная рукоять R870"),Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="R870",Slot="Stock",Entity="JAZZ_R870_PistolStock",param_bindings=false})}}),
+PlaceObj("ModItemWeaponComponent",{id="JAZZ_R870_Handguard",Slot="Handguard",group="JAZZ R870",Cost=0,AdditionalCosts={PlaceObj("WeaponComponentCost",{Amount=0,Type="Parts"})},ModificationDifficulty=10,Icon="UI/Icons/Upgrades/default_handguard",DisplayName=T(890000000047105,"Цевьё R870"),Visuals={PlaceObj("WeaponComponentVisual",{ApplyTo="R870",Slot="Handguard",Entity="JAZZ_R870_Handguard",param_bindings=false})}}),
+PlaceObj("ModItemWeaponComponent",{id="JAZZ_R870_TacticalKit",Slot="Conversion",group="JAZZ R870",Cost=0,AdditionalCosts={PlaceObj("WeaponComponentCost",{Amount=1800,Type="Parts"})},ModificationDifficulty=10,Icon="UI/Icons/Upgrades/default_handguard",DisplayName=T(890000000047106,"R870: тактический комплект"),Visuals={}})}),
+}),
 		PlaceObj('ModItemFolder', {
 			'name', "Melee",
 		}, {
@@ -64176,7 +67267,7 @@ PlaceObj('WeaponComponentVisual', {
 							if not target:IsUsingCover() and g_Combat:AreEnemiesAware(g_CurrentTeam) then
 								target:ApplyTempHitPoints(self:ResolveValue("outOfCoverGrit"))
 							end
-							
+
 							-- next to enemy buff
 							local nearestEnemy = GetNearestEnemy(target)
 							if nearestEnemy and target:IsAdjacentTo(nearestEnemy) then
@@ -64232,7 +67323,7 @@ PlaceObj('WeaponComponentVisual', {
 					if LastLoadedOrLoadingIMode == "IModeCombatMelee" then
 						return T{930612158384, "Select the unit you would like to bandage, healing them for <hp>% of their max HP.", hp = percent}
 					end
-					
+
 					return T{self.Description, hp = percent}
 				end,
 				GetAnyTarget = function (self, units)
@@ -64256,15 +67347,15 @@ PlaceObj('WeaponComponentVisual', {
 					if not JazzGetEquippedKitMedicine(unit) then
 						return "hidden"
 					end
-					
+
 					if g_Combat and not unit:HasAP(self.ActionPoints) then 
-						return "disabled", GetUnitNoApReason(unit) 
+						return "disabled", GetUnitNoApReason(unit)
 					end
-					
+
 					if not GetBandageTargets(unit, "any", "reachable") then
 						return "disabled", AttackDisableReasons.NoBandageTarget
 					end
-					
+
 					return "enabled"
 				end,
 				Icon = "Mod/e6L4ECj/Icons/Med/kit.png",
@@ -64687,7 +67778,7 @@ PlaceObj('WeaponComponentVisual', {
 						target:RemoveStatusEffect("Stabilized")
 						target:AddStatusEffect("BleedingOut")
 					end
-					
+
 					if not obj:IsDead() then
 						obj:ClearBehaviors("Bandage")
 						if CurrentThread() == obj.command_thread then
@@ -64724,7 +67815,7 @@ PlaceObj('WeaponComponentVisual', {
 								target.downed_check_penalty = target.downed_check_penalty + self:ResolveValue("add_penalty")
 								CombatLog("short", T{333799512710, "<em><LogName></em> is <em>bleeding</em>", target})
 							end
-							
+
 							CombatBadgeAboveNameTextUpdate(target.ui_badge.idAboveName)
 						end,
 						param_bindings = false,
@@ -64774,7 +67865,7 @@ PlaceObj('WeaponComponentVisual', {
 							if RollSkillCheck(healer, "Medical", 100,-30) then
 								patient:RemoveStatusEffect("Bleeding", "all")
 							end
-							
+
 							if not IsMerc(healer) then 
 							    patient:RemoveStatusEffect("Bleeding", "all")
 							end
@@ -64787,7 +67878,7 @@ PlaceObj('WeaponComponentVisual', {
 							if RollSkillCheck(healer, "Medical", 100,-30) then
 								patient:RemoveStatusEffect("Bleeding", "all")
 							end
-							
+
 							if not IsMerc(healer) then 
 							    patient:RemoveStatusEffect("Bleeding", "all")
 							end
@@ -64807,7 +67898,7 @@ PlaceObj('WeaponComponentVisual', {
 					PlaceObj('UnitReaction', {
 						Event = "OnCalcChanceToHit",
 						Handler = function (self, target, attacker, action, attack_target, weapon1, weapon2, data)
-							
+
 							if target == attacker then
 							----------------------------------
 								local effect = attacker:GetStatusEffect("Bleeding", "all")
@@ -64835,7 +67926,7 @@ PlaceObj('WeaponComponentVisual', {
 				'Description', T(890000000010000, --[[ModItemCharacterEffectCompositeDef Bleeding Description]] "Light bleeding: <color EmStyle><DamagePerTurn> HP</color> per stack each turn. Bandage removes one light stack (or reduces a worse stack by one tier)."),
 				'AddEffectText', T(488938284982, --[[ModItemCharacterEffectCompositeDef Bleeding AddEffectText]] "<color EmStyle><DisplayName></color> is bleeding"),
 				'OnAdded', function (self, obj)
-					
+
 				end,
 				'OnRemoved', function (self, obj)
 					--if g_Combat and not obj:HasStatusEffect("BeingBandaged") then
@@ -65588,7 +68679,7 @@ PlaceObj('WeaponComponentVisual', {
 						Handler = function (self, target, id, stacks_remaining)
 							if self.class == id and stacks_remaining > 0 then
 								-- handle add/remove stacks
-								RecalcMaxHitPoints(target)	
+								RecalcMaxHitPoints(target)
 							end
 						end,
 						param_bindings = false,
@@ -65598,7 +68689,7 @@ PlaceObj('WeaponComponentVisual', {
 				'Description', T(345786294171, --[[ModItemCharacterEffectCompositeDef Wounded Description]] "Макс. количество <color EmStyle>ОЗ снижается на <MaxHpReductionPerStack></color> за каждую рану. Так же с каждой раной снижается <color EmStyle>Количество ОД </color>. Можно вылечить операцией <color EmStyle>Лечение ран</color> в режиме Вида со спутника."),
 				'OnAdded', function (self, obj)
 					RecalcMaxHitPoints(obj)
-					
+
 					if not IsKindOf(obj, "Unit") then
 						return
 					end
@@ -65607,19 +68698,19 @@ PlaceObj('WeaponComponentVisual', {
 					local count
 					if effect then
 					 	count = effect.stacks 
-					else 
+					else
 						count = 0
 					end
 					local mod1 = 20 + count * (-10)
-					
+
 					if not RollSkillCheck(obj, "Health", 90, mod1) then
 						obj:AddStatusEffect("Bleeding")
 					end
-					
+
 					--if not RollSkillCheck(obj, "Health", 70, mod1) then
 					--	obj:AddStatusEffect("Bleeding")
 					--end
-					
+
 					--if not RollSkillCheck(obj, "Health", 50, mod1) then
 					--	local roll = 1 + obj:Random(100)
 					--	if roll < 35 then
@@ -65630,18 +68721,18 @@ PlaceObj('WeaponComponentVisual', {
 					--	obj:AddStatusEffect("Blinded")
 					--	else
 					--	obj:AddStatusEffect("Unconscious")
-					--	end 	
+					--	end
 					--end
-					
+
 					---------------------------------------------------------------
-					
+
 					if not obj:HasStainType("Blood") then
 						local spot = obj:GetEffectValue("wounded_stain_spot")
 						if spot then
 							obj:AddStain("Blood", spot)
 						end
 					end
-					
+
 					if not obj.wounded_this_turn and GameState.Heat then
 						if not RollSkillCheck(obj, "Health") then
 							obj:ChangeTired(1)
@@ -65710,7 +68801,7 @@ PlaceObj('WeaponComponentVisual', {
 															if effect then
 															 	count = effect.stacks 
 															end
-							
+
 							if target == attacker then
 								ApplyCthModifier_Add(self, data, count * self:ResolveValue("accuracy_modifier"))
 							end
@@ -65734,10 +68825,10 @@ PlaceObj('WeaponComponentVisual', {
 							local count
 							if effect then
 							 	count = effect.stacks 
-							else 
+							else
 								count = 0
 							end
-							
+
 							if count<3 then 
 								target:RemoveStatusEffect("Slowed")
 							end
@@ -65801,7 +68892,7 @@ PlaceObj('WeaponComponentVisual', {
 							 	count = effect.stacks 
 							end
 							local mod = count * 10
-							
+
 							local hp = target.TempHitPoints + target.HitPoints
 							if target:Random(hp) > 50   then
 								target:RemoveStatusEffect("Slowed")
@@ -65816,10 +68907,10 @@ PlaceObj('WeaponComponentVisual', {
 							local count
 							if effect then
 							 	count = effect.stacks 
-							else 
+							else
 								count = 0
 							end
-							
+
 							if count<3 then 
 								target:RemoveStatusEffect("Slowed")
 							end
@@ -66012,7 +69103,7 @@ PlaceObj('WeaponComponentVisual', {
 				'Description', "",
 				'OnAdded', function (self, obj)
 					local willPointsDamage = 40
-					
+
 					obj.WillPoints = obj.WillPoints - MulDivRound(100-obj:StunGrenadeProtection(),willPointsDamage,100)
 					obj:ApplySuppressionStatus()
 				end,
@@ -66113,9 +69204,9 @@ PlaceObj('WeaponComponentVisual', {
 							--if target:Random(100) < chance then
 							--	target:AddStatusEffect("Panicked")
 							--end
-							
+
 							local willPointsDamage = 20
-							
+
 							target.WillPoints = target.WillPoints - willPointsDamage
 							target:ApplySuppressionStatus()
 							PlayVoiceResponse(target, "Pain")
@@ -66604,7 +69695,7 @@ PlaceObj('WeaponComponentVisual', {
 						local unit = units[1]
 						local attacks, aim = unit:GetOverwatchAttacksAndAim(self, args)
 						args.num_attacks = attacks
-						
+
 						local ap = self:GetAPCost(unit, args)
 						args.aim = aim
 						NetStartCombatAction(self.id, unit, ap, args)
@@ -66616,8 +69707,8 @@ PlaceObj('WeaponComponentVisual', {
 						local weapon = self:GetAttackWeapons(unit, args)
 						if not weapon or (weapon.PreparedAttackType ~= "Overwatch" and weapon.PreparedAttackType ~= "Both") then return -1 end
 						local attack = unit:GetDefaultAttackAction("ranged", "ungrouped")
-						
-						
+
+
 						local atk_cost = attack:GetAPCost(unit, args)
 						-- Scope HawksEye: sniper Overwatch costs 1 AP (keep remaining AP).
 						if HasPerk(unit, "HawksEye") and IsKindOf(weapon, "SniperRifle") then
@@ -66631,11 +69722,11 @@ PlaceObj('WeaponComponentVisual', {
 						local apply, value = Presets.ChanceToHitModifier.Default.OpportunityAttack:CalcValue(unit, nil, nil, nil, nil, nil, nil, nil, true)
 						local total, cost = self:GetAPCost(unit)
 						local attacks = 1
-						
+
 						if unit and (cost or -1) >= 0 then
 							attacks = unit:GetOverwatchAttacksAndAim()
 						end
-						
+
 						local descr = g_Combat and self.Description or CombatActions.ExplorationOverwatch.Description
 						local description = descr
 						if g_Overwatch[unit] and (g_Overwatch[unit].num_attacks or 0) > 0 then
@@ -66646,12 +69737,12 @@ PlaceObj('WeaponComponentVisual', {
 							-- add max attacks text
 							description = descr .. T{452784485986, "<newline><newline>Max attacks: <em><attacks></em>", attacks = attacks}
 						end
-						
+
 						local action = unit and unit:GetDefaultAttackAction()
 						if action and (action.id == "Buckshot" or action.id == "DoubleBarrel") then
 							description = description .. "<newline><newline>" .. T(769183913636, "Collateral damage might hit units outside the overwatch cone.")
 						end
-						
+
 						return description
 					end,
 					GetActionDisplayName = function (self, units)
@@ -66674,7 +69765,7 @@ PlaceObj('WeaponComponentVisual', {
 						local sub_action = unit:GetDefaultAttackAction("ranged", "ungrouped")
 						local attack_args = unit:PrepareAttackArgs(self.id, args)
 						local targets = unit:GetVisibleEnemies()
-						
+
 						local results = {}
 						if sub_action.AimType == "cone" then
 							-- check for collateral damage around exact targets
@@ -66687,7 +69778,7 @@ PlaceObj('WeaponComponentVisual', {
 								end
 							end
 						end
-						
+
 						local modifiers = GetAreaAttackHitModifiers(self.id, attack_args, targets)
 						local sub_action_lof_params = {
 							can_use_covers = false,
@@ -66717,14 +69808,14 @@ PlaceObj('WeaponComponentVisual', {
 								end
 							end
 						end
-						
+
 						-- We dont want to show damage prediction, just hit prediction.
 						for i, result in ipairs(results) do
 							result.damage = 0
 							result.display_only = true
 							result.ignore_armor = true
 						end
-						
+
 						return results, attack_args
 					end,
 					GetAimParams = function (self, unit, weapon)
@@ -66771,7 +69862,7 @@ PlaceObj('WeaponComponentVisual', {
 								end
 							end
 						end
-						
+
 						return best_target, best_eval
 					end,
 					GetMaxAimRange = function (self, unit, weapon)
@@ -66960,12 +70051,12 @@ PlaceObj('WeaponComponentVisual', {
 							return self:GetActionDisplayName()
 						end
 						local weapon = self:GetAttackWeapons(unit)
-						
+
 						-- replace description when using Revolver
 						if IsKindOf(weapon, "Revolver") then
 							description = CombatActions.Fanning.Description
 						end
-						
+
 						local damage, base, bonus = self:GetActionDamage(unit)
 						local num_shots = weapon:GetAutofireShots(self)
 						num_shots = Jazz_ApplyNamedPerkAutofireShots(unit, num_shots)
@@ -66974,7 +70065,7 @@ PlaceObj('WeaponComponentVisual', {
 					end,
 					GetActionDisplayName = function (self, units)
 						local name = self.DisplayName
-						
+
 						-- replace name when using Revolver
 						local unit = units and units[1]
 						if unit then
@@ -66983,7 +70074,7 @@ PlaceObj('WeaponComponentVisual', {
 								name = CombatActions.Fanning.DisplayName
 							end
 						end
-						
+
 						if (name or "") == "" then
 							name = Untranslated(self.id)
 						end
@@ -67023,7 +70114,7 @@ PlaceObj('WeaponComponentVisual', {
 						if not weapon.ammo or weapon.ammo.Amount < 1 then
 							return "disabled", AttackDisableReasons.InsufficientAmmo
 						end
-						
+
 						return CombatActionGenericAttackGetUIState(self, units, args)
 					end,
 					Icon = "UI/Icons/Hud/burst_fire",
@@ -67104,12 +70195,12 @@ PlaceObj('WeaponComponentVisual', {
 							return self:GetActionDisplayName()
 						end
 						local weapon = self:GetAttackWeapons(unit)
-						
+
 						-- replace description when using Revolver
 						if IsKindOf(weapon, "Revolver") then
 							description = CombatActions.Fanning.Description
 						end
-						
+
 						local damage, base, bonus = self:GetActionDamage(unit)
 						local num_shots = weapon:GetAutofireShots(self)
 						local descr = T{description, num = num_shots, damage = base}
@@ -67117,7 +70208,7 @@ PlaceObj('WeaponComponentVisual', {
 					end,
 					GetActionDisplayName = function (self, units)
 						local name = self.DisplayName
-						
+
 						-- replace name when using Revolver
 						local unit = units and units[1]
 						if unit then
@@ -67126,7 +70217,7 @@ PlaceObj('WeaponComponentVisual', {
 								name = CombatActions.Fanning.DisplayName
 							end
 						end
-						
+
 						if (name or "") == "" then
 							name = Untranslated(self.id)
 						end
@@ -67167,7 +70258,7 @@ PlaceObj('WeaponComponentVisual', {
 						if not weapon.ammo or weapon.ammo.Amount < num_shots then
 							return "disabled", AttackDisableReasons.InsufficientAmmo
 						end
-						
+
 						return CombatActionGenericAttackGetUIState(self, units, args)
 					end,
 					Icon = "UI/Icons/Hud/burst_fire",
@@ -67285,7 +70376,7 @@ PlaceObj('WeaponComponentVisual', {
 						if not weapon.ammo or weapon.ammo.Amount < num_shots then
 							return "disabled", AttackDisableReasons.InsufficientAmmo
 						end
-						
+
 						return CombatActionGenericAttackGetUIState(self, units, args)
 					end,
 					Icon = "UI/Icons/Hud/full_auto",
@@ -67398,7 +70489,7 @@ PlaceObj('WeaponComponentVisual', {
 						if not weapon.ammo or weapon.ammo.Amount < num_shots then
 							return "disabled", AttackDisableReasons.InsufficientAmmo
 						end
-						
+
 						return CombatActionGenericAttackGetUIState(self, units, args)
 					end,
 					Icon = "UI/Icons/Hud/full_auto",
@@ -67451,7 +70542,7 @@ PlaceObj('WeaponComponentVisual', {
 						if not unit then
 							return self:GetActionDisplayName()
 						end
-						
+
 						local damage, base, bonus = self:GetActionDamage(unit)
 						return T{description, damage = damage, basedamage = base, bonusdamage = bonus}
 					end,
@@ -67484,12 +70575,12 @@ PlaceObj('WeaponComponentVisual', {
 								end
 							end
 						end
-						
+
 						return best_target, best_eval
 					end,
 					GetTargets = function (self, units)
 						local unit = units[1]
-						if unit then	
+						if unit then
 							return GetEnemies(unit)
 						end
 						return {}
@@ -67552,16 +70643,16 @@ PlaceObj('WeaponComponentVisual', {
 						if not unit then
 							return self:GetActionDisplayName()
 						end
-						
+
 						local damage, base, bonus = self:GetActionDamage(unit)
 						local num_shots = self:ResolveValue("mobile_num_shots")
 						local penalty = Presets.ChanceToHitModifier.Default.RunAndGun:ResolveValue("Penalty")
 						description = T{description, damage = damage, basedamage = base, bonusdamage = bonus, num_shots = num_shots, penalty = penalty}
-						
+
 						if unit.stance ~= "Standing" then
 							description = description .. T(801805830695, "<newline>You will end up in Standing stance.")
 						end
-						
+
 						return description
 					end,
 					GetActionResults = function (self, unit, args)
@@ -67582,7 +70673,7 @@ PlaceObj('WeaponComponentVisual', {
 					end,
 					GetTargets = function (self, units)
 						local unit = units[1]
-						if unit then	
+						if unit then
 							return GetEnemies(unit)
 						end
 						return {}
@@ -67650,16 +70741,16 @@ PlaceObj('WeaponComponentVisual', {
 						if not unit then
 							return self:GetActionDisplayName()
 						end
-						
+
 						local damage, base, bonus = self:GetActionDamage(unit)
 						local num_shots = self:ResolveValue("mobile_num_shots")
 						local penalty = Presets.ChanceToHitModifier.Default.RunAndGun:ResolveValue("Penalty")
 						description = T{description, damage = damage, basedamage = base, bonusdamage = bonus, num_shots = num_shots, penalty = penalty}
-						
+
 						if unit.stance ~= "Standing" then
 							description = description .. T(801805830695, "<newline>You will end up in Standing stance.")
 						end
-						
+
 						return description
 					end,
 					GetActionResults = function (self, unit, args)
@@ -67680,7 +70771,7 @@ PlaceObj('WeaponComponentVisual', {
 					end,
 					GetTargets = function (self, units)
 						local unit = units[1]
-						if unit then	
+						if unit then
 							return GetEnemies(unit)
 						end
 						return {}
@@ -67749,7 +70840,7 @@ PlaceObj('WeaponComponentVisual', {
 							return -1
 						end
 						local aim = args and args.aim or 0
-						
+
 						-- pass self.ActionPointDelta to both to allow the RainHeavy check to work correctly
 						return Max(unit:GetAttackAPCost(self, weapon1, false, aim, self.ActionPointDelta), unit:GetAttackAPCost(self, weapon2, false, aim, self.ActionPointDelta))
 					end,
@@ -67763,22 +70854,22 @@ PlaceObj('WeaponComponentVisual', {
 								aim = dlg.crosshair.aim
 							end
 						end
-						
+
 						local weapon1, weapon2 = self:GetAttackWeapons(unit, args)
 						assert(weapon1 and weapon2)
-						
+
 						local w1Attack = weapon1:GetBaseAttack(unit)
 						w1Attack = w1Attack and CombatActions[w1Attack]
 						local w2Attack = weapon2:GetBaseAttack(unit)
 						w2Attack = w2Attack and CombatActions[w2Attack]
-						
+
 						-- Demote attacks to single shot if attacks dont match.
 						-- This prevents discrepencies in cth between attacks and such.
 						if w1Attack ~= w2Attack then
 							w1Attack = CombatActions.SingleShot
 							w2Attack = CombatActions.SingleShot
 						end
-						
+
 						args = args or {}
 						args.weapon = weapon1
 						local dmg1, base1 = w1Attack:GetActionDamage(unit, target, args)
@@ -67787,7 +70878,7 @@ PlaceObj('WeaponComponentVisual', {
 						local dmg2, base2 = w2Attack:GetActionDamage(unit, target, args)
 						args.weapon = false
 						args.lof = false
-						
+
 						local damage = dmg1 + dmg2
 						local baseCombo = base1 + base2
 						return damage, base1, 0, {
@@ -67806,7 +70897,7 @@ PlaceObj('WeaponComponentVisual', {
 					end,
 					GetActionResults = function (self, unit, args)
 						local w1Attack, w2Attack, weapon1, weapon2 = GetDualShotAttacks(unit)
-						
+
 						args = args or {}
 						args.used_action_id = self.id
 						args.weapon = weapon1
@@ -67814,7 +70905,7 @@ PlaceObj('WeaponComponentVisual', {
 						args.weapon = weapon2
 						args.lof = false -- GetActionResults mutates our table lol
 						local attack2, args2 = w2Attack:GetActionResults(unit, args)
-						
+
 						args.weapon = false
 						args.lof = false
 						return MergeAttacks({ attack1, attack2 }, { args1, args2 })
@@ -67825,9 +70916,9 @@ PlaceObj('WeaponComponentVisual', {
 					GetUIState = function (self, units, args)
 						local unit = units[1]
 						if not unit then return "hidden" end
-						
+
 						local weapon1, weapon2 = self:GetAttackWeapons(unit, args)
-						
+
 						local enable, reason = unit:CanUseWeapon(weapon1)
 						if not enable then
 							return "disabled", reason
@@ -67902,7 +70993,7 @@ PlaceObj('WeaponComponentVisual', {
 						if (description or "") == "" then
 							description = self:GetActionDisplayName()
 						end
-						
+
 						local unit = units[1]
 						local coneDescription = T{""}
 						local interrupts_info = ""
@@ -67911,7 +71002,7 @@ PlaceObj('WeaponComponentVisual', {
 							coneDescription = T(890000000000594, " within the set cone")
 							interrupts_info = T{757307734445, "<newline><newline>Remaining interrupt attacks: <interrupts>", interrupts = unit:GetNumMGInterruptAttacks()}
 						end
-						
+
 						return T{description, coneDescription = coneDescription, interrupts_info = interrupts_info}
 					end,
 					GetActionDisplayName = function (self, units)
@@ -68031,7 +71122,7 @@ PlaceObj('WeaponComponentVisual', {
 						local unit = units[1]
 						local bonus = 0
 						local cost = self:GetAPCost(unit)
-						
+
 						if unit and cost >= 0 then
 							local weapon = self:GetAttackWeapons(unit)
 							if not weapon then return self.Description end
@@ -68039,17 +71130,17 @@ PlaceObj('WeaponComponentVisual', {
 							local apply, value = Presets.ChanceToHitModifier.Default.Aim:CalcValue(unit, nil, nil, nil, nil, nil, nil, aim)
 							bonus = value
 						end
-						
+
 						local attacks = 1
 						if unit and (cost or -1) >= 0 then
 							attacks = unit:GetNumMGInterruptAttacks(true)
 						end
 						local description = T{self.Description, bonus = bonus}
-						
+
 						if unit:UIHasAP(cost, self.id) then
 							description = description .. T(813594976169, "<newline><newline>Max number of <em>interrupt</em> attacks is based on remaining AP.")
 						end
-						
+
 						return description
 					end,
 					GetActionResults = function (self, unit, args)
@@ -68148,7 +71239,7 @@ PlaceObj('WeaponComponentVisual', {
 						if not weapon then return 0 end
 						local base = unit and unit:GetBaseDamage(weapon) or weapon.Damage
 						--local aoeDamage = MulDivRound(base, const.Weapons.ShotgunCollateralDamage, 100)
-						
+
 						local num_shots = weapon.BuckshotProjectiles
 						local damage = num_shots*base
 						return damage, base, damage - base
@@ -68160,10 +71251,10 @@ PlaceObj('WeaponComponentVisual', {
 							return self:GetActionDisplayName()
 						end
 						local weapon = self:GetAttackWeapons(unit)
-						
+
 						-- replace description when using Revolver
-						
-						
+
+
 						local damage, base, bonus = self:GetActionDamage(unit)
 						local num_shots = weapon.BuckshotProjectiles
 						local descr = T{description, num = num_shots, damage = base}
@@ -68179,21 +71270,21 @@ PlaceObj('WeaponComponentVisual', {
 					end,
 					GetActionResults = function (self, unit, args)
 						local args = table.copy(args)
-						
+
 						args.weapon = self:GetAttackWeapons(unit, args)
 						args.num_shots = args.weapon and args.weapon.BuckshotProjectiles or 1
-						
+
 						--args.aoe_action_id = self.id
 						args.fx_action = "WeaponBuckshot"
 						--args.aoe_fx_action = "WeaponBuckshot"
 						args.single_fx = true
 						args.consumed_ammo = 1
-						
+
 						args.multishot = true
 						--args.aoe_damage_type = "percent"
 						--args.aoe_damage_value = const.Weapons.ShotgunCollateralDamage
 						--args.buckshot_scatter_fx = 10
-						
+
 						local attack_args = unit:PrepareAttackArgs(self.id, args)
 						local results = attack_args.weapon:GetAttackResults(self, attack_args)
 						return results, attack_args
@@ -68217,7 +71308,7 @@ PlaceObj('WeaponComponentVisual', {
 					GetUIState = function (self, units, args)
 						local unit = units[1]
 						local weapon = self:GetAttackWeapons(unit, args)
-						
+
 						return CombatActionGenericAttackGetUIState(self, units, args)
 					end,
 					Icon = "UI/Icons/Hud/shotgun_shot",
@@ -68256,7 +71347,7 @@ PlaceObj('WeaponComponentVisual', {
 						if weapon1 and weapon2 then
 							return -1
 						end
-						if not weapon1 then return -1 end 
+						if not weapon1 then return -1 end
 						return unit:GetAttackAPCost(self, weapon1, false, args and args.aim or 0) or -1
 					end,
 					GetActionDamage = function (self, unit, target, args)
@@ -68376,7 +71467,7 @@ PlaceObj('WeaponComponentVisual', {
 						if not weapon then return 0 end
 						local base = unit and unit:GetBaseDamage(weapon) or weapon.Damage
 						--local aoeDamage = MulDivRound(base, const.Weapons.ShotgunCollateralDamage, 100)
-						
+
 						local num_shots = weapon.BuckshotProjectiles
 						local damage = num_shots*base
 						return damage, base, damage - base
@@ -68388,10 +71479,10 @@ PlaceObj('WeaponComponentVisual', {
 							return self:GetActionDisplayName()
 						end
 						local weapon = self:GetAttackWeapons(unit)
-						
+
 						-- replace description when using Revolver
-						
-						
+
+
 						local damage, base, bonus = self:GetActionDamage(unit)
 						local num_shots = weapon.BuckshotProjectiles * 2
 						local descr = T{description, num = num_shots, damage = base}
@@ -68431,7 +71522,7 @@ PlaceObj('WeaponComponentVisual', {
 						if not weapon or not weapon.ammo or weapon.ammo.Amount < 2 then
 							return "disabled", AttackDisableReasons.InsufficientAmmo
 						end
-						
+
 						return CombatActionGenericAttackGetUIState(self, units, args)
 					end,
 					Icon = "UI/Icons/Hud/double_barrel",
@@ -68490,21 +71581,21 @@ PlaceObj('WeaponComponentVisual', {
 					end,
 					GetActionResults = function (self, unit, args)
 						local args = table.copy(args)
-						
+
 						args.weapon = self:GetAttackWeapons(unit, args)
 						args.num_shots = args.weapon and args.weapon.BuckshotProjectiles or 1
-						
+
 						--args.aoe_action_id = self.id
 						args.fx_action = "WeaponBuckshot"
 						--args.aoe_fx_action = "WeaponBuckshot"
 						args.single_fx = true
 						args.consumed_ammo = 1
-						
+
 						args.multishot = true
 						--args.aoe_damage_type = "percent"
 						--args.aoe_damage_value = const.Weapons.ShotgunCollateralDamage
 						args.buckshot_scatter_fx = 10
-						
+
 						local attack_args = unit:PrepareAttackArgs(self.id, args)
 						local results = attack_args.weapon:GetAttackResults(self, attack_args)
 						return results, attack_args
@@ -68644,9 +71735,9 @@ PlaceObj('WeaponComponentVisual', {
 						local unit = units[1]
 						local weapon = self:GetAttackWeapons(unit)
 						if not weapon then return self.Description end
-						
+
 						local damage = unit:GetBaseDamage(weapon)
-						
+
 						return T{self.Description, damage = damage}
 					end,
 					GetActionResults = function (self, unit, args)
@@ -68681,11 +71772,11 @@ PlaceObj('WeaponComponentVisual', {
 						if not weapon or (weapon.PreparedAttackType ~= "Pin Down"  and weapon.PreparedAttackType ~= "Both") then
 							return "hidden"
 						end
-						
+
 						if #(self:GetTargets(units) or empty_table) == 0 then
 							return "disabled", AttackDisableReasons.NoTarget
 						end
-						
+
 						return CombatActionGenericAttackGetUIState(self, units, args)
 					end,
 					Icon = "UI/Icons/Hud/steady_does_it",
@@ -68760,9 +71851,9 @@ PlaceObj('WeaponComponentVisual', {
 							return self:GetActionDisplayName()
 						end
 						local weapon = self:GetAttackWeapons(unit)
-						
-						
-						
+
+
+
 						local damage, base, bonus = self:GetActionDamage(unit)
 						local num_shots = weapon:GetAutofireShots(self)
 						num_shots = Jazz_ApplyNamedPerkAutofireShots(unit, num_shots)
@@ -68804,7 +71895,7 @@ PlaceObj('WeaponComponentVisual', {
 						if not weapon.ammo or weapon.ammo.Amount < 1 then
 							return "disabled", AttackDisableReasons.InsufficientAmmo
 						end
-						
+
 						return CombatActionGenericAttackGetUIState(self, units, args)
 					end,
 					Icon = "Mod/e6L4ECj/Perks/SignatureAbilities/Fanning.png",
@@ -69012,7 +72103,7 @@ PlaceObj('WeaponComponentVisual', {
 						if not weapon.ammo or weapon.ammo.Amount < num_shots then
 							return "disabled", AttackDisableReasons.InsufficientAmmo
 						end
-						
+
 						return CombatActionGenericAttackGetUIState(self, units, args)
 					end,
 					Icon = "Mod/e6L4ECj/Perks/SignatureAbilities/SmgStorm.png",
@@ -69069,16 +72160,16 @@ PlaceObj('WeaponComponentVisual', {
 						if not unit then
 							return self:GetActionDisplayName()
 						end
-						
+
 						local damage, base, bonus = self:GetActionDamage(unit)
-						local num_shots = self:ResolveValue("mobile_num_shots") 
+						local num_shots = self:ResolveValue("mobile_num_shots")
 						local penalty = Presets.ChanceToHitModifier.Default.RunAndGun:ResolveValue("Penalty")
 						description = T{description, damage = damage, basedamage = base, bonusdamage = bonus, num_shots = num_shots, penalty = penalty}
-						
+
 						if unit.stance ~= "Standing" then
 							description = description .. T(801805830695, "<newline>You will end up in Standing stance.")
 						end
-						
+
 						return description
 					end,
 					GetActionResults = function (self, unit, args)
@@ -69098,7 +72189,7 @@ PlaceObj('WeaponComponentVisual', {
 					end,
 					GetTargets = function (self, units)
 						local unit = units[1]
-						if unit then	
+						if unit then
 							return GetEnemies(unit)
 						end
 						return {}
@@ -69518,16 +72609,16 @@ PlaceObj('WeaponComponentVisual', {
 						if not unit then
 							return self:GetActionDisplayName()
 						end
-						
+
 						local damage, base, bonus = self:GetActionDamage(unit)
-						local num_shots = self:ResolveValue("mobile_num_shots") 
+						local num_shots = self:ResolveValue("mobile_num_shots")
 						local penalty = Presets.ChanceToHitModifier.Default.RunAndGun:ResolveValue("Penalty")
 						description = T{description, damage = damage, basedamage = base, bonusdamage = bonus, num_shots = num_shots, penalty = penalty}
-						
+
 						if unit.stance ~= "Standing" then
 							description = description .. T(801805830695, "<newline>You will end up in Standing stance.")
 						end
-						
+
 						return description
 					end,
 					GetActionResults = function (self, unit, args)
@@ -69547,7 +72638,7 @@ PlaceObj('WeaponComponentVisual', {
 					end,
 					GetTargets = function (self, units)
 						local unit = units[1]
-						if unit then	
+						if unit then
 							return GetEnemies(unit)
 						end
 						return {}
@@ -69642,12 +72733,12 @@ PlaceObj('WeaponComponentVisual', {
 							return self:GetActionDisplayName()
 						end
 						local weapon = self:GetAttackWeapons(unit)
-						
+
 						-- replace description when using Revolver
 						if IsKindOf(weapon, "Revolver") then
 							description = CombatActions.Fanning.Description
 						end
-						
+
 						local damage, base, bonus = self:GetActionDamage(unit)
 						local num_shots = weapon:GetAutofireShots(self)
 						num_shots = Jazz_ApplyNamedPerkAutofireShots(unit, num_shots)
@@ -69656,7 +72747,7 @@ PlaceObj('WeaponComponentVisual', {
 					end,
 					GetActionDisplayName = function (self, units)
 						local name = self.DisplayName
-						
+
 						-- replace name when using Revolver
 						local unit = units and units[1]
 						if unit then
@@ -69665,7 +72756,7 @@ PlaceObj('WeaponComponentVisual', {
 								name = CombatActions.Fanning.DisplayName
 							end
 						end
-						
+
 						if (name or "") == "" then
 							name = Untranslated(self.id)
 						end
@@ -69709,7 +72800,7 @@ PlaceObj('WeaponComponentVisual', {
 						if not weapon.ammo or weapon.ammo.Amount < 1 then
 							return "disabled", AttackDisableReasons.InsufficientAmmo
 						end
-						
+
 						return CombatActionGenericAttackGetUIState(self, units, args)
 					end,
 					Icon = "Mod/e6L4ECj/Perks/SignatureAbilities/ControlledBurst.png",
@@ -69758,7 +72849,7 @@ PlaceObj('WeaponComponentVisual', {
 						args.multishot = true
 						args.suppressionbonus = 300
 						local weapon = self:GetAttackWeapons(unit, args)
-						local num_shots =  weapon:GetAutofireShots(self) 
+						local num_shots =  weapon:GetAutofireShots(self)
 						num_shots = Jazz_ApplyNamedPerkAutofireShots(unit, num_shots)
 						local ap = self:GetAPCost(unit, args)
 						NetStartCombatAction(self.id, unit, ap, args)
@@ -69802,7 +72893,7 @@ PlaceObj('WeaponComponentVisual', {
 						args.num_shots = args.num_shots or args.weapon and args.weapon:GetAutofireShots(self)
 						args.num_shots = Jazz_ApplyNamedPerkAutofireShots(unit, args.num_shots)
 						args.multishot = true
-						
+
 						args.cth_loss_per_shot = args.weapon:GetProperty("Recoil")
 						--if HasPerk(unit, "AutoWeapons") then args.shots_before_recoil = 2 else args.shots_before_recoil = 0 end
 						local attack_args = unit:PrepareAttackArgs(self.id, args)
@@ -69817,12 +72908,12 @@ PlaceObj('WeaponComponentVisual', {
 					GetUIState = function (self, units, args)
 						local unit = units[1]
 						local weapon = self:GetAttackWeapons(unit, args)
-						local num_shots = weapon:GetAutofireShots(self) 
+						local num_shots = weapon:GetAutofireShots(self)
 						num_shots = Jazz_ApplyNamedPerkAutofireShots(unit, num_shots)
 						if not weapon.ammo or weapon.ammo.Amount < num_shots then
 							return "disabled", AttackDisableReasons.InsufficientAmmo
 						end
-						
+
 						return CombatActionGenericAttackGetUIState(self, units, args)
 					end,
 					Icon = "Mod/e6L4ECj/Perks/SignatureAbilities/LongestBurst.png",
@@ -69884,11 +72975,11 @@ PlaceObj('WeaponComponentVisual', {
 						local unit = units[1]
 						local total, cost = self:GetAPCost(unit)
 						local attacks = 1
-						
+
 						if unit and (cost or -1) >= 0 then
 							attacks = unit:GetOverwatchAttacksAndAim()
 						end
-						
+
 						local description = GetSignatureActionDescription(self)
 						description = description .. T{452784485986, "<newline><newline>Max attacks: <em><attacks></em>", attacks = attacks}
 						return description
@@ -69913,7 +73004,7 @@ PlaceObj('WeaponComponentVisual', {
 						if not g_Combat then
 							return "disabled", AttackDisableReasons.CombatOnly
 						end
-						
+
 						local unit = units[1]
 						local recharge = unit:GetSignatureRecharge(self.id)
 						if recharge then
@@ -70055,7 +73146,7 @@ PlaceObj('WeaponComponentVisual', {
 						local rangedAttack = unit:GetDefaultAttackAction("ranged") 
 						local weapon1, weapon2 = self:GetAttackWeapons(unit, args)
 						if weapon1 and weapon2 then args.attack_id = "AttackDual" end
-						
+
 						return rangedAttack:GetActionDamage(unit, target, args)
 					end,
 					GetActionDescription = function (self, units)
@@ -70064,7 +73155,7 @@ PlaceObj('WeaponComponentVisual', {
 						if not unit then
 							return self:GetActionDisplayName()
 						end
-						
+
 						local damage, base, bonus = self:GetActionDamage(unit)
 						return T{description, damage = damage, basedamage = base, bonusdamage = bonus}
 					end,
@@ -70097,12 +73188,12 @@ PlaceObj('WeaponComponentVisual', {
 								end
 							end
 						end
-						
+
 						return best_target, best_eval
 					end,
 					GetTargets = function (self, units)
 						local unit = units[1]
-						if unit then	
+						if unit then
 							return GetEnemies(unit)
 						end
 						return {}
@@ -70175,7 +73266,7 @@ PlaceObj('WeaponComponentVisual', {
 						return unit:GetAttackAPCost(self, weapon1, false, args and args.aim or 0, self.ActionPointDelta) or -1
 					end,
 					GetActionDamage = function (self, unit, target, args)
-						
+
 						return 0, 0, 0
 					end,
 					GetActionDescription = function (self, units)
@@ -70282,7 +73373,7 @@ PlaceObj('WeaponComponentVisual', {
 					end,
 					GetUIState = function (self, units, args)
 						local unit = units[1]
-						
+
 						local recharge = unit:GetSignatureRecharge(self.id)
 						if recharge then
 							if recharge.on_kill then
@@ -70290,22 +73381,22 @@ PlaceObj('WeaponComponentVisual', {
 							end
 							return "disabled", AttackDisableReasons.SignatureRecharge
 						end
-						
+
 						local weapon1 = self:GetAttackWeapons(unit, args)
 						if not weapon1 then return "disabled", AttackDisableReasons.RangedWeapon end
-						
+
 						local canUse, err = unit:CanUseWeapon(weapon1)
 						if not canUse then return "disabled", err end
-						
-						
+
+
 						if not weapon1.ammo or weapon1.ammo.Amount < self:ResolveValue("min_ammo") then
 							return "disabled", AttackDisableReasons.OutOfAmmo
 						end
-						
+
 						local cost = self:GetAPCost(unit, args)
 						if cost < 0 then return "disabled" end
 						if not unit:UIHasAP(cost) then return "disabled" end
-						
+
 						return "enabled"
 					end,
 					Icon = "Mod/e6L4ECj/Perks/SignatureAbilities/Vova.png",
@@ -71153,11 +74244,11 @@ PlaceObj('WeaponComponentVisual', {
 				GetActionDamage = function (self, unit, target, args)
 					local weapon = self:GetAttackWeapons(unit, args)
 					if not weapon then return 0 end
-					
+
 					local base = unit:GetBaseDamage(weapon)
 					local mod = 100 + MulDivRound(unit.Strength, weapon.DamageMultiplier, 100)
 					local damage = MulDivRound(base, mod, 100)
-					
+
 					return damage, damage, damage - base
 				end,
 				GetActionDescription = function (self, units)
@@ -71167,14 +74258,14 @@ PlaceObj('WeaponComponentVisual', {
 						return action:GetActionDescription(units)
 					end
 					local damage, base, bonus = self:GetActionDamage(unit)
-					
+
 					local descr 
 					if LastLoadedOrLoadingIMode == "IModeCombatMelee" then
 						descr = T{652639293521, "Select a unit to attack.", damage = damage}
 					else
 						descr = T{self.Description, damage = damage, basedamage = base, bonusdamage = bonus}
 					end
-					
+
 					descr = CombatActionsAppendFreeAimDescription(self, unit, descr)
 					return descr
 				end,
@@ -71225,7 +74316,7 @@ PlaceObj('WeaponComponentVisual', {
 					local targets = self:GetTargets(units)
 					local weapon = self:GetAttackWeapons(unit)
 					local nearest, min_dist
-					
+
 					for _, target in ipairs(targets) do
 						if unit:IsOnEnemySide(target) and HasVisibilityTo(unit.team, target) then
 							local pos = unit:GetClosestMeleeRangePos(target)
@@ -71238,7 +74329,7 @@ PlaceObj('WeaponComponentVisual', {
 							end
 						end
 					end
-					
+
 					return nearest, min_dist
 				end,
 				GetTargets = function (self, units)
@@ -71249,9 +74340,9 @@ PlaceObj('WeaponComponentVisual', {
 					local unit = units[1]
 					args = args or {}
 					args.ap_cost_breakdown = args.ap_cost_breakdown or {}
-					
+
 					local cost = self:GetAPCost(unit, args)
-					
+
 					if cost < 0 then
 					print("hidden") return "hidden" end
 					if not unit:UIHasAP(cost, self.id, args) then
@@ -71343,13 +74434,13 @@ PlaceObj('WeaponComponentVisual', {
 				end,
 				GetUIState = function (self, units, args)
 					if not g_Combat and #units ~= 1 then return "hidden" end
-					
+
 					local unit = units[1]
 					local cost = self:GetAPCost(unit, args)
 					if cost < 0 then return "hidden" end
 					if not unit:UIHasAP(cost) then return "disabled", GetUnitNoApReason(unit) end
 					local availableWeaponsToReload = 0
-					
+
 					local errorReason
 					local weapon
 					if args and args.pos then
@@ -71695,7 +74786,7 @@ PlaceObj('WeaponComponentVisual', {
 												'ActionState', function (self, host)
 													local dlg = GetDialog(host)
 													local context = host:GetContext()
-													
+
 													if dlg:GetMode() == "record" and context.perkPoints > 0 then
 														return "enabled"
 													else
@@ -71732,7 +74823,7 @@ PlaceObj('WeaponComponentVisual', {
 												'ActionState', function (self, host)
 													local dlg = GetDialog(host)
 													local context = host:GetContext()
-													
+
 													if dlg:GetMode() == "record" and context.perkPoints <= 0 then
 														return "enabled"
 													else
@@ -71846,7 +74937,7 @@ PlaceObj('WeaponComponentVisual', {
 															if perksDlg.SelectedPerkIds and #perksDlg.SelectedPerkIds > 0 then
 																local popupHost = GetDialog("PDADialog")
 																popupHost = popupHost and popupHost:ResolveId("idDisplayPopupHost")
-																
+
 																local trainPerks = CreateQuestionBox(
 																	popupHost,
 																	T(326274240975, "New Perks"),
@@ -71854,7 +74945,7 @@ PlaceObj('WeaponComponentVisual', {
 																	T(814633909510, "Confirm"),
 																	T(6879, "Cancel")
 																)
-																	
+
 																local resp = trainPerks:Wait()
 																if resp == "ok" then
 																	perksDlg:ConfirmPerks()
@@ -71892,7 +74983,7 @@ PlaceObj('WeaponComponentVisual', {
 										'ActionGamepad', "DPadLeft",
 										'ActionState', function (self, host)
 											local dlg = GetDialog(host)
-											
+
 											return dlg:GetMode() == "record" and "enabled" or "disabled"
 										end,
 										'OnAction', function (self, host, source, ...)
@@ -71911,7 +75002,7 @@ PlaceObj('WeaponComponentVisual', {
 										'ActionGamepad', "DPadRight",
 										'ActionState', function (self, host)
 											local dlg = GetDialog(host)
-											
+
 											return dlg:GetMode() == "record" and "enabled" or "disabled"
 										end,
 										'OnAction', function (self, host, source, ...)
@@ -71930,7 +75021,7 @@ PlaceObj('WeaponComponentVisual', {
 										'ActionGamepad', "RightThumbClick",
 										'ActionState', function (self, host)
 											local dlg = GetDialog(host)
-											
+
 											return dlg:GetMode() == "record" and "enabled" or "disabled"
 										end,
 										'OnAction', function (self, host, source, ...)
@@ -72151,7 +75242,7 @@ PlaceObj('WeaponComponentVisual', {
 												'OnContextUpdate', function (self, context, ...)
 													local sectorId = gv_Squads[context.Squad].CurrentSector
 													local sector = gv_Sectors[sectorId]
-													
+
 													local text
 													if sector.conflict then
 														text = T{903359955315, "Engaged in conflict in sector <SectorId(sectorId)>.", sectorId = sectorId}
@@ -72166,19 +75257,19 @@ PlaceObj('WeaponComponentVisual', {
 															text = T{748263789018, "<profession> in sector <SectorId(sectorId)>.", profession = profession.display_name, sectorId = sectorId}
 														end
 													end
-													
+
 													local wounds = context:GetStatusEffect("Wounded")
 													if wounds then
 														text = text .. T{195711054730, "Has <wounds> wound(s).", wounds = wounds.stacks}
 													end
-													
+
 													if context.Tiredness ~= 0 then
 														local effect = UnitTirednessEffect[context.Tiredness]
 														text = text .. T{890000000000799, " <tiredness>.", tiredness = CharacterEffectDefs[effect].DisplayName}
 													end
-													
+
 													self:SetText(text)
-													
+
 													local limit = self.UpdateTimeLimit
 													if limit == 0 or (RealTime() - self.last_update_time) >= limit then
 														self:SetText(self.Text)
@@ -72413,7 +75504,7 @@ PlaceObj('WeaponComponentVisual', {
 													'OnPress', function (self, gamepad)
 														local popupHost = GetDialog("PDADialog")
 														popupHost = popupHost and popupHost:ResolveId("idDisplayPopupHost")
-														
+
 														local mercWindow = XTemplateSpawn("PDAMercImageInspect", popupHost, self:GetContext())
 														mercWindow:Open()
 													end,
@@ -72583,11 +75674,11 @@ PlaceObj('WeaponComponentVisual', {
 															PlaceObj('XTemplateCode', {
 																'run', function (self, parent, context)
 																	local dlg = GetDialog(parent)
-																	
+
 																	local historyButton = dlg.idHistoryTab
 																	historyButton:SetTextStyle("PDABrowserTabSelected")
 																	historyButton:SetDrawOnTop(true)
-																	
+
 																	local statsButton = dlg.idStatsTab
 																	statsButton:SetTextStyle("PDABrowserTab")
 																	statsButton:SetDrawOnTop(false)
@@ -72671,11 +75762,11 @@ PlaceObj('WeaponComponentVisual', {
 															PlaceObj('XTemplateCode', {
 																'run', function (self, parent, context)
 																	local dlg = GetDialog(parent)
-																	
+
 																	local historyButton = dlg.idHistoryTab
 																	historyButton:SetTextStyle("PDABrowserTab")
 																	historyButton:SetDrawOnTop(false)
-																	
+
 																	local statsButton = dlg.idStatsTab
 																	statsButton:SetTextStyle("PDABrowserTabSelected")
 																	statsButton:SetDrawOnTop(true)
@@ -72836,7 +75927,7 @@ PlaceObj('WeaponComponentVisual', {
 									'Background', RGBA(35, 61, 78, 255),
 									'OnContextUpdate', function (self, context, ...)
 										XContextControl.OnContextUpdate(self, context)
-										
+
 										local prop_ids = self.BindTo
 										local values = {}
 										for i, prop_id in ipairs(prop_ids) do
@@ -72848,8 +75939,8 @@ PlaceObj('WeaponComponentVisual', {
 												end
 											end
 										end
-										
-										
+
+
 										self:UpdateBars()
 									end,
 									'Progress', {
@@ -72873,8 +75964,8 @@ PlaceObj('WeaponComponentVisual', {
 									'Background', RGBA(35, 61, 78, 255),
 									'OnContextUpdate', function (self, context, ...)
 										XContextControl.OnContextUpdate(self, context)
-										
-										
+
+
 										local prop_ids = self.BindTo
 										local values = {}
 										for i, prop_id in ipairs(prop_ids) do
@@ -72886,8 +75977,8 @@ PlaceObj('WeaponComponentVisual', {
 												end
 											end
 										end
-										
-										
+
+
 										self:UpdateBars()
 									end,
 									'Progress', {
@@ -72935,9 +76026,9 @@ PlaceObj('WeaponComponentVisual', {
 											'name', "Open(self)",
 											'func', function (self)
 												XContextWindow.Open(self)
-												
+
 												if true then return end
-												
+
 												local uiBadgeElement = self:ResolveId("node")
 												local wantToHandleMouse = #uiBadgeElement.context:GetUIVisibleStatusEffects(true) > 0
 												local xBadgeInstance = rawget(uiBadgeElement, "xbadge-instance")
@@ -72976,7 +76067,7 @@ PlaceObj('WeaponComponentVisual', {
 							'name', "UpdateLayout(self)",
 							'func', function (self)
 								--if not self.layout_update then return end
-								
+
 								local badge = self:ResolveId("node")
 								local b = badge.box
 								local mercIcon = badge.idMercIcon
@@ -73257,7 +76348,7 @@ PlaceObj('WeaponComponentVisual', {
 										return
 									end
 								end
-								
+
 								target:AddStatusEffect("Inspired")
 								PlayVoiceResponse(target, "Loner")
 							end,
@@ -73570,7 +76661,7 @@ PlaceObj('WeaponComponentVisual', {
 						--obj:SetActionCommand("ChangeStance", nil, nil, "Crouch")
 						--end
 						--obj:InterruptPreparedAttack()
-						
+
 						if not obj:IsDead() then
 						                    if obj:IsMerc() then
 						                        PlayVoiceResponse(obj, "ThreatSelection")
@@ -73625,19 +76716,19 @@ PlaceObj('WeaponComponentVisual', {
 						--if unitStance == "Standing" then
 						--obj:SetActionCommand("ChangeStance", nil, nil, "Crouch")
 						--end
-						
+
 						--if unitStance == "Crouch" and not (obj:CanTakeCover()) then
 						--obj:SetActionCommand("ChangeStance", nil, nil, "Prone")
 						--end
-						
+
 						--obj:InterruptPreparedAttack()
-						
+
 						--local unitStance = obj.stance
 						--if unitStance == "Standing" then
 						--obj:SetActionCommand("ChangeStance", nil, nil, "Crouch")
 						--end
 						--obj:InterruptPreparedAttack()
-						
+
 						if not obj:IsDead() then
 						                    if obj:IsMerc() then
 						                        PlayVoiceResponse(obj, "AIArchetypeAngry")
@@ -73759,7 +76850,7 @@ PlaceObj('WeaponComponentVisual', {
 								  suppressionHeavy2 = true,
 								  suppressionPinned = true
 								}
-								
+
 								if IsMerc(obj) and suppression_ids[id] and stacks > 0 then
 									SetPrerequisiteState(obj, self.id, true, "gain")
 								end
@@ -73778,12 +76869,12 @@ PlaceObj('WeaponComponentVisual', {
 							Event = "UnitAPChanged",
 							Handler = function (self, unit, action_id, change)
 								if not (g_Combat and IsMerc(unit) and action_id == "Move" and change and change < 0) then return end
-								
+
 								local state = GetPrerequisiteState(unit, self.id)
 								if not state or not state.APSpent then
 									state = {APSpent = 0}
 								end
-									
+
 								state.APSpent = state.APSpent + abs(change)
 								if state.APSpent < self:ResolveValue("APToSpend") * const.Scale.AP then
 									SetPrerequisiteState(unit, self.id, state)
@@ -73831,7 +76922,7 @@ PlaceObj('WeaponComponentVisual', {
 								if target.HireStatus ~= "Hired" or not sector.intel_discovered then
 									 return 
 								end
-								
+
 								CreateGameTimeThread(function()
 									local playVr
 									while GetInGameInterfaceMode() == "IModeDeployment" do
@@ -73921,7 +77012,7 @@ PlaceObj('WeaponComponentVisual', {
 								if target.HireStatus ~= "Hired" or not sector or not sector.intel_discovered then
 									return
 								end
-								
+
 								CreateGameTimeThread(function()
 									local playVr
 									while GetInGameInterfaceMode() == "IModeDeployment" do
@@ -73996,7 +77087,7 @@ PlaceObj('WeaponComponentVisual', {
 							Event = "OnNewHour",
 							Handler = function (self, target)
 								if target.HireStatus ~= "Hired" then return end
-								
+
 								local next_production = self:ResolveValue("nextProductionTime")
 								-- Saves that loaded the broken CE rewrite may lack nextProductionTime.
 								if not next_production or next_production == 0 then
@@ -74004,11 +77095,11 @@ PlaceObj('WeaponComponentVisual', {
 									return
 								end
 								if Game.CampaignTime < next_production or gv_Squads[target.Squad].water_travel then return end
-								
+
 								local amountToProduce = self:ResolveValue("amountToProduce")
 								local item_name = amountToProduce > 1 and g_Classes["ShapedCharge"].DisplayNamePlural or g_Classes["ShapedCharge"].DisplayName
 								self:SetParameter("nextProductionTime", Game.CampaignTime + self:ResolveValue("hoursToProduce") * const.Scale.h)
-								
+
 								local slots = { "Handheld A", "Handheld B", "Inventory" }
 								local canPlaceError, amountLeft
 								local amountToPlace = amountToProduce
@@ -74023,7 +77114,7 @@ PlaceObj('WeaponComponentVisual', {
 										end
 									end
 								end
-								
+
 								local text = T{318623454402, "<merc> produced <amount> <item_name>.", merc = target.Nick, amount = amountToProduce, item_name = item_name}
 								if canPlaceError or (amountLeft and amountLeft > 0) then
 									amountToPlace = amountToPlace or amountToProduce
@@ -74095,7 +77186,7 @@ PlaceObj('WeaponComponentVisual', {
 							Event = "OnNewHour",
 							Handler = function (self, target)
 								if target.HireStatus ~= "Hired" then return end
-								
+
 								local next_production = self:ResolveValue("nextProductionTime")
 								if not next_production or next_production == 0 then
 									self:SetParameter("nextProductionTime", Game.CampaignTime + self:ResolveValue("hoursToProduce") * const.Scale.h)
@@ -74103,12 +77194,12 @@ PlaceObj('WeaponComponentVisual', {
 								end
 								local squad = target.Squad and gv_Squads[target.Squad]
 								if Game.CampaignTime < next_production or (squad and squad.water_travel) then return end
-								
+
 								local amountToProduce = self:ResolveValue("amountToProduce")
 								local cookie = g_Classes["Cookie"]
 								local item_name = cookie and (amountToProduce > 1 and cookie.DisplayNamePlural or cookie.DisplayName) or Untranslated("Cookie")
 								self:SetParameter("nextProductionTime", Game.CampaignTime + self:ResolveValue("hoursToProduce") * const.Scale.h)
-								
+
 								local slots = { "Handheld A", "Handheld B", "Inventory" }
 								local canPlaceError, amountLeft
 								local amountToPlace = amountToProduce
@@ -74123,7 +77214,7 @@ PlaceObj('WeaponComponentVisual', {
 										end
 									end
 								end
-								
+
 								local text = T{318623454402, "<merc> produced <amount> <item_name>.", merc = target.Nick, amount = amountToProduce, item_name = item_name}
 								if canPlaceError or (amountLeft and amountLeft > 0) then
 									amountToPlace = amountToPlace or amountToProduce
@@ -74563,7 +77654,7 @@ PlaceObj('WeaponComponentVisual', {
 					ConfigurableKeybind = false,
 					DisplayName = T(115026001164, --[[ModItemCombatAction ExplodingPalm DisplayName]] "<placeholder>"),
 					Execute = function (self, units, args)
-						
+
 					end,
 					GetAPCost = function (self, unit, args)
 						return 0
@@ -74595,7 +77686,7 @@ PlaceObj('WeaponComponentVisual', {
 					ShowIn = "SignatureAbilities",
 					SortKey = 100,
 					UIBegin = function (self, units, args)
-						
+
 					end,
 					group = "SignatureAbilities",
 					id = "ExplodingPalm",
@@ -74670,7 +77761,7 @@ PlaceObj('WeaponComponentVisual', {
 							Event = "OnNewHour",
 							Handler = function (self, target)
 								if target.HireStatus ~= "Hired" then return end
-								
+
 								local next_production = self:ResolveValue("nextProductionTime")
 								if not next_production or next_production == 0 then
 									self:SetParameter("nextProductionTime", Game.CampaignTime + self:ResolveValue("hoursToProduce") * const.Scale.h)
@@ -74679,11 +77770,11 @@ PlaceObj('WeaponComponentVisual', {
 								if Game.CampaignTime < next_production then return end
 								local squad = target.Squad and gv_Squads[target.Squad]
 								if squad and squad.water_travel then return end
-								
+
 								local amountToProduce = self:ResolveValue("amountToProduce")
 								local item_name = amountToProduce > 1 and g_Classes["HerbalMedicine"].DisplayNamePlural or g_Classes["HerbalMedicine"].DisplayName
 								self:SetParameter("nextProductionTime", Game.CampaignTime + self:ResolveValue("hoursToProduce") * const.Scale.h)
-								
+
 								local slots = { "Inventory" }
 								local canPlaceError, amountLeft
 								local amountToPlace = amountToProduce
@@ -74698,7 +77789,7 @@ PlaceObj('WeaponComponentVisual', {
 										end
 									end
 								end
-								
+
 								local text = T{318623454402, "<merc> produced <amount> <item_name>.", merc = target.Nick, amount = amountToProduce, item_name = item_name}
 								if canPlaceError or (amountLeft and amountLeft > 0) then
 									amountToPlace = amountToPlace or amountToProduce
@@ -74748,7 +77839,7 @@ PlaceObj('WeaponComponentVisual', {
 							Event = "OnCombatStarting",
 							Handler = function (self, target, load_game)
 								if load_game then return end
-								
+
 								local enemy = target:GetClosestEnemy()
 								if enemy then
 									local weapon = target:GetActiveWeapons()
@@ -75098,7 +78189,7 @@ PlaceObj('WeaponComponentVisual', {
 									if  results.stealth_kill then
 										target:ApplyTempHitPoints(self:ResolveValue("gritOnStealthKill"))
 									end
-									
+
 									target:addStatusEffect("Hidden")
 									target:UpdateMoveAnim()
 									PlayVoiceResponse(target, "BecomeHidden")
@@ -75488,7 +78579,7 @@ PlaceObj('WeaponComponentVisual', {
 						local enabled = self:IsToggledOn(unit)
 						local description = GetSignatureActionDescription(self)
 						description = description .. T{237402056493, "<newline><newline><em><status></em>", status = enabled and T(685311187808, "Active") or T(183198352286, --[[Perk or skill that can be disabled]] "Inactive")}
-						
+
 						return description
 					end,
 					GetActionDisplayName = function (self, units)
@@ -78943,7 +82034,7 @@ PlaceObj('WeaponComponentVisual', {
 									'name', "UpdateLayout(self)",
 									'func', function (self)
 										--if not self.layout_update then return end
-										
+
 										local badge = self:ResolveId("node")
 										local b = badge.box
 										local mercIcon = badge.idMercIcon
@@ -79002,22 +82093,22 @@ PlaceObj('WeaponComponentVisual', {
 								PlaceObj('XTemplateFunc', {
 									'name', "Open(self)",
 									'func', function (self)
-										
-										
+
+
 										--local crosshair = self:ResolveId("node")
 										--local hasFiringModes = crosshair.context.firingModes
 										--if hasFiringModes then
-										
+
 										local node = self:ResolveId("node")
 										local nextAimLevel = node:GetNextAimLevel()
 										local aim = node.aim or 0
 										local maxAimPossible = node.maxAimPossible or -1
-										
+
 										local ScopeAimLevel = node.context.ScopeAimLevel or -1
 										local SmallAimLevel = node.context.SmallAimLevel or -1
-										
+
 										local ScopeOuterImage = node.context.ScopeOuterImage or ""
-										
+
 										if (SmallAimLevel > 0 and aim >= SmallAimLevel) or (ScopeAimLevel > 0 and aim >= ScopeAimLevel) then
 										self:SetImage(ScopeOuterImage)
 										else
@@ -79042,16 +82133,16 @@ PlaceObj('WeaponComponentVisual', {
 										--local crosshair = self:ResolveId("node")
 										--local hasFiringModes = crosshair.context.firingModes
 										--if hasFiringModes then
-										
+
 										local node = self:ResolveId("node")
 										local nextAimLevel = node:GetNextAimLevel()
 										local aim = node.aim or 0
 										local maxAimPossible = node.maxAimPossible or -1
-										
+
 										local ScopeAimLevel = node.context.ScopeAimLevel or -1
 										local SmallAimLevel = node.context.SmallAimLevel or -1
-										
-										
+
+
 										local ScopeImage = node.context.ScopeImage or ""
 										local SmallScopeImage = node.context.SmallScopeImage or ""
 										if ScopeAimLevel > 0 and aim >= ScopeAimLevel  then
@@ -79080,7 +82171,7 @@ PlaceObj('WeaponComponentVisual', {
 									'name', "Open(self)",
 									'func', function (self)
 										XImage.Open(self)
-										
+
 										local crosshair = self:ResolveId("node")
 										local hasFiringModes = crosshair.context.firingModes
 										if hasFiringModes then
@@ -79102,35 +82193,35 @@ PlaceObj('WeaponComponentVisual', {
 									local aim = node.aim or 0
 									local maxAimTotal = node.maxAimTotal
 									local nextAimLevel = node:GetNextAimLevel()
-									
+
 									--local container = self:ResolveId("idButtonsContainer") or "error"
-									
-									
+
+
 									--print(node.context.cth or "err")
 									--print(node.crosshair or "err2")
-									
+
 									local cth = node.context.bestChance or 0
-									
+
 									local color = GetCTHColor(cth)
-									
+
 									local aimMaxScale = 560
 									local aimMinScale = 200
 									local aimScaleDif = aimMaxScale - aimMinScale
 									local perLevel = maxAimTotal == 0 and 0 or MulDivRound(aimScaleDif, 1, maxAimTotal)
-									
+
 									if maxAimTotal == 0 or aim == 0 then
 										--self.idAimTarget:SetVisible(false)
 										--return
 									else
 										--self.idAimTarget:SetVisible(true)
 									end
-									
+
 									if nextAimLevel == (node.minAimPossible or 0) then
 										self.idAimTarget:SetImageColor(color)
 									else
 										self.idAimTarget:SetImageColor(color)
 									end
-									
+
 									if aim == maxAimTotal and maxAimTotal == 0 then
 										self.idAimTarget:SetImage("UI/Hud/T_HUD_TargetingCircle_Inner")
 										self.idAimTarget:SetScaleModifier(point(aimMaxScale, aimMaxScale))
@@ -79140,14 +82231,14 @@ PlaceObj('WeaponComponentVisual', {
 										self.idAimTarget:SetScaleModifier(point(aimMinScale + perLevel, aimMinScale + perLevel))
 										return
 									end
-									
+
 									local aimScale = aimMaxScale - aim * perLevel
 									if aim >= 2 then
 										self.idAimTarget:SetImage("UI/Hud/T_HUD_TargetingCircle_Inner_2")
 									else
 										self.idAimTarget:SetImage("UI/Hud/T_HUD_TargetingCircle_Inner")
 									end
-									
+
 									self.idAimTarget:SetScaleModifier(point(aimScale, aimScale))
 								end,
 							}, {
@@ -79186,11 +82277,11 @@ PlaceObj('WeaponComponentVisual', {
 											local crosshair = child:ResolveId("node")
 											local crosshairCtx = crosshair.context 
 											local unitParts = crosshairCtx.body_parts
-											
+
 											local x, y = CalculateCrosshairButtonOffset(n, #unitParts)
 											child.circle_offset_x = x
 											child.circle_offset_y = y
-											
+
 											local bodyPartId = context.id
 											child:SetId("idButton" .. bodyPartId)
 										end,
@@ -79205,29 +82296,29 @@ PlaceObj('WeaponComponentVisual', {
 												local weapon = action:GetAttackWeapons(attacker)
 												local bodyPartId = self.context.id
 												self.idBodyImage:SetImage(self.context.Icon)
-												
+
 												local icon = false
 												local attackResultTable = crosshairCtx.attackResultTable
 												attackResultTable = attackResultTable and attackResultTable[bodyPartId]
-												
+
 												local errors = GetCrosshairAttackStatusEffects(crosshairCtx, weapon, bodyPartId, action, attackResultTable)
 												if #errors > 0 then
 													local firstError = errors[1]
 													icon = firstError.Icon
 												end
-												
+
 												if icon then
 													self.idHitIcon:SetImage(icon)
 													self.idHitIcon:SetVisible(true)
 												else
 													self.idHitIcon:SetVisible(false)
 												end
-												
+
 												local bodyPartHidden = false
 												if not crosshairCtx.canTarget and bodyPartId ~= crosshair.defaultTargetPart.id then
 													bodyPartHidden = true
 												end
-												
+
 												local cachedResults = crosshair.cached_results
 												cachedResults = cachedResults and cachedResults[crosshairCtx.action.id]
 												cachedResults = cachedResults and cachedResults.attackResultCalc
@@ -79244,7 +82335,7 @@ PlaceObj('WeaponComponentVisual', {
 												end
 												self:SetVisible(not bodyPartHidden)
 												self:SetMouseCursor(cursor)
-												
+
 												self.idLabel:SetVisible(true or GetUIStyleGamepad())
 												self.idLabel:SetText(self.context.display_name)
 											end,
@@ -79314,7 +82405,7 @@ PlaceObj('WeaponComponentVisual', {
 									'ContextUpdateOnOpen', true,
 									'OnContextUpdate', function (self, context, ...)
 										local gamepad = GetUIStyleGamepad()
-										
+
 										local transparencyUnselected = 120
 										local crosshair = self:ResolveId("node")
 										local hasFiringMode = not not crosshair.idFireModeContainer
@@ -79332,7 +82423,7 @@ PlaceObj('WeaponComponentVisual', {
 											end
 											bodyPartList:SetTransparency(0)
 										end
-										
+
 										crosshair.idFiringModeHint:SetVisible(gamepad and hasFiringMode and list == "body_parts")
 										crosshair.idBodyPartsModeHint:SetVisible(gamepad and hasFiringMode and list == "firing_modes")
 									end,
@@ -79386,7 +82477,7 @@ PlaceObj('WeaponComponentVisual', {
 										local maxRange = context.weapon_range
 										local effRange = context.weapon_eff_range
 										local range = context.attack_distance
-										
+
 										self.idRangeNumber:SetText(tostring(maxRange))
 										if range <= effRange then
 											self.idRangeTriangle:SetImage("UI/Hud/range_0")
@@ -79483,32 +82574,32 @@ PlaceObj('WeaponComponentVisual', {
 												local maxDistance = node.context.weapon_range
 												local effDistance = node.context.weapon_eff_range
 												local dist = Clamp(distance, 0, maxDistance)
-												
+
 												local triangle = node.idRangeTriangle
 												local bar = node.idRedBar
 												local triagWidth = triangle.measure_width
 												local triagHeight = triangle.measure_height
 												local xPos = Lerp(b:minx(), b:maxx(), dist, maxDistance)
-												
+
 												local posdistance = MulDivRound(effDistance, b:sizex(), maxDistance) -- 0..barWidth
 												node.idEffRangeNumber:SetText(tostring(effDistance))
 												node.idEffRangeNumber:SetMargins(box(posdistance - 4, 8, 0, 0))
 												node.EffRange:SetMargins(box(posdistance, 0, 0, 0))
-												
+
 												node.idRangeTriangle:SetBox(
 													xPos - triagWidth / 2,
 													b:miny() + b:sizey() / 2 - triagHeight / 2,
 													triagWidth,
 													triagHeight
 												)
-												
+
 												local halfWayPoint = b:minx() + b:sizex() / 2
 												local yellowBarWidth = xPos - b:minx() - triagWidth / 2
-												
+
 												if distance >= maxDistance or distance < effDistance or yellowBarWidth < 0 then
 													yellowBarWidth = 0
 												end
-												
+
 												if distance >= maxDistance then
 													triangle:AddInterpolation({
 														id = "pulse",
@@ -79534,7 +82625,7 @@ PlaceObj('WeaponComponentVisual', {
 													triangle:RemoveModifier("pulse")
 													bar:RemoveModifier("pulse")
 												end
-												
+
 												if yellowBarWidth ~= 0 then
 													node.idYellowBar:AddInterpolation({
 														id = "pulse",
@@ -79548,7 +82639,7 @@ PlaceObj('WeaponComponentVisual', {
 												else
 													node.idYellowBar:RemoveModifier("pulse")
 												end
-												
+
 												node.idYellowBar:SetBox(
 													b:minx(),
 													b:miny(),
@@ -79669,38 +82760,38 @@ PlaceObj('WeaponComponentVisual', {
 											'name', "Open(self)",
 											'func', function (self)
 												XWindow.Open(self)
-												
+
 												local node = self:ResolveId("node")
 												local nextAimLevel = node:GetNextAimLevel()
 												local aim = node.aim or 0
 												local maxAimPossible = node.maxAimPossible or -1
-												
+
 												if not GetUIStyleGamepad() then 
 													self:SetVisible(aim ~= maxAimPossible)
 												end
-												
+
 												local firstRespawn = not rawget(node, "first_respawn_mark")
 												if firstRespawn then
 													rawset(node, "first_respawn_mark", true)
 												end
-												
+
 												-- If failed to aim due to the cost being modified, show
 												-- the modifier text for a bit.
 												if nextAimLevel == 0 and aim == 0 then
 													local text = self.idAimModifierText
-													
+
 													if firstRespawn then
 														text:SetTransparency(255)
 														return
 													end
-													
+
 													text:SetTransparency(0)
 													text:CreateThread("animch", function()
 														Sleep(1000)
 														text:SetTransparency(255, 300)
 													end)
 												end
-												
+
 												local gamepad = GetUIStyleGamepad()
 												self.idAimModifierText:SetMargins(
 												   gamepad and box(0, 0, 0, -11) or empty_box
@@ -79782,7 +82873,7 @@ PlaceObj('WeaponComponentVisual', {
 						'OnContextUpdate', function (self, context, ...)
 							local dialog = self:ResolveId("node")
 							if dialog.window_state == "destroying" then return end
-							
+
 							dialog.cached_results = false
 							dialog:UpdateAim()
 						end,
@@ -79798,7 +82889,7 @@ PlaceObj('WeaponComponentVisual', {
 								local preset = item
 								local crosshair = host.crosshair
 								if not crosshair then return end
-								
+
 								local button = false
 								local firingModeButtons = crosshair.idFireModeContainer
 								for i, b in ipairs(firingModeButtons) do
@@ -79806,7 +82897,7 @@ PlaceObj('WeaponComponentVisual', {
 										button = b
 									end
 								end
-								
+
 								if button and button.visible and button.enabled and
 									crosshair.targetPart ~= preset then
 									crosshair:ChangeAction(button.context.action)
@@ -79840,12 +82931,12 @@ PlaceObj('WeaponComponentVisual', {
 						'ActionGamepad', "DPadLeft",
 						'BindingsMenuCategory', "CombatActions",
 						'ActionState', function (self, host)
-							
+
 						end,
 						'OnAction', function (self, host, source, ...)
 							local crosshair = host.crosshair
 							if not crosshair then return end
-							
+
 							local list = crosshair.crosshair_gamepad_list
 							if list == "body_parts" then
 								if not crosshair.idFireModeContainer then return end
@@ -79864,12 +82955,12 @@ PlaceObj('WeaponComponentVisual', {
 						'ActionGamepad', "DPadRight",
 						'BindingsMenuCategory', "CombatActions",
 						'ActionState', function (self, host)
-							
+
 						end,
 						'OnAction', function (self, host, source, ...)
 							local crosshair = host.crosshair
 							if not crosshair then return end
-							
+
 							local list = crosshair.crosshair_gamepad_list
 							if list == "body_parts" then
 								--if not crosshair.idFireModeContainer then return end
@@ -79903,7 +82994,7 @@ PlaceObj('WeaponComponentVisual', {
 					'name', "Open(self)",
 					'func', function (self)
 						XRolloverWindow.Open(self)
-						
+
 						local crosshair = self.idContent.context.control:ResolveId("node")
 						local unit = crosshair.context.target
 						local effectsWithCrosshairEffects = GetUnitVisibleStatusEffectsAndCrosshairEffects(unit)
@@ -79912,7 +83003,7 @@ PlaceObj('WeaponComponentVisual', {
 						self.idMercStatusMoreInfo.idEffectList:SetContext(effectsWithCrosshairEffects)
 						self.idMercStatusMoreInfoContainer:SetVisible(hasAnyEffects)
 						self.idContent.idMoreInfo:SetVisible(hasAnyEffects)
-						
+
 						-- Dont show rollover while camera is moving
 						self:CreateThread("crosshair-camera", function()
 							if not crosshair:GetThread("actionCameraWait") then return end
@@ -79922,7 +83013,7 @@ PlaceObj('WeaponComponentVisual', {
 							end
 							crosshair:SetVisible(true)
 						end)
-						
+
 						if not crosshair.darkness_tutorial then return end
 						local popup = OpenTutorialPopup(self, false, TutorialHints.EnemyInDarkness)
 						if not popup then return end
@@ -79937,10 +83028,10 @@ PlaceObj('WeaponComponentVisual', {
 								Sleep(1)
 							end
 							if self.window_state == "destroying" then return end
-							
+
 							popup:InvalidateLayout()
 							popup:SetVisible(true)
-							
+
 							while popup.window_state ~= "destroying" do
 								if self.window_state ~= "open" then
 									CloseCurrentTutorialPopup("skipDelay")
@@ -79949,7 +83040,7 @@ PlaceObj('WeaponComponentVisual', {
 									local topBar = self.idContent.idTopBar.box
 									local lightIndicator = self.idContent.idLightIndicator.box
 									local extraInfo = self.idMercStatusMoreInfo
-									
+
 									local leftX = wholeRollover:minx()
 									local rightX = wholeRollover:maxx()
 									if extraInfo.visible then
@@ -79969,7 +83060,7 @@ PlaceObj('WeaponComponentVisual', {
 											wholeRollover:maxy()
 										)
 									)
-								end						
+								end
 								Sleep(20)
 							end
 							CloseCurrentTutorialPopup("skipDelay")
@@ -79983,12 +83074,12 @@ PlaceObj('WeaponComponentVisual', {
 							CrosshairRolloverCustomLayoutSplit(self)
 							return
 						end
-						
+
 						local onTheLeft = rawget(self, "smart-anchor") == "left"
 						local mercStatusInfo = self.idMercStatusMoreInfoContainer
 						if not mercStatusInfo then return end
 						mercStatusInfo:SetZOrder(onTheLeft and -10 or 10)
-						
+
 						local anchor = self:GetAnchor()
 						local x = self.box:minx()
 						local xMax = self.box:maxx()
@@ -79996,7 +83087,7 @@ PlaceObj('WeaponComponentVisual', {
 							anchor:minx() < self.box:maxx() and
 							self.box:miny() < anchor:maxy() and
 							anchor:miny() < self.box:maxy()
-						
+
 						if insideAnchor then
 							CrosshairRolloverCustomLayoutSplit(self)
 							rawset(self, "split-rollover", true)
@@ -80021,7 +83112,7 @@ PlaceObj('WeaponComponentVisual', {
 							end
 						end
 						rawset(self, "smart-anchor", a_type)
-						
+
 						if a_type == "left" then
 							x = anchor:minx() - width - margins_x2
 							y = anchor:miny() - margins_y1
@@ -80072,7 +83163,7 @@ PlaceObj('WeaponComponentVisual', {
 						local control = context.control
 						local crosshair = control:ResolveId("node")
 						assert(IsKindOf(crosshair, "CrosshairUI"))
-						
+
 						local crosshairCtx = crosshair.context
 						local unit = crosshairCtx.attacker
 						local units = {unit}
@@ -80088,7 +83179,7 @@ PlaceObj('WeaponComponentVisual', {
 							return
 						end
 						self.idAttackInfoSection:SetVisible(true)
-						
+
 						local title
 						if targetHasBodyParts then
 							title = T{643486248504, "<actionName> <style PDARolloverHeaderDark>(<bodyPart>)</style>",
@@ -80099,12 +83190,12 @@ PlaceObj('WeaponComponentVisual', {
 							title = T{485104522601, "<actionName>", actionName = action:GetActionDisplayName(units)}
 						end
 						self.idTitle:SetText(title)
-						
+
 						local args = { target = target, target_spot_group = bodyPartId, aim = crosshair.aim }
-						
+
 						local apCost = action:GetAPCost(unit, args)
 						local unitAp = unit:GetUIActionPoints()
-						
+
 						local desc = ""
 						local errors = {}
 						local damageTitle = false
@@ -80133,7 +83224,7 @@ PlaceObj('WeaponComponentVisual', {
 									end
 								end
 							end
-							
+
 							-- Display detailed breakdown in recon mode only.
 							damageTitle = T(120392607036, "DAMAGE MODIFIER")
 							damageModifiers = #modifiers > 0 and {}
@@ -80169,36 +83260,36 @@ PlaceObj('WeaponComponentVisual', {
 								damageModifiers = table.concat(damageModifiers, "<newline>")
 							end
 						end
-						
+
 						if #desc == 0 then
 							self.idTextAndHint:SetVisible(false)
 						end
 						self.idText:SetText(desc)
-						
+
 						self.idDamageModifiers:SetText(damageModifiers)
 						self.idDamageHeader:SetText(damageTitle)
 						if not damageModifiers then
 							self.idDamageBreakdown:SetVisible(false)
 						end
-						
+
 						-- Attack with two weapons
 						local wep, wep2 = action:GetAttackWeapons(unit)
 						if wep and wep2 and attackResult.attacks then
 							local attack1 = attackResult.attacks[1]
 							local attack2 = attackResult.attacks[2]
-						
+
 							local dmgWep1 = attack1.total_damage
 							local dmgWep2 = attack2.total_damage
-							
+
 							local w1Shots = attack1.shots and #attack1.shots or 1
 							local w2Shots = attack2.shots and #attack2.shots or 1
-							
+
 							dmgWep1 = dmgWep1 / w1Shots
 							dmgWep2 = dmgWep2 / w2Shots
-						
+
 							self.idDamage2:SetVisible(true)
 							self.idCrit2:SetVisible(true)
-							
+
 							if w1Shots > 1 and dmgWep1 > 0 then
 								self.idDamage:SetText(T{190166169569, "<style PDARolloverHeaderBeige><shots>x<damage></style> <valign bottom -1>DMG", shots = w1Shots, damage = dmgWep1})
 								self.idDamage2:SetText(T{190166169569, "<style PDARolloverHeaderBeige><shots>x<damage></style> <valign bottom -1>DMG", shots = w2Shots, damage = dmgWep2})
@@ -80207,7 +83298,7 @@ PlaceObj('WeaponComponentVisual', {
 								self.idDamage:SetText(T{dmgText, damage = dmgWep1})
 								self.idDamage2:SetText(T{dmgText, damage = dmgWep2})
 							end
-						
+
 							local critText = T(301737864898, "<style PDARolloverHeaderBeige><percent(crit)></style> <valign bottom -1>CRIT")
 							local critWep1 = attackResult.attacks[1].crit_chance
 							local critWep2 = attackResult.attacks[2].crit_chance
@@ -80221,18 +83312,18 @@ PlaceObj('WeaponComponentVisual', {
 								shots = damage / perShot
 							end
 							local aoeDamage = params and params.aoe_damage or 0
-							
+
 							-- Get damage directly from the damage prediction if unit.
 							if attackResult and IsKindOf(target, "Unit") then
 								damage = attackResult.calculated_target_damage or 0
 								aoeDamage = attackResult.calculated_target_aoeDamage or 0
-						
+
 								local attacks = attackResult.attacks and #attackResult.attacks or 1
 								local attackShots = attackResult.shots and #attackResult.shots or 1
 								shots = Max(attacks, attackShots)
 								perShot = shots == 0 and 0 or damage / shots
 							end
-							
+
 							if shots > 1 and damage > 0 then
 								if aoeDamage > 0 then
 									self.idDamage:SetText(T{882880309841, "<style PDARolloverHeaderBeige><shots>x<damage>+<aoe></style> <valign bottom -1>DMG", shots = shots, damage = perShot, aoe = aoeDamage})
@@ -80246,17 +83337,17 @@ PlaceObj('WeaponComponentVisual', {
 							end
 							self.idDamage2:SetVisible(false)
 							self.idCrit2:SetVisible(false)
-							
+
 							self.idCrit:SetText(T{301737864898, "<style PDARolloverHeaderBeige><percent(crit)></style> <valign bottom -1>CRIT", crit = attackResult.crit_chance})
 						end
-						
+
 						-- Check for stealth kill.
 						local attackArgs = attackResult.crosshair_attack_args
 						local stealthKillChance = attackArgs and attackArgs.stealth_kill_chance
 						local stealthCritChance = attackArgs and attackArgs.stealth_bonus_crit_chance
 						local isStealthKill = stealthKillChance and stealthKillChance > 0
 						local isStealthCrit = stealthCritChance and stealthCritChance > 0
-						
+
 						if isStealthKill then
 							local text = false
 							if not unit:HasStatusEffect("Hidden") then
@@ -80269,7 +83360,7 @@ PlaceObj('WeaponComponentVisual', {
 									text = T(510790126935, "STEALTH KILL")
 								end
 							end
-							
+
 							self.idInstakill:SetLethalKillChance(stealthKillChance, text)
 							self.idInstakill.idMeter:SetVisible(true)
 							self.idInstakill:SetVisible(true)
@@ -80280,12 +83371,12 @@ PlaceObj('WeaponComponentVisual', {
 						else
 							self.idInstakill:SetVisible(false)
 						end
-						
+
 						if isStealthKill or isStealthCrit then
 							self.idCrit:SetVisible(false)
 							self.idCrit2:SetVisible(false)
 						end
-						
+
 						PopulateCrosshairUICth(self.idHitInfo, unit, action, attackResult)
 					end,
 				}, {
@@ -80581,12 +83672,12 @@ PlaceObj('WeaponComponentVisual', {
 									'run_after', function (child, context, item, i, n, last)
 										local columnSize = MulDivRound(#context, 1, 2)
 										local column = ((i - 1) / columnSize) + 1
-										
+
 										local row = ((i - 1) % columnSize) + 1
 										child:SetGridY(row)
 										child:SetGridX(column)
 										child:SetContext(item)
-										
+
 										child.idIcon:SetImage(item.Icon)
 										child.idLabel:SetText(item.DisplayName)
 									end,
@@ -80660,14 +83751,14 @@ PlaceObj('WeaponComponentVisual', {
 			PlaceObj('ModItemChanceToHitModifier', {
 				CalcValue = function (self, attacker, target, body_part_def, action, weapon1, weapon2, lof, aim, opportunity_attack, attacker_pos, target_pos)
 					if opportunity_attack or not IsKindOf(weapon1, "Firearm") or not IsKindOf(target, "Unit") then 
-						return false, 0 
+						return false, 0
 					end
 					local target_stance = target:GetHitStance()
 					if target_stance == "Prone" then
 						local value = self:ResolveValue("PronePenalty") 
 						return true, value, T(904752344471, "Target Prone")
 					end
-					
+
 					local cover, any, coverage
 					if weapon1 then
 						local ignoreCth = weapon1:HasComponent("IgnoreCoverCtHWhenFullyAimed") and IsFullyAimedAttack(aim)
@@ -80675,25 +83766,25 @@ PlaceObj('WeaponComponentVisual', {
 							cover, any, coverage = target:GetCoverPercentage(attacker_pos, target_pos)
 						end
 					end
-					
+
 					-- force exposed when aiming/shooting
 					local melee_attack = action and action.ActionType == "Melee Attack"
 					cover = not target.aim_action_id and not melee_attack and cover
-					
+
 					if cover then
 						local name = false
 						local exposed_value = self:ResolveValue("ExposedCover")
 						local full_value = self:ResolveValue("Cover")
-						
+
 						if CheckSightCondition(attacker, target, const.usObscured) then
 							exposed_value = exposed_value + const.EnvEffects.DustStormCoverCTHPenalty
 							full_value = full_value + const.EnvEffects.DustStormCoverCTHPenalty
 							name = T(548829641491, "Behind Cover (Dust Storm)")
 						end
-						
+
 						local value = InterpolateCoverEffect(coverage, full_value, exposed_value)
 						local metaText = false
-					
+
 						if value < exposed_value then
 							return true, value, name, metaText, "Cover"
 						end
@@ -80736,14 +83827,14 @@ PlaceObj('WeaponComponentVisual', {
 					if not attacker or not target then 
 						return false, 0
 					end
-					
+
 					if true then 
 						return false, 0
 					end
-					
+
 					local param
 					local metaText = {}
-					
+
 					local extra = 0
 					if action.id == "BurstFire" then
 						param = "burst_max_penalty"
@@ -80764,29 +83855,29 @@ PlaceObj('WeaponComponentVisual', {
 					else
 						return false, 0
 					end
-					
+
 					local penalty = self:ResolveValue("base_penalty")
 					local pb_dist = const.Weapons.PointBlankRange * const.SlabSizeX
 					local dist = attacker_pos:Dist(target_pos)
-					
+
 					if dist > pb_dist then
 						-- scale in the distance after point-blank range to max penalty
 						local max_dist = self:ResolveValue("max_dist") * const.SlabSizeX		
 						local max_penalty = self:ResolveValue(param) + extra
-						
+
 						dist = Min(dist, max_dist) - pb_dist
 						max_dist = max_dist - pb_dist
 						penalty = penalty + Min(-1, MulDivRound(dist, max_penalty - penalty, max_dist))
 					end
-					
+
 					if penalty == 0 then
 						return false, 0
 					end
-					
+
 					if action.id == "BurstFire" then
 						return true, penalty, T(913932180355, "Burst Fire"), #metaText ~= 0 and metaText
 					end
-					
+
 					return true, penalty, false, #metaText ~= 0 and metaText
 				end,
 				Parameters = {
@@ -80815,29 +83906,29 @@ PlaceObj('WeaponComponentVisual', {
 					local min_bonus = self:ResolveValue("MinBonus")
 					local min_dex = self:ResolveValue("MinDex")
 					local dex_scale = self:ResolveValue("DexScale")
-					
+
 					local dex = attacker.Dexterity
 					local mrk = attacker.Marksmanship
 					---mrk = 100
 					local level = attacker:GetLevel()
-					
+
 							if IsKindOfClasses(weapon1, "FirearmProperties", "MeleeWeaponProperties") then
 								min_bonus = weapon1.AimAccuracy
 							end
-					
+
 					local modifyVal, compDef
 					local metaText = {}
-					
+
 					-- Light Stock
 					modifyVal, compDef = GetComponentEffectValue(weapon1, "ReduceAimAccuracy", "cth_penalty")
 					if modifyVal then
 						min_bonus = Max(1, MulDivRound(min_bonus, 100 - modifyVal, 100))
 						metaText[#metaText + 1] = compDef.DisplayName
 					end
-					
-					
-					
-					
+
+
+
+
 					-- Quick prism
 					modifyVal, compDef = GetComponentEffectValue(weapon1, "FirstShotIncreasedAim", "min_aim")
 					if modifyVal then
@@ -80850,7 +83941,7 @@ PlaceObj('WeaponComponentVisual', {
 							end
 						end
 					end
-					
+
 					-- Heavy Stock
 					if IsFullyAimedAttack(num) then
 						modifyVal, compDef = GetComponentEffectValue(weapon1, "BonusAccuracyWhenFullyAimed", "BonusAccuracyWhenFullyAimed")
@@ -80859,32 +83950,32 @@ PlaceObj('WeaponComponentVisual', {
 							metaText[#metaText + 1] = compDef.DisplayName
 						end
 					end
-					
+
 					-- Improved Sight
 					modifyVal, compDef = GetComponentEffectValue(weapon1, "AccuracyBonusWhenAimed", "bonus_cth")
 					if modifyVal then
 						min_bonus = Max(1, MulDivRound(min_bonus, 100 - modifyVal, 100))
 						metaText[#metaText + 1] = compDef.DisplayName
 					end
-					
-					
-					
-					
+
+
+
+
 					--local bonus = num * min_bonus + MulDivRound(Max(0, dex - min_dex) * num, dex_scale, 100)
 					local bonus = MulDivRound(min_bonus ,MarksmanshipInfluence(mrk),100) * num
 						--if num > 3 then bonus = bonus + MulDivRound(weapon1.AimAccuracy,mrk,100) * (num-3) end
 					-- target camo
-					
-					
+
+
 					-- Forward Grip
 					modifyVal, compDef = GetComponentEffectValue(weapon1, "FirstAimBonusModifier", "first_aim_bonus")
 					if modifyVal then
 						bonus = bonus + MulDivRound(min_bonus, modifyVal, 100)
 						metaText[#metaText + 1] = compDef.DisplayName
 					end
-					
-					
-					
+
+
+
 					return num > 0, bonus,  T{762331260877, "Aiming (x<aim_mod>)", aim_mod = num}, #metaText ~= 0 and metaText
 				end,
 				Parameters = {
@@ -80957,7 +84048,7 @@ PlaceObj('WeaponComponentVisual', {
 						if IsKindOf(weapon1, "SubmachineGun") then return true, self:ResolveValue("bonus") end
 						return true, self:ResolveValue("bonus")
 					end
-					
+
 					return false, 0]]
 				end,
 				Parameters = {
@@ -81002,12 +84093,12 @@ PlaceObj('WeaponComponentVisual', {
 					if attacker and IsKindOfClasses(weapon1, "Firearm", "Firearm") and not IsCloser(target, attacker, 3 * const.SlabSizeX + 1) then
 					-- 
 					local sight = attacker:GetSightRadius() + 5 * const.SlabSizeX
-					
+
 					local attacker_pos = attacker:GetPos()
 					local target_pos = IsPoint(target) and target or target:GetPos()
 					local dist = Max(1,attacker_pos:Dist(target_pos)/const.SlabSizeX)
 					if target then sight = attacker:GetSightRadius(target) end
-					
+
 					local hasflashlight = false
 					local _, __, weapons = attacker:GetActiveWeapons()
 					for i, w in ipairs(weapons) do
@@ -81015,34 +84106,34 @@ PlaceObj('WeaponComponentVisual', {
 							hasflashlight = true
 						end
 					end
-					
+
 					if (GameState.Night or GameState.Underground) and not attacker:HasNightVision() and not IsIlluminated(target) and not hasflashlight
 					then dist = dist * 1.6 end				
-					
+
 					if (GameState.Heat)	then dist = dist * 0.9 	end
 					if (GameState.RainLight) then dist = dist * 1.1 end
 					if (GameState.RainHeavy or GameState.Fog) then dist = dist * 1.3 end
 					if (GameState.FireStorm or GameState.DustStorm)	then dist = dist * 1.5 end
-					
+
 					if (attacker:HasStatusEffect("Blinded")) then dist = dist * 3 end
-					
-					
+
+
 					local ScopeMagn = GetComponentEffectValue(weapon1, "ScopeMagnification", "ScopeMagnification") or 1
 					local ScopeSubMagn = GetComponentEffectValue(weapon1, "ScopeMagnification", "ScopeSubMagnification") or 0
 					local ScopeAimLevel = GetComponentEffectValue(weapon1, "ScopeMagnification", "ScopeAimLevel") or 0
 					local ScopeCalcMagn = ScopeMagn*10+ScopeSubMagn
 					ScopeCalcMagn = ScopeCalcMagn * 1.5/2
-					
+
 					local SmallMagn = GetComponentEffectValue(weapon1, "SmallMagnification", "SmallMagnification") or 1
 					local SmallSubMagn = GetComponentEffectValue(weapon1, "SmallMagnification", "SmallSubMagnification") or 0
 					local SmallAimLevel = GetComponentEffectValue(weapon1, "SmallMagnification", "SmallAimLevel") or 0
 					local SmallCalcMagn = SmallMagn*10+SmallSubMagn
 					SmallCalcMagn = SmallCalcMagn * 1.5/2
-					
+
 					local cth = MulDivRound(100-self:ResolveValue("min"),const.SlabSizeX*100,sight)
-					
-					
-					
+
+
+
 					if hasflashlight or not (GameState.Night or GameState.Underground) or IsIlluminated(target)  then
 					if ScopeAimLevel>0 and aim >= ScopeAimLevel then 
 							local cthmagn = MulDivRound(dist,cth,10*ScopeCalcMagn)
@@ -81053,10 +84144,10 @@ PlaceObj('WeaponComponentVisual', {
 							return true,  -cthmagn, T("Видимость цели ("..SmallMagn.."."..SmallSubMagn.."х доп. прицел)")
 					end
 					end
-					
-					
+
+
 					local cthIron = MulDivRound(dist,cth,100)					
-					
+
 					if GameState.Night or GameState.Underground then
 						if hasflashlight or IsIlluminated(target) then 
 							return true,  -cthIron, T("Видимость цели (Подсветка)")
@@ -81067,9 +84158,9 @@ PlaceObj('WeaponComponentVisual', {
 						end
 						return  true,  -cthIron, T("Видимость цели (Ночь)")
 					end
-						
-					
-					
+
+
+
 					return true,  -cthIron
 					end
 					return false, 0
@@ -81095,9 +84186,9 @@ PlaceObj('WeaponComponentVisual', {
 					local target_pos = IsPoint(target) and target or target:GetPos()
 					local dist = attacker_pos:Dist(target_pos)/const.SlabSizeX
 					--if target then sight = attacker:GetSightRadius(target) end
-					
+
 					local groupingResult = FirearmGetGrouping(weapon1,dist)
-					
+
 						if groupingResult < 100 then
 							local cth = 100 - groupingResult
 							return true,  -cth/2, T("Влияние кучности оружия на дистанции ("..groupingResult..")")
@@ -81120,15 +84211,15 @@ PlaceObj('WeaponComponentVisual', {
 			PlaceObj('ModItemChanceToHitModifier', {
 				CalcValue = function (self, attacker, target, body_part_def, action, weapon1, weapon2, lof, aim, opportunity_attack, attacker_pos, target_pos)
 					if attacker and IsKindOf(target, "Unit") and IsKindOf(weapon1, "Firearm") then
-					
+
 					local effect = target:GetStatusEffect("MarkedTraccers")
 					local count = 0
 													if effect then
 													 	count = effect.stacks 
 													end
 												--print(count)
-					
-					
+
+
 					 if count > 0 then
 					  return true,  count * self:ResolveValue("cth")
 					 end
@@ -81153,13 +84244,13 @@ PlaceObj('WeaponComponentVisual', {
 					if not attacker or not target or VisibilityCheckAll(attacker, target, nil, const.uvVisible) then
 						return false, 0
 					end
-					
+
 					-- perks that negate the effect
 					if not IsKindOf(weapon1, "Firearm") then
 						return false, 0
 					end
-					
-					
+
+
 					local base = 0
 					local weapon1, weapon2 = attacker:GetActiveWeapons()
 					if weapon1.components.Scope == "LROpticsAdvanced" then
@@ -81171,14 +84262,14 @@ PlaceObj('WeaponComponentVisual', {
 					elseif weapon1.components.Scope == "ScopeCOGQuick" then
 					base = 35
 					else base = 50 end
-					
+
 					local wis = attacker.Wisdom
 					local mrk = attacker.Marksmanship
-					
+
 					local skill = 2*(100-wis)+(100-mrk)
 					skill=MulDivRound(skill,1,3)
 					local debuff = -base-skill
-					
+
 					if not attacker.team or not VisibilityCheckAll(attacker.team, target, nil, const.uvVisible) then
 						return true, self:ResolveValue("BlindFirePenalty")
 					end
@@ -81211,7 +84302,7 @@ PlaceObj('WeaponComponentVisual', {
 					if not IsKindOf(weapon1, "Firearm") or not attacker or not target then
 						return false, 0
 					end
-					
+
 					return true, self:ResolveValue("Penalty")
 				end,
 				Parameters = {
@@ -81391,20 +84482,20 @@ PlaceObj('WeaponComponentVisual', {
 					local dex = attacker.Dexterity
 					local mark = attacker.Marksmanship
 					local lvl = attacker:GetLevel()
-					
+
 					local value = max + MulDivRound(min - max, dex + mark + lvl * 5, 100)
 					--local value = min + (max - min) * (dex + mark + lvl * 5) / 2 / 100
-					
-					
+
+
 					--if IsKindOf(weapon1, "MachineGun") then value = value * 2 end
-					
+
 					local metaText = false
 					local bonus, compDef = GetComponentEffectValue(weapon1, "OpportunityAttackBonusCth", "bonus_cth")
 					if bonus then
 						value = value + bonus
 						metaText = compDef.DisplayName
 					end
-					
+
 					return true, value, false, metaText
 				end,
 				Parameters = {
@@ -81445,7 +84536,7 @@ PlaceObj('WeaponComponentVisual', {
 			PlaceObj('ModItemChanceToHitModifier', {
 				CalcValue = function (self, attacker, target, body_part_def, action, weapon1, weapon2, lof, aim, opportunity_attack, attacker_pos, target_pos)
 					if action.id ~= "RunAndGun" then
-						return false, 0 
+						return false, 0
 					end
 					return true,  -self:ResolveValue("Penalty")
 				end,
@@ -81478,7 +84569,7 @@ PlaceObj('WeaponComponentVisual', {
 						local dist = Max(1,attacker_pos:Dist(target_pos)/const.SlabSizeX)
 						return true, MulDivRound(self:ResolveValue("bonus"),11-dist,10)
 					end
-					
+
 					return false, 0
 				end,
 				Parameters = {
@@ -82064,7 +85155,7 @@ PlaceObj('WeaponComponentVisual', {
 						local def  = InventoryItemDefs[item.class] 
 						local group = def.group
 						if (group ~= "Grenade - Explosive" or group ~= "Grenade - Throwable") then
-						return true  
+						return true
 						end
 					end
 				end,
@@ -82072,7 +85163,7 @@ PlaceObj('WeaponComponentVisual', {
 			PlaceObj('ModItemInventoryTab', {
 				FilterItem = function (self, item)
 					if item and item:IsKindOfClasses("MeleeWeapon") then
-						return true 
+						return true
 					end
 				end,
 				SortKey = 2,
@@ -82165,39 +85256,39 @@ PlaceObj('WeaponComponentVisual', {
 				'Lightmodel', "WeaponModification",
 				'SetupScene', function (self)
 					self.prev_camera = pack_params(GetCamera())
-					
+
 					local map_sizex, map_sizey = terrain.GetMapSize()
 					local cabinet_pos = point(const.SlabSizeX * 10, const.SlabSizeY * 10, -const.SlabSizeZ * 10)
 					local obj = PrefabContainer:new({name = "Any.WeaponModification", pos = cabinet_pos})
-					
+
 					local cam = obj:GetObjectByType("WeaponModPrefabCameraPos")
 					if cam then cam:ClearEnumFlags(const.efVisible) end
-					
+
 					--Set all objects to always renderable as they could be culled out.
 					for i, o in ipairs(obj.objs) do
 						if IsValid(o) then
 							o:SetGameFlags(const.gofAlwaysRenderable)
 						end
 					end
-					
+
 					-- Attach to a fake object in order to offset the rotation origin
 					local fakeOriginObject = PlaceObject("FakeOriginObject")
 					fakeOriginObject:SetPos(cabinet_pos)
 					g_Cabinet = fakeOriginObject
-					
+
 					local defaultAxis = point(1, -460, 4070)
 					local defaultAngle = 210 * 60
 					rawset(g_Cabinet, "default_rotation_axis", defaultAxis)
 					rawset(g_Cabinet, "default_rotation_angle", defaultAngle)
 					g_Cabinet:SetAxisAngle(defaultAxis, defaultAngle)
-					
+
 					local weaponInPrefab = obj:GetObjectByType("Weapon_M16A2")
 					-- Move the weapon in the prefab to match the weapon we spawned's position
 					weaponInPrefab:ClearEnumFlags(const.efVisible)
 					obj:SetAngle(270 * 60)
 					obj:SetPosRelativeTo(cabinet_pos, weaponInPrefab)
 					rawset(self, "prefab", obj)
-					
+
 					--local bgPlane = PlaceObject("WeaponModCMTPlane")
 					local bgPlane = PlaceObject("WeaponModCMTPlane")
 					bgPlane:SetColorModifier(1)
@@ -82207,7 +85298,7 @@ PlaceObj('WeaponComponentVisual', {
 					bgPlane:SetScale(500)
 					--bgPlane:SetGameFlags(const.gofAlwaysRenderable)
 					rawset(self, "background", bgPlane)
-					
+
 					table.change(hr, "ModifyWeaponDlg", {
 						EnablePostProcVignette = 0,
 						CameraTacClampToTerrain = false,
@@ -82221,7 +85312,7 @@ PlaceObj('WeaponComponentVisual', {
 						RenderTerrain = 0,
 						ObjectLODCapMin = 0,
 					})
-					
+
 					local cameraInPrefab = obj:GetObjectByType("WeaponModPrefabCameraPos")
 					if cameraInPrefab then
 						local dist = cameraInPrefab:GetDist2D(cabinet_pos)
@@ -82234,7 +85325,7 @@ PlaceObj('WeaponComponentVisual', {
 				'RestorePrevScene', function (self)
 					SetCamera(unpack_params(self.prev_camera))
 					table.restore(hr, "ModifyWeaponDlg")
-					
+
 					if IsValid(g_Cabinet) then
 						DoneObject(g_Cabinet)
 					end
@@ -82242,7 +85333,7 @@ PlaceObj('WeaponComponentVisual', {
 					if prefab then
 						prefab:Done()
 					end
-					
+
 					local bg = rawget(self, "background")
 					if bg then
 						DoneObject(bg)
@@ -82587,13 +85678,13 @@ PlaceObj('WeaponComponentVisual', {
 																		end
 																		::jazz_skip_mod_line::
 																	end
-																	
+
 																	table.sort(lines, function(a, b)
 																		local indexA = indices[a] or 0
 																		local indexB = indices[b] or 0
 																		return indexA < indexB
 																	end)
-																	
+
 																	self:SetText(table.concat(lines, "\n"))
 																end
 															else
@@ -82609,14 +85700,14 @@ PlaceObj('WeaponComponentVisual', {
 															local actualWeapon = weaponModDlg.context.weapon
 															local _, value = weaponModDlg:GetWeaponComponentsCombinedEffects(weapon.components)
 															local _, valActual = weaponModDlg:GetWeaponComponentsCombinedEffects(actualWeapon.components)
-															
+
 															local differences = {}
 															for key, mod in sorted_pairs(value) do
 																if not valActual[key] or valActual[key].value ~= mod.value then
 																	differences[#differences + 1] = key
 																end
 															end
-															
+
 															return #differences > 0, differences, value
 														end,
 													}),
@@ -82869,7 +85960,7 @@ PlaceObj('WeaponComponentVisual', {
 										if selWepIdx < 1 then selWepIdx = #allWeps end
 										dlg:SetWeapon(selWepIdx, -1)
 									end
-									
+
 									local partsWin = host:ResolveId("idModifyDialog"):ResolveId("idWeaponParts")
 									if partsWin then
 										partsWin:SetFocus()
@@ -82899,7 +85990,7 @@ PlaceObj('WeaponComponentVisual', {
 										if selWepIdx > #allWeps then selWepIdx = 1 end
 										dlg:SetWeapon(selWepIdx, 1)
 									end
-									
+
 									local partsWin = host:ResolveId("idModifyDialog"):ResolveId("idWeaponParts")
 									if partsWin then
 										partsWin:SetFocus()
@@ -82918,7 +86009,7 @@ PlaceObj('WeaponComponentVisual', {
 									local defaultAxis = rawget(g_Cabinet, "default_rotation_axis")
 									local defaultAngle = rawget(g_Cabinet, "default_rotation_angle")
 									g_Cabinet:SetAxisAngle(defaultAxis, defaultAngle, 300)
-									
+
 									-- Stop mouse rotation until mouse up
 									local dlg = GetDialog("ModifyWeaponDlg")
 									dlg = dlg and dlg.idModifyDialog
@@ -82961,39 +86052,39 @@ PlaceObj('WeaponComponentVisual', {
 				'Lightmodel', "WeaponModification_icons",
 				'SetupScene', function (self)
 					self.prev_camera = pack_params(GetCamera())
-					
+
 					local map_sizex, map_sizey = terrain.GetMapSize()
 					local cabinet_pos = point(const.SlabSizeX * 10, const.SlabSizeY * 10, -const.SlabSizeZ * 30)
 					local obj = PrefabContainer:new({name = "Any.WeaponModification", pos = cabinet_pos})
-					
+
 					--local cam = obj:GetObjectByType("WeaponModPrefabCameraPos")
 					--if cam then cam:ClearEnumFlags(const.efVisible) end
-					
+
 					-- Set all objects to always renderable as they could be culled out.
 					--for i, o in ipairs(obj.objs) do
 					--	if IsValid(o) then
 					--		o:SetGameFlags(const.gofAlwaysRenderable)
 					--	end
 					--end
-					
+
 					-- Attach to a fake object in order to offset the rotation origin
 					local fakeOriginObject = PlaceObject("FakeOriginObject")
 					fakeOriginObject:SetPos(cabinet_pos)
 					g_Cabinet = fakeOriginObject
-					
+
 					local defaultAxis = point(1, -460, 4070)
 					local defaultAngle = 210 * 60
 					rawset(g_Cabinet, "default_rotation_axis", defaultAxis)
 					rawset(g_Cabinet, "default_rotation_angle", defaultAngle)
 					g_Cabinet:SetAxisAngle(defaultAxis, defaultAngle)
-					
+
 					local weaponInPrefab = obj:GetObjectByType("Weapon_M16A2")
 					-- Move the weapon in the prefab to match the weapon we spawned's position
 					weaponInPrefab:ClearEnumFlags(const.efVisible)
 					obj:SetAngle(270 * 60)
 					obj:SetPosRelativeTo(cabinet_pos, weaponInPrefab)
 					rawset(self, "prefab", obj)
-					
+
 					--local bgPlane = PlaceObject("WeaponModCMTPlane")
 					local bgPlane = PlaceObject("WeaponModCMTPlane")
 					bgPlane:SetColorModifier(RGB(0, 255, 00))
@@ -83003,7 +86094,7 @@ PlaceObj('WeaponComponentVisual', {
 					bgPlane:SetScale(500)
 					--bgPlane:SetGameFlags(const.gofAlwaysRenderable)
 					rawset(self, "background", bgPlane)
-					
+
 					table.change(hr, "ModifyWeaponDlg", {
 						EnablePostProcVignette = 0,
 						CameraTacClampToTerrain = false,
@@ -83017,7 +86108,7 @@ PlaceObj('WeaponComponentVisual', {
 						RenderTerrain = 0,
 						ObjectLODCapMin = 0,
 					})
-					
+
 					local cameraInPrefab = obj:GetObjectByType("WeaponModPrefabCameraPos")
 					if cameraInPrefab then
 						local dist = cameraInPrefab:GetDist2D(cabinet_pos)
@@ -83030,7 +86121,7 @@ PlaceObj('WeaponComponentVisual', {
 				'RestorePrevScene', function (self)
 					SetCamera(unpack_params(self.prev_camera))
 					table.restore(hr, "ModifyWeaponDlg")
-					
+
 					if IsValid(g_Cabinet) then
 						DoneObject(g_Cabinet)
 					end
@@ -83038,7 +86129,7 @@ PlaceObj('WeaponComponentVisual', {
 					if prefab then
 						prefab:Done()
 					end
-					
+
 					local bg = rawget(self, "background")
 					if bg then
 						DoneObject(bg)
@@ -83383,13 +86474,13 @@ PlaceObj('WeaponComponentVisual', {
 																		end
 																		::jazz_skip_mod_line::
 																	end
-																	
+
 																	table.sort(lines, function(a, b)
 																		local indexA = indices[a] or 0
 																		local indexB = indices[b] or 0
 																		return indexA < indexB
 																	end)
-																	
+
 																	self:SetText(table.concat(lines, "\n"))
 																end
 															else
@@ -83405,14 +86496,14 @@ PlaceObj('WeaponComponentVisual', {
 															local actualWeapon = weaponModDlg.context.weapon
 															local _, value = weaponModDlg:GetWeaponComponentsCombinedEffects(weapon.components)
 															local _, valActual = weaponModDlg:GetWeaponComponentsCombinedEffects(actualWeapon.components)
-															
+
 															local differences = {}
 															for key, mod in sorted_pairs(value) do
 																if not valActual[key] or valActual[key].value ~= mod.value then
 																	differences[#differences + 1] = key
 																end
 															end
-															
+
 															return #differences > 0, differences, value
 														end,
 													}),
@@ -83665,7 +86756,7 @@ PlaceObj('WeaponComponentVisual', {
 										if selWepIdx < 1 then selWepIdx = #allWeps end
 										dlg:SetWeapon(selWepIdx, -1)
 									end
-									
+
 									local partsWin = host:ResolveId("idModifyDialog"):ResolveId("idWeaponParts")
 									if partsWin then
 										partsWin:SetFocus()
@@ -83695,7 +86786,7 @@ PlaceObj('WeaponComponentVisual', {
 										if selWepIdx > #allWeps then selWepIdx = 1 end
 										dlg:SetWeapon(selWepIdx, 1)
 									end
-									
+
 									local partsWin = host:ResolveId("idModifyDialog"):ResolveId("idWeaponParts")
 									if partsWin then
 										partsWin:SetFocus()
@@ -83714,7 +86805,7 @@ PlaceObj('WeaponComponentVisual', {
 									local defaultAxis = rawget(g_Cabinet, "default_rotation_axis")
 									local defaultAngle = rawget(g_Cabinet, "default_rotation_angle")
 									g_Cabinet:SetAxisAngle(defaultAxis, defaultAngle, 300)
-									
+
 									-- Stop mouse rotation until mouse up
 									local dlg = GetDialog("ModifyWeaponDlg")
 									dlg = dlg and dlg.idModifyDialog
@@ -83917,7 +87008,7 @@ PlaceObj('WeaponComponentVisual', {
 								end
 								itemIcon:SetMinHeight(HUDButtonHeight)
 								itemIcon:SetMaxHeight(HUDButtonHeight)
-								
+
 								local warningText = child.idWarningText
 								local button = child.idFrame
 								if item:IsLargeItem() then
@@ -83926,7 +87017,7 @@ PlaceObj('WeaponComponentVisual', {
 									itemIcon:SetMaxWidth(77)
 								end
 								warningText:SetMaxWidth(itemIcon.MaxWidth)
-								
+
 								local reloadables = GetReloadOptionsForWeapon(item, false, "skipSubWeapon")
 								local count = GetBulletCount(item)
 								local is_firearm = IsKindOf(item, "Firearm")
@@ -84084,13 +87175,13 @@ PlaceObj('WeaponComponentVisual', {
 										local combat_action = self.context.action
 										local rolloverText = combat_action:GetActionDescription(Selection)
 										self:SetRolloverText(rolloverText)
-										
+
 										local actionName = combat_action:GetActionDisplayName(Selection)
 										self:SetRolloverTitle(actionName)
 										self:SetEnabled(combat_action:GetUIState(Selection) == "enabled")
-										
+
 										if true then return end -- 211473
-										
+
 										local unit = Selection and Selection[1]
 										local firstSet = unit and unit.current_weapon == "Handheld A"
 										if firstSet then
@@ -84532,7 +87623,7 @@ PlaceObj('WeaponComponentVisual', {
 											end
 											itemIcon:SetMinHeight(HUDButtonHeight)
 											itemIcon:SetMaxHeight(HUDButtonHeight)
-											
+
 											local warningText = child.idWarningText
 											local button = child.idFrame
 											-- Keep the extra toggle column inside the vanilla HUD width.
@@ -84547,7 +87638,7 @@ PlaceObj('WeaponComponentVisual', {
 												itemIcon:SetMaxWidth(77 + sideButtonsSize)
 											end
 											warningText:SetMaxWidth(itemIcon.MaxWidth)
-											
+
 											local reloadables = GetReloadOptionsForWeapon(item, false, "skipSubWeapon")
 											local count = GetBulletCount(item)
 											local is_firearm = IsKindOf(item, "Firearm")
@@ -84622,7 +87713,7 @@ PlaceObj('WeaponComponentVisual', {
 															end
 															if action then break end
 														end
-														
+
 														-- use default attack action if the action was not found
 														local action = action or unit:GetDefaultAttackAction("ranged")
 														CombatActionAttackStart(action, Selection, { free_aim = true }, "IModeCombatFreeAim")
@@ -84769,7 +87860,7 @@ PlaceObj('WeaponComponentVisual', {
 					self.idTitle:SetText(title)
 					local show = self.idTitle.text ~= ""
 					self.idTitle:SetVisible(show)
-					
+
 					local description = context.Description ~= "" and context.Description or ""
 					local item = ResolvePropObj(context)
 					local hint = item:GetRolloverHint()
@@ -84777,7 +87868,7 @@ PlaceObj('WeaponComponentVisual', {
 					if description and description~="" and hint and hint~="" then
 						description = description.."\n\n"
 					end
-					
+
 					if rawget(self, "idText") then
 						self.idText:SetText(description)
 					end
@@ -84788,7 +87879,7 @@ PlaceObj('WeaponComponentVisual', {
 					self.idHint:SetText(ctrl_hint or "")
 					local hide = BobbyRayRolloverOverride()
 					self.idHint.parent:SetVisible(ctrl_hint  and ctrl_hint ~="" and not hide)
-					
+
 					local embed = GetParentOfKind(context.control, "XInventoryItemEmbed")
 					if embed then
 						self.idimgHint:SetVisible(false)
@@ -84998,7 +88089,7 @@ PlaceObj('WeaponComponentVisual', {
 									local unit_data = gv_UnitData[unit_id]
 									unit = (gv_SatelliteView or not unit) and unit_data or unit
 									if not unit then return end
-									
+
 									local context = self:GetContext()
 									local cnt = ResolvePropObj(context)
 									local stat = table.find_value(UnitPropertiesStats:GetProperties(), "id", cnt.UnitStat)
@@ -85134,7 +88225,7 @@ PlaceObj('WeaponComponentVisual', {
 							local apCost, displayCost = reload:GetAPCost(unit, {target = ammo})
 							if displayCost then apCost = displayCost end
 							local unitAp = unit:GetUIActionPoints()
-							
+
 							local apCostText = T{596435313389, "<apn(ap)>", ap = apCost}
 							if not unit:HasAP(apCost) then
 								apCostText = "<color DescriptionTextRed>" .. apCostText .. "</color>"
@@ -85168,18 +88259,18 @@ PlaceObj('WeaponComponentVisual', {
 					local control = context.control
 					local title = context.RolloverTitle ~= "" and context.RolloverTitle or control:GetRolloverTitle()
 					self.idTitle:SetText(title)
-					
+
 					if rawget(self, "idText") then
 						local description = context.Description ~= "" and context.Description or ""
 						self.idText:SetText( description)
 					end
-					
+
 					local item = ResolvePropObj(context)
 					local hint = item:GetRolloverHint()
 					local ctrl_hint = control:GetRolloverHint()
 					self.idItemHint:SetText(hint or "")
 					self.idItemHint.parent:SetVisible(hint and hint~="")
-					
+
 					local embed = GetParentOfKind(context.control, "XInventoryItemEmbed")
 					if embed then
 						if embed.ShowOwner then
@@ -85312,7 +88403,7 @@ PlaceObj('WeaponComponentVisual', {
 								if IsKindOf(context, "Armor") and n==2 then
 									align = "right"
 								end
-								
+
 								child:SetDock(align)
 								child[1]:SetHAlign(align or "left")
 								if n==3 then
@@ -85321,15 +88412,15 @@ PlaceObj('WeaponComponentVisual', {
 								child:SetBindTo(item.bind_to, item.id)
 								child.idText:SetTextStyle("PDAActivitiesButtonSmall")
 								child.idText:SetMargins(box(0, 0, 0, 1))
-								
-								
+
+
 								if item.bind_to == "CritChance" or  item.bind_to == "SumDamageReduction"  or item.bind_to == "DamageReduction" or item.bind_to == "AdditionalReduction" then 
 									child:SetPercentValue(true)
 								end
-								
+
 								if (item.bind_to == "Damage"  or item.bind_to=="CritChance") and IsKindOf(context, "HeavyWeapon") then
 										child:SetPercentValue(false)
-										child.CreatePropValText = function(self, value, scale)			
+										child.CreatePropValText = function(self, value, scale)
 											return Untranslated("-")
 										end
 								end
@@ -85346,13 +88437,13 @@ PlaceObj('WeaponComponentVisual', {
 										end
 										return Untranslated( self:GetReverseValue() and FormatNumberProp(self:GetMaxProgress() - (value or 0), scale) or FormatNumberProp(value or 0, scale))
 									end
-								end	
-								
+								end
+
 								if item.bind_to == "Damage" and IsKindOf(context, "Firearm") then
 									local action = CombatActions[context.AvailableAttacks[1]]
 									action = action or CombatActions[context:GetBaseAttack()]							
 									local shot_count = context:GetAutofireShots(action)
-								
+
 									if shot_count and shot_count > 0 then
 										child.CreatePropValText = function(self, value, scale)
 											local totalDmg, dmg = 0, 0
@@ -85392,7 +88483,7 @@ PlaceObj('WeaponComponentVisual', {
 									end
 								end
 								if item.bind_to == "BaseRange" and IsKindOf(context, "Ordnance") then
-										child.CreatePropValText = function(self, value, scale)			
+										child.CreatePropValText = function(self, value, scale)
 											return Untranslated("-")
 										end
 								end
@@ -85429,7 +88520,7 @@ PlaceObj('WeaponComponentVisual', {
 									local unit_data = gv_UnitData[unit_id]
 									unit = (gv_SatelliteView or not unit) and unit_data or unit
 									if not unit then return end
-									
+
 									local context = self:GetContext()
 									local cnt = ResolvePropObj(context)
 									local stat = table.find_value(UnitPropertiesStats:GetProperties(), "id", cnt.UnitStat)
@@ -85521,7 +88612,7 @@ PlaceObj('WeaponComponentVisual', {
 									else
 									self.idPropVal:SetValueText(T{"<text2>", text2 = text2})
 									end
-									
+
 									self.idPropVal:SetNameText(T{890000000001395, "<GameTerm('Grouping')>"})
 								end,
 							}),
@@ -85587,7 +88678,7 @@ PlaceObj('WeaponComponentVisual', {
 							'__condition', function (parent, context)
 								local cnt = ResolvePropObj(context);
 								if not IsKindOf(cnt, "Firearm") then return false end
-								
+
 									local baseAttack = cnt:GetBaseAttack(false, "force")
 									if not baseAttack then return false end
 									local baseAction = CombatActions[baseAttack]
@@ -85610,11 +88701,11 @@ PlaceObj('WeaponComponentVisual', {
 									self.idPropVal:SetTextStyleRight("PDAActivityDescriptionWounds")
 									XPropControl.Open(self,...)
 									local cnt = ResolvePropObj(self.context);
-									
+
 									local text1 = cnt.BurstShots
 									local text2 = cnt.AutoShots
-									
-									
+
+
 										local baseAttack = cnt:GetBaseAttack(false, "force")
 										local baseAction = CombatActions[baseAttack]
 									    for i,v in ipairs(cnt.AvailableAttacks) do
@@ -85646,18 +88737,18 @@ PlaceObj('WeaponComponentVisual', {
 									self.idPropVal:SetTextStyle("PDABrowserFlavorMedium")
 									self.idPropVal:SetTextStyleRight("PDAActivityDescriptionWounds")
 									XPropControl.Open(self,...)
-									local cnt = ResolvePropObj(self.context); 
+									local cnt = ResolvePropObj(self.context);
 									if IsKindOf(cnt, "Armor") then
 										self.idPropVal:SetNameText(T(562386972389, "Penetration Protection"))
 									end
-									
+
 									local penclass = cnt.PenetrationClass * 10
-									
-									
+
+
 									local subclass = cnt.PenetrationBonus
 									penclass = penclass  + subclass
-									
-									
+
+
 									penclass = floatfloor(penclass, 0.1) * 0.1 -- округлить до 1 знака
 									self.idPropVal:SetValueText(T{890000000001418, "<text1>", text1 = penclass})
 								end,
@@ -85682,7 +88773,7 @@ PlaceObj('WeaponComponentVisual', {
 									self.idPropVal:SetTextStyle("PDABrowserFlavorMedium")
 									self.idPropVal:SetTextStyleRight("PDAActivityDescriptionWounds")
 									XPropControl.Open(self,...)
-									local cnt = ResolvePropObj(self.context); 
+									local cnt = ResolvePropObj(self.context);
 									--if IsKindOf(cnt, "Armor") then
 										self.idPropVal:SetNameText(T(56238697238951, "Вес"))
 									--end
@@ -85713,11 +88804,11 @@ PlaceObj('WeaponComponentVisual', {
 									self.idPropVal:SetTextStyle("PDABrowserFlavorMedium")
 									self.idPropVal:SetTextStyleRight("PDAActivityDescriptionWounds")
 									XPropControl.Open(self,...)
-									
-									
+
+
 									local cnt = ResolvePropObj(self.context);
 									local text1 = MulDivRound(cnt.NightVision,cnt:GetConditionPercent() * cnt:GetDegradationMultiplier(),100)
-									
+
 									self.idPropVal:SetNameText(T(311005929977, "Night Vision"))
 									self.idPropVal:SetValueText(T{890000000001409, "<text1>%", text1 = text1})
 								end,
@@ -85741,11 +88832,11 @@ PlaceObj('WeaponComponentVisual', {
 									self.idPropVal:SetTextStyle("PDABrowserFlavorMedium")
 									self.idPropVal:SetTextStyleRight("PDAActivityDescriptionWounds")
 									XPropControl.Open(self,...)
-									
-									
+
+
 									local cnt = ResolvePropObj(self.context);
 									local text1 = MulDivRound(cnt.Vision,cnt:GetConditionPercent()*cnt:GetDegradationMultiplier(),100)
-									
+
 									self.idPropVal:SetNameText(T(890000000001417, "Бонус к дневному зрению"))
 									self.idPropVal:SetValueText(T{890000000001409, "<text1>%", text1 = text1})
 								end,
@@ -85769,11 +88860,11 @@ PlaceObj('WeaponComponentVisual', {
 									self.idPropVal:SetTextStyle("PDABrowserFlavorMedium")
 									self.idPropVal:SetTextStyleRight("PDAActivityDescriptionWounds")
 									XPropControl.Open(self,...)
-									
-									
+
+
 									local cnt = ResolvePropObj(self.context);
 									local text1 = MulDivRound(cnt.DustStormProtection,cnt:GetConditionPercent()*cnt:GetDegradationMultiplier(),100)
-									
+
 									self.idPropVal:SetNameText(T(890000000001416, "Защита от пыли"))
 									self.idPropVal:SetValueText(T{890000000001409, "<text1>%", text1 = text1})
 								end,
@@ -85796,8 +88887,8 @@ PlaceObj('WeaponComponentVisual', {
 									self.idPropVal:SetTextStyle("PDABrowserFlavorMedium")
 									self.idPropVal:SetTextStyleRight("PDAActivityDescriptionWounds")
 									XPropControl.Open(self,...)
-									
-									
+
+
 									local cnt = ResolvePropObj(self.context);
 										local hint = {} 	
 										local parts = {}
@@ -85806,8 +88897,8 @@ PlaceObj('WeaponComponentVisual', {
 											parts[#parts+1] = preset.display_name
 										end
 										local text1 = T{37850827305051, "<parts>", parts = table.concat(parts, ", ")}
-									
-									
+
+
 									self.idPropVal:SetNameText(T(407496232658, "Body parts"))
 									self.idPropVal:SetValueText(T{890000000001401, "<text1>", text1 = text1})
 								end,
@@ -85830,17 +88921,17 @@ PlaceObj('WeaponComponentVisual', {
 									self.idPropVal:SetTextStyle("PDABrowserFlavorMedium")
 									self.idPropVal:SetTextStyleRight("PDAActivityDescriptionWounds")
 									XPropControl.Open(self,...)
-									
-									
+
+
 									local cnt = ResolvePropObj(self.context);
-									
+
 									--local armorclass = cnt.PenetrationClass
 									local text1 = cnt:CalculateArmorRating(1)
 									local text2 = cnt:CalculateArmorRating(2)
 									local text3 = cnt:CalculateArmorRating(3)
 									local text4 = cnt:CalculateArmorRating(4)
 									local text5 = cnt:CalculateArmorRating(5)
-									
+
 									self.idPropVal:SetNameText(T(890000000001404, "Защита от пуль\n(1/2/3/4/5 класс)"))
 									self.idPropVal:SetValueText(T{890000000001402, "<text1>/<text2>/<text3>/<text4>/<text5>", text1 = text1, text2 = text2, text3 = text3, text4 = text4, text5 = text5})
 								end,
@@ -85863,19 +88954,19 @@ PlaceObj('WeaponComponentVisual', {
 									self.idPropVal:SetTextStyle("PDABrowserFlavorMedium")
 									self.idPropVal:SetTextStyleRight("PDAActivityDescriptionWounds")
 									XPropControl.Open(self,...)
-									
-									
+
+
 									local cnt = ResolvePropObj(self.context);
 									local effective_class = cnt.PenetrationClass * 10 * cnt:GetDegradationMultiplier()
 									effective_class = floatfloor(effective_class, 0.1) * 0.1 -- округлить до 1 знака
-									
+
 									--local armorclass = cnt.PenetrationClass
 									local text1 = cnt:CalculateArmorRating(1)
 									local text2 = cnt:CalculateArmorRating(2)
 									local text3 = cnt:CalculateArmorRating(3)
 									local text4 = cnt:CalculateArmorRating(4)
 									local text5 = cnt:CalculateArmorRating(5)
-									
+
 									self.idPropVal:SetNameText(T(890000000001412, "Эффективный класс брони: "))
 									self.idPropVal:SetValueText(T{890000000001408, "<eff_class>", eff_class = effective_class})
 								end,
@@ -85898,11 +88989,11 @@ PlaceObj('WeaponComponentVisual', {
 									self.idPropVal:SetTextStyle("PDABrowserFlavorMedium")
 									self.idPropVal:SetTextStyleRight("PDAActivityDescriptionWounds")
 									XPropControl.Open(self,...)
-									
-									
+
+
 									local cnt = ResolvePropObj(self.context);
 									local text1 = cnt.Coverage
-									
+
 									self.idPropVal:SetNameText(T(890000000001421, "Область защиты"))
 									self.idPropVal:SetValueText(T{890000000001419, "<text1>%", text1 = text1})
 								end,
@@ -85925,11 +89016,11 @@ PlaceObj('WeaponComponentVisual', {
 									self.idPropVal:SetTextStyle("PDABrowserFlavorMedium")
 									self.idPropVal:SetTextStyleRight("PDAActivityDescriptionWounds")
 									XPropControl.Open(self,...)
-									
-									
+
+
 									local cnt = ResolvePropObj(self.context);
 									local text1 = cnt:CalculateArmorRatingExplosive()
-									
+
 									self.idPropVal:SetNameText(T(890000000001410, "Защита от взрывов"))
 									self.idPropVal:SetValueText(T{890000000001401, "<text1>", text1 = text1})
 								end,
@@ -85952,11 +89043,11 @@ PlaceObj('WeaponComponentVisual', {
 									self.idPropVal:SetTextStyle("PDABrowserFlavorMedium")
 									self.idPropVal:SetTextStyleRight("PDAActivityDescriptionWounds")
 									XPropControl.Open(self,...)
-									
-									
+
+
 									local cnt = ResolvePropObj(self.context);
 									local text1 = cnt:CalculateArmorRatingMelee()
-									
+
 									self.idPropVal:SetNameText(T(890000000001411, "Защита от холодного оружия"))
 									self.idPropVal:SetValueText(T{890000000001401, "<text1>", text1 = text1})
 								end,
@@ -85980,11 +89071,11 @@ PlaceObj('WeaponComponentVisual', {
 									self.idPropVal:SetTextStyle("PDABrowserFlavorMedium")
 									self.idPropVal:SetTextStyleRight("PDAActivityDescriptionWounds")
 									XPropControl.Open(self,...)
-									
-									
+
+
 									local cnt = ResolvePropObj(self.context);
 									local text1 = cnt.CamouflagePercent
-									
+
 									self.idPropVal:SetNameText(T(890000000001413, "Камуфляж"))
 									self.idPropVal:SetValueText(T{890000000001403, "<text1>%", text1 = text1})
 								end,
@@ -86008,11 +89099,11 @@ PlaceObj('WeaponComponentVisual', {
 									self.idPropVal:SetTextStyle("PDABrowserFlavorMedium")
 									self.idPropVal:SetTextStyleRight("PDAActivityDescriptionWounds")
 									XPropControl.Open(self,...)
-									
-									
+
+
 									local cnt = ResolvePropObj(self.context);
 									local text1 = cnt.StunGrenadeProtection
-									
+
 									self.idPropVal:SetNameText(T(890000000001420, "Защита от СШГ"))
 									self.idPropVal:SetValueText(T{890000000001403, "<text1>%", text1 = text1})
 								end,
@@ -86077,12 +89168,12 @@ PlaceObj('WeaponComponentVisual', {
 									self.idPropVal:SetTextStyle("PDABrowserFlavorMedium")
 									self.idPropVal:SetTextStyleRight("PDAActivityDescriptionWounds")
 									XPropControl.Open(self,...)
-									
-									
+
+
 									local cnt = ResolvePropObj(self.context);
 									local text1 = 100 - cnt.Degradation
 									if text1 == 0 then text1 = 1 end
-									
+
 									self.idPropVal:SetNameText(T(890000000001423, "Прочность"))
 									self.idPropVal:SetValueText(T{890000000001422, "<text1>%", text1 = text1})
 								end,
@@ -86334,10 +89425,10 @@ PlaceObj('WeaponComponentVisual', {
 								else
 									self.idAmmoIcon:SetImage("UI/Icons/Items/"..(caliber.id).."_empty")	
 								end
-								
+
 								if cnt.ammo then
 									self.idWeaponTypeCaliber:SetText(T{571030717647, "<name>",  name = cnt.ammo.DisplayName})
-								else	
+								else
 									self.idWeaponTypeCaliber:SetText(T{106798463585, "Empty <name>", name = Presets.Caliber.Default[cnt.Caliber].Name})
 								end
 								self.idAmount:SetContext(cnt)
@@ -86377,7 +89468,7 @@ PlaceObj('WeaponComponentVisual', {
 						PlaceObj('XTemplateWindow', {
 							'comment', "ammo",
 							'__condition', function (parent, context)
-								local weapon = ResolvePropObj(context) 
+								local weapon = ResolvePropObj(context)
 								return IsKindOf(weapon, "FirearmBase") and weapon:GetSubweapon("Firearm")
 							end,
 							'__class', "XContextWindow",
@@ -86397,10 +89488,10 @@ PlaceObj('WeaponComponentVisual', {
 								else
 									self.idAmmoIcon:SetImage("UI/Icons/Items/"..(caliber.id).."_empty")	
 								end
-								
+
 								if cnt.ammo then
 									self.idWeaponTypeCaliber:SetText(T{571030717647, "<name>",  name = cnt.ammo.DisplayName})
-								else	
+								else
 									self.idWeaponTypeCaliber:SetText(T{106798463585, "Empty <name>", name = Presets.Caliber.Default[cnt.Caliber].Name})
 								end
 								self.idAmount:SetContext(cnt)
@@ -86470,7 +89561,7 @@ PlaceObj('WeaponComponentVisual', {
 								'array', function (parent, context) return GetWeaponUpgrades(context) end,
 								'run_after', function (child, context, item, i, n, last)
 									local obj = ResolvePropObj(context)
-									
+
 									local component = WeaponComponents[item.component]
 									if component then
 										local icon = GetWeaponComponentIcon(component, obj)
@@ -86479,10 +89570,10 @@ PlaceObj('WeaponComponentVisual', {
 										local defaultImg = "UI/Icons/Upgrades/default_" .. string.lower(item.slot)
 										child.idIcon:SetImage(defaultImg)
 									end
-									
+
 									-- modification arrow
 									local positive, negative, neutral
-									
+
 									local modifications = component and component.Modifications
 									for _, mod in ipairs(modifications) do
 										local prop_id = mod.target_prop
@@ -86490,7 +89581,7 @@ PlaceObj('WeaponComponentVisual', {
 										if preset then
 											local val_base = preset and preset:Getbase_Prop(obj, obj.owner) or obj["base_"..prop_id]   or 0
 											local value = preset and preset:GetProp(obj, obj.owner) or  obj[prop_id] or 0
-											
+
 											-- special-case heavy weapons' damage								
 											if IsKindOf(obj, "HeavyWeapon") and prop_id == "Damage" then
 												value = obj:GetBaseDamage()
@@ -86507,14 +89598,14 @@ PlaceObj('WeaponComponentVisual', {
 													break
 												else
 													positive = true	
-												end	
+												end
 											elseif value<val_base then
 												if positive then 
 													neutral=true
 													break
 												else
 													negative = true	
-												end	
+												end
 											end
 										end
 									end
@@ -86793,30 +89884,30 @@ PlaceObj('WeaponComponentVisual', {
 							local nameWnd = node.idName
 							nameWnd:SetContext(selectedSquad)
 							nameWnd:SetText(T{183209563903, "<u(Name)> [<u(SquadMemberCount())>]", selectedSquad})
-							
+
 							local moraleUI = self:ResolveId("idMorale")
-							
+
 							local selScale = point(670, 670)
 							local unSelScale = point(670, 670)
 							local transSel = 0
 							local transUnSel = 100
 							for i, sB in ipairs(node.idSquadButtons) do
 								if sB == moraleUI then goto continue end
-							
+
 								local selected = sB.context and sB.context.UniqueId == g_CurrentSquad
-								
+
 								sB.OnSetRollover = function(s, r)
 									if not selected then
 										s:SetTransparency(r and 0 or transUnSel)
 									end
 								end
-								
+
 								if not sB.idSelected then goto continue end
-								
+
 								sB.idSelected:SetVisible(selected)
 								sB:SetTransparency(selected and transSel or transUnSel)
 								sB:SetScaleModifier(selected and selScale or unSelScale)
-								
+
 								::continue::
 							end
 						end,
@@ -86870,11 +89961,11 @@ PlaceObj('WeaponComponentVisual', {
 									local icon = self:ResolveId("idMoraleIcon")
 									local team = GetPoVTeam()
 									local morale = team and team.morale or 0
-									
+
 									local text = self:ResolveId("idMoraleText")
 									text:SetText(morale)
 									text:SetVisible(morale ~= 0)
-									
+
 									--icon:SetImage(MoraleLevelIcon[morale])
 									if team then
 										self:SetRolloverText(team:GetMoraleLevelAndEffectsText())
@@ -86935,7 +90026,7 @@ PlaceObj('WeaponComponentVisual', {
 									'Background', RGBA(0, 0, 0, 0),
 									'BackgroundRectGlowColor', RGBA(0, 0, 0, 0),
 									'OnContextUpdate', function (self, context, ...)
-										
+
 									end,
 									'FocusedBorderColor', RGBA(0, 0, 0, 0),
 									'FocusedBackground', RGBA(0, 0, 0, 0),
@@ -86944,7 +90035,7 @@ PlaceObj('WeaponComponentVisual', {
 										local dlg = GetDialog(self)
 										local deploymentOrCommonUnit = IsKindOf(dlg, "IModeCommonUnitControl") or
 											   														IsKindOf(dlg, "IModeDeployment")
-										
+
 										if deploymentOrCommonUnit and self.context.UniqueId == g_CurrentSquad then
 											ToggleAllUnitsSelectionInSquad(true)
 										else
@@ -86980,7 +90071,7 @@ PlaceObj('WeaponComponentVisual', {
 										'name', "OnMouseButtonDoubleClick(self, pt, button)",
 										'func', function (self, pt, button)
 											if not IsKindOf(GetDialog(self), "XSatelliteDialog") then return end
-											
+
 											local squad = self.context
 											SatelliteSetCameraDest(squad.CurrentSector, 300)
 										end,
@@ -86995,7 +90086,7 @@ PlaceObj('WeaponComponentVisual', {
 									'Background', RGBA(0, 0, 0, 0),
 									'BackgroundRectGlowColor', RGBA(0, 0, 0, 0),
 									'OnContextUpdate', function (self, context, ...)
-										
+
 									end,
 									'FocusedBorderColor', RGBA(0, 0, 0, 0),
 									'FocusedBackground', RGBA(0, 0, 0, 0),
@@ -87005,7 +90096,7 @@ PlaceObj('WeaponComponentVisual', {
 										InventoryClosePopup(dlg)
 										local deploymentOrCommonUnit = IsKindOf(dlg, "IModeCommonUnitControl") or
 											   														IsKindOf(dlg, "IModeDeployment")
-										
+
 										if deploymentOrCommonUnit and self.context.UniqueId == g_CurrentSquad then
 											ToggleAllUnitsSelectionInSquad(true)
 										else
@@ -87041,7 +90132,7 @@ PlaceObj('WeaponComponentVisual', {
 										'name', "OnMouseButtonDoubleClick(self, pt, button)",
 										'func', function (self, pt, button)
 											if not IsKindOf(GetDialog(self), "XSatelliteDialog") then return end
-											
+
 											local squad = self.context
 											SatelliteSetCameraDest(squad.CurrentSector, 300)
 										end,
@@ -87054,13 +90145,13 @@ PlaceObj('WeaponComponentVisual', {
 												or InventoryStartDragContext.Squad == self.context.UniqueId 
 											then
 												return false
-											end										
+											end
 											local cur_sector
 											if IsKindOf(InventoryStartDragContext, "SectorStash") then
 												cur_sector = InventoryStartDragContext.sector_id
 											elseif IsKindOf(InventoryStartDragContext, "ItemContainer") then	
 												cur_sector = self:GetContext().CurrentSector
-											else									
+											else
 												local squad_id = IsKindOf(InventoryStartDragContext, "SquadBag") and InventoryStartDragContext.squad_id or InventoryStartDragContext.Squad
 												cur_sector = squad_id and gv_Squads[squad_id].CurrentSector or self.context.CurrentSector
 											end
@@ -87201,13 +90292,13 @@ PlaceObj('WeaponComponentVisual', {
 											local unit = self.context
 											if prev and prev==unit.session_id then
 												return
-											end	
+											end
 											local squad_id = unit.Squad
 											local squad = gv_Squads[squad_id]
 											local sector_id = squad and squad.CurrentSector
 											if not sector_id then
 												return
-											end	
+											end
 											self:SetRollover(false)
 											g_SatelliteUI:OpenContextMenu(self, sector_id, unit.Squad, unit.session_id)
 										end,
@@ -87218,7 +90309,7 @@ PlaceObj('WeaponComponentVisual', {
 											'func', function (self, pt, button)
 												local selectedUnit = self.context
 												if not IsKindOf(selectedUnit, "UnitData") or not g_SatelliteUI then return end
-												
+
 												local squad = selectedUnit.Squad
 												squad = squad and gv_Squads[squad]
 												SatelliteSetCameraDest(squad.CurrentSector, 300)
@@ -87310,7 +90401,7 @@ PlaceObj('WeaponComponentVisual', {
 														self:SetVisible(true)
 														local operation_id = self.context.Operation
 														local is_operation_started = operation_id=="Idle" or operation_id=="Traveling" or operation_id=="Arriving" or sector and sector.started_operations and sector.started_operations[operation_id]
-														
+
 														if not is_operation_started then
 															self:SetVisible(false)
 															return
@@ -87323,7 +90414,7 @@ PlaceObj('WeaponComponentVisual', {
 														self.idOperation:SetImageColor(GameColors.J)
 														-- Released merc.
 														if not context.Squad then return end
-																									
+
 														-- top parts are 1/8; side and bottom - 1/4
 														local progress_top_left, progress_top_right, progress_left, progress_right, progress_bottom = 0, 0, 0, 0, 0
 														local max_progress = context.OperationInitialETA or 0
@@ -87528,7 +90619,7 @@ PlaceObj('WeaponComponentVisual', {
 																	args.no_ui_respawn = i~=#InventoryDragItems
 																	local r1, r2  = MoveItem(args) --this will merge stacks and move, if you want only move use amount = item.Amount				
 																	--		print(item.class, r1, r2)
-																end															
+																end
 																InventoryDeselectMultiItems()
 																PlayFX("GiveItem", "start",  GetInventoryItemDragDropFXActor(item))
 															elseif InventoryDragItem then
@@ -87541,17 +90632,17 @@ PlaceObj('WeaponComponentVisual', {
 														end
 													end
 												end
-												
+
 												self:SetSelected(true)
 												if myUnit and invUnit and myUnit.session_id == invUnit.session_id then
 													return
 												end
-												
+
 												local tacticalUnit = g_Units[myUnit.session_id]
 												if tacticalUnit and tacticalUnit:CanBeControlled() then
 													SelectObj(g_Units[myUnit.session_id])
 												end
-												
+
 												local win, button 
 												if IsEquipSlot(InventoryStartDragSlotName) then
 													local slot_ctrl = dlg:GetSlotByName(InventoryStartDragSlotName)
@@ -87563,7 +90654,7 @@ PlaceObj('WeaponComponentVisual', {
 														desktop:SetMouseCapture(false)	
 													end
 												end
-												
+
 												local prev_unit_id = invUnit.session_id
 												dlg.selected_unit = myUnit
 												dlg.compare_mode_weaponslot = self.unit.current_weapon=="Handheld A" and 1 or 2
@@ -87585,18 +90676,18 @@ PlaceObj('WeaponComponentVisual', {
 													if wnd and wnd_id then
 														if wnd_id==prev_unit_id then
 															wnd.idName:SetHightlighted(false)
-														end	
+														end
 														if wnd_id==context.unit.session_id then
 															ctrl_right_area:ScrollIntoView(wnd)
 															wnd.idName:SetHightlighted(true)
 														end
-													end	
+													end
 												end
-												
+
 												for _, wnd in ipairs(self.parent) do
 													wnd:SetSelected(self==wnd)
 												end
-												
+
 												if IsEquipSlot(InventoryStartDragSlotName) then
 												--	local dlg = GetDialog(self)
 												--	local slot_ctrl = dlg:GetSlotByName(InventoryStartDragSlotName)
@@ -87638,7 +90729,7 @@ PlaceObj('WeaponComponentVisual', {
 															mouse_text = InventoryFormatAPMouseText(unit_ap, ap_cost, mouse_text)
 														end
 													end
-												end	
+												end
 												InventoryShowMouseText(not not mouse_text,mouse_text)
 											end,
 										}),
@@ -87670,12 +90761,12 @@ PlaceObj('WeaponComponentVisual', {
 														selected = true
 													end
 												end
-												
+
 												self.highlighted = selected
 												--self:OnSetRollover()
 												if self.ClassIconOnRollover then
 													self.idClass:SetVisible(self.rollover or selected)
-												end	
+												end
 												self:SetupStyle(self.rollover or selected)
 											end,
 										}),
@@ -87696,12 +90787,12 @@ PlaceObj('WeaponComponentVisual', {
 														self.idStatIcon:SetImageColor(GameColors.J)
 													end
 												end
-												
+
 												self.highlighted = selected
 												if self.ClassIconOnRollover then
 													self.idClass:SetVisible(self.rollover or selected)
-												end	
-												
+												end
+
 												if type(self.highlighted) == "string" then
 													self.idBar:SetVisible(false)
 													self.idStatHighlight:SetVisible(true)
@@ -87727,7 +90818,7 @@ PlaceObj('WeaponComponentVisual', {
 												self.idBottomPart:SetBackground(selected and noClr or defaultColor)
 												self.idBottomPart:SetBackgroundRectGlowColor(selected and noClr or defaultColor)
 												self.idContent:SetBackground(selected and RGBA(255,255,255,255) or noClr)
-												
+
 												if hightlighted_string then
 													self.idBar:SetVisible(false)
 													self.idStatHighlight:SetVisible(true)
@@ -87741,7 +90832,7 @@ PlaceObj('WeaponComponentVisual', {
 												if name then
 													self.idName:SetTextStyle(selected and "PDAMercNameCard" or "PDAMercNameCard_Light")
 												end
-												
+
 												if self.idAPIndicator then
 													self.idAPIndicator:SetBackground(selected and selectedColored or defaultColor)
 													self.idAPIndicator:SetBackgroundRectGlowSize(selected and 0 or 1)
@@ -87773,7 +90864,7 @@ PlaceObj('WeaponComponentVisual', {
 													if parent.context ~= unit then return end
 													HUDMercClass.SetupStyle(parent)
 												end
-												
+
 												function OnMsg.StatusEffectRemoved(unit, status, stacks, reason)
 													if status ~= "Hidden" then return end
 													if parent.context ~= unit then return end
@@ -87944,7 +91035,7 @@ PlaceObj('WeaponComponentVisual', {
 										'OnPress', function (self, gamepad)
 											local selectedUnit = self.context
 											local igim = GetInGameInterfaceModeDlg()
-											
+
 											if IsCombatActionForAlly(igim.action) and (igim.action.ActionType ~= "Ranged Attack") and (igim.action.ActionType ~= "Melee Attack") then
 												if SelectedObj and not SelectedObj.move_attack_target then
 													local targets = igim.action:GetTargets({SelectedObj})
@@ -87957,17 +91048,17 @@ PlaceObj('WeaponComponentVisual', {
 												end
 												return "break"
 											end
-											
+
 											local canBeControlled, reason = selectedUnit:CanBeControlled()
 											if not canBeControlled and reason ~= "not_local_turn" then
 												return "break"
 											end
-											
+
 											if selectedUnit == SelectedObj and not IsPointInsidePoly2D(selectedUnit:GetVisualPos(), CalcCombatZone()) or
 												cameraTac.GetFloor() ~= GetStepFloor(selectedUnit) then
 												SnapCameraToObj(selectedUnit, nil, GetStepFloor(selectedUnit))
 											end
-											
+
 											if g_Combat and not gv_DeploymentStarted and not IsKindOf(igim, "IModeCombatMovement") then
 												SetInGameInterfaceMode("IModeCombatMovement")
 												SelectObj(selectedUnit)
@@ -87976,14 +91067,14 @@ PlaceObj('WeaponComponentVisual', {
 											else -- Deployment
 												SelectObj(selectedUnit)
 											end
-											
+
 											return "break"
 										end,
 										'AltPress', true,
 										'OnAltPress', function (self, gamepad)
-											local selectedUnit = self.context						
+											local selectedUnit = self.context
 											local igim = GetInGameInterfaceModeDlg()
-											
+
 											local squad = gv_Squads[self.context.Squad]	
 											local context = {
 												sector_id = squad.CurrentSector,
@@ -88004,7 +91095,7 @@ PlaceObj('WeaponComponentVisual', {
 											'func', function (self, pt, button)
 												local selectedUnit = self.context
 												if not IsKindOf(selectedUnit, "Unit") or ActionCameraPlaying then return end
-												
+
 												SnapCameraToObj(selectedUnit, "force", GetStepFloor(selectedUnit))
 											end,
 										}),
@@ -88012,7 +91103,7 @@ PlaceObj('WeaponComponentVisual', {
 											'name', "OnSetRollover(self, rollover)",
 											'func', function (self, rollover)
 												local context = self.context								
-												
+
 												local igim = GetInGameInterfaceModeDlg()
 												if igim and IsCombatActionForAlly(igim.action) then
 													if igim.action.id == "Bandage" then
@@ -88024,7 +91115,7 @@ PlaceObj('WeaponComponentVisual', {
 													SetAPIndicator(false, "melee-attack")
 													SetAPIndicator(false, "unreachable")
 												end
-												
+
 												local noRollover = context:IsDead() or not context:IsLocalPlayerControlled()
 												if rollover and not noRollover then
 													SetActiveBadgeExclusive(self.context)
@@ -88032,11 +91123,11 @@ PlaceObj('WeaponComponentVisual', {
 													context.ui_badge:SetActive(false, "exclusive")
 													context:SetHighlightReason("bandage-target", false)
 												end
-												
+
 												if noRollover then
 													rollover = false
 												end
-												
+
 												HUDMercClass.OnSetRollover(self, rollover)
 											end,
 										}),
@@ -88067,7 +91158,7 @@ PlaceObj('WeaponComponentVisual', {
 														return "UI/Cursors/Healing_off.tga"
 													end
 												end
-												
+
 												return "UI/Cursors/Hand.tga"
 											end,
 										}),
@@ -88079,7 +91170,7 @@ PlaceObj('WeaponComponentVisual', {
 													if parent.context ~= unit then return end
 													HUDMercClass.SetupStyle(parent)
 												end
-												
+
 												function OnMsg.StatusEffectRemoved(unit, status, stacks, reason)
 													if status ~= "Hidden" then return end
 													if parent.context ~= unit then return end
@@ -88325,16 +91416,16 @@ PlaceObj('WeaponComponentVisual', {
 						'name', "UpdateMeasure(self, max_width, max_height)",
 						'func', function (self, max_width, max_height)
 							if not self.measure_update then return end
-							
+
 							self:SetScaleModifier(point(1000, 1000))
 							local _, yM = ScaleXY(self.parent.scale, 0, 150) -- command button and snype roughly
 							max_height = max_height - yM
-							
+
 							XControl.UpdateMeasure(self, max_width, max_height)
 							if self.measure_height < max_height then
 								return
 							end
-							
+
 							local one = point(1000, 1000)
 							for _, child in ipairs(self) do
 								child:SetOutsideScale(one)
@@ -88350,7 +91441,7 @@ PlaceObj('WeaponComponentVisual', {
 							local scale_x = max_width * 1000 / content_width
 							local scale_y = max_height * 1000 / content_height
 							scale_x = scale_y
-							
+
 							self:SetScaleModifier(point(scale_x, scale_y))
 							XControl.UpdateMeasure(self, max_width, max_height)
 						end,
@@ -88388,30 +91479,30 @@ PlaceObj('WeaponComponentVisual', {
 							local nameWnd = node.idName
 							nameWnd:SetContext(selectedSquad)
 							nameWnd:SetText(T{183209563903, "<u(Name)> [<u(SquadMemberCount())>]", selectedSquad})
-							
+
 							local moraleUI = self:ResolveId("idMorale")
-							
+
 							local selScale = point(670, 670)
 							local unSelScale = point(670, 670)
 							local transSel = 0
 							local transUnSel = 100
 							for i, sB in ipairs(node.idSquadButtons) do
 								if sB == moraleUI then goto continue end
-							
+
 								local selected = sB.context and sB.context.UniqueId == g_CurrentSquad
-								
+
 								sB.OnSetRollover = function(s, r)
 									if not selected then
 										s:SetTransparency(r and 0 or transUnSel)
 									end
 								end
-								
+
 								if not sB.idSelected then goto continue end
-								
+
 								sB.idSelected:SetVisible(selected)
 								sB:SetTransparency(selected and transSel or transUnSel)
 								sB:SetScaleModifier(selected and selScale or unSelScale)
-								
+
 								::continue::
 							end
 						end,
@@ -88465,11 +91556,11 @@ PlaceObj('WeaponComponentVisual', {
 									local icon = self:ResolveId("idMoraleIcon")
 									local team = GetPoVTeam()
 									local morale = team and team.morale or 0
-									
+
 									local text = self:ResolveId("idMoraleText")
 									text:SetText(morale)
 									text:SetVisible(morale ~= 0)
-									
+
 									--icon:SetImage(MoraleLevelIcon[morale])
 									if team then
 										self:SetRolloverText(team:GetMoraleLevelAndEffectsText())
@@ -88530,7 +91621,7 @@ PlaceObj('WeaponComponentVisual', {
 									'Background', RGBA(0, 0, 0, 0),
 									'BackgroundRectGlowColor', RGBA(0, 0, 0, 0),
 									'OnContextUpdate', function (self, context, ...)
-										
+
 									end,
 									'FocusedBorderColor', RGBA(0, 0, 0, 0),
 									'FocusedBackground', RGBA(0, 0, 0, 0),
@@ -88539,7 +91630,7 @@ PlaceObj('WeaponComponentVisual', {
 										local dlg = GetDialog(self)
 										local deploymentOrCommonUnit = IsKindOf(dlg, "IModeCommonUnitControl") or
 											   														IsKindOf(dlg, "IModeDeployment")
-										
+
 										if deploymentOrCommonUnit and self.context.UniqueId == g_CurrentSquad then
 											ToggleAllUnitsSelectionInSquad(true)
 										else
@@ -88575,7 +91666,7 @@ PlaceObj('WeaponComponentVisual', {
 										'name', "OnMouseButtonDoubleClick(self, pt, button)",
 										'func', function (self, pt, button)
 											if not IsKindOf(GetDialog(self), "XSatelliteDialog") then return end
-											
+
 											local squad = self.context
 											SatelliteSetCameraDest(squad.CurrentSector, 300)
 										end,
@@ -88590,7 +91681,7 @@ PlaceObj('WeaponComponentVisual', {
 									'Background', RGBA(0, 0, 0, 0),
 									'BackgroundRectGlowColor', RGBA(0, 0, 0, 0),
 									'OnContextUpdate', function (self, context, ...)
-										
+
 									end,
 									'FocusedBorderColor', RGBA(0, 0, 0, 0),
 									'FocusedBackground', RGBA(0, 0, 0, 0),
@@ -88600,7 +91691,7 @@ PlaceObj('WeaponComponentVisual', {
 										InventoryClosePopup(dlg)
 										local deploymentOrCommonUnit = IsKindOf(dlg, "IModeCommonUnitControl") or
 											   														IsKindOf(dlg, "IModeDeployment")
-										
+
 										if deploymentOrCommonUnit and self.context.UniqueId == g_CurrentSquad then
 											ToggleAllUnitsSelectionInSquad(true)
 										else
@@ -88636,7 +91727,7 @@ PlaceObj('WeaponComponentVisual', {
 										'name', "OnMouseButtonDoubleClick(self, pt, button)",
 										'func', function (self, pt, button)
 											if not IsKindOf(GetDialog(self), "XSatelliteDialog") then return end
-											
+
 											local squad = self.context
 											SatelliteSetCameraDest(squad.CurrentSector, 300)
 										end,
@@ -88649,13 +91740,13 @@ PlaceObj('WeaponComponentVisual', {
 												or InventoryStartDragContext.Squad == self.context.UniqueId 
 											then
 												return false
-											end										
+											end
 											local cur_sector
 											if IsKindOf(InventoryStartDragContext, "SectorStash") then
 												cur_sector = InventoryStartDragContext.sector_id
 											elseif IsKindOf(InventoryStartDragContext, "ItemContainer") then	
 												cur_sector = self:GetContext().CurrentSector
-											else									
+											else
 												local squad_id = IsKindOf(InventoryStartDragContext, "SquadBag") and InventoryStartDragContext.squad_id or InventoryStartDragContext.Squad
 												cur_sector = squad_id and gv_Squads[squad_id].CurrentSector or self.context.CurrentSector
 											end
@@ -88795,13 +91886,13 @@ PlaceObj('WeaponComponentVisual', {
 											local unit = self.context
 											if prev and prev==unit.session_id then
 												return
-											end	
+											end
 											local squad_id = unit.Squad
 											local squad = gv_Squads[squad_id]
 											local sector_id = squad and squad.CurrentSector
 											if not sector_id then
 												return
-											end	
+											end
 											self:SetRollover(false)
 											g_SatelliteUI:OpenContextMenu(self, sector_id, unit.Squad, unit.session_id)
 										end,
@@ -88812,7 +91903,7 @@ PlaceObj('WeaponComponentVisual', {
 											'func', function (self, pt, button)
 												local selectedUnit = self.context
 												if not IsKindOf(selectedUnit, "UnitData") or not g_SatelliteUI then return end
-												
+
 												local squad = selectedUnit.Squad
 												squad = squad and gv_Squads[squad]
 												SatelliteSetCameraDest(squad.CurrentSector, 300)
@@ -88904,7 +91995,7 @@ PlaceObj('WeaponComponentVisual', {
 														self:SetVisible(true)
 														local operation_id = self.context.Operation
 														local is_operation_started = operation_id=="Idle" or operation_id=="Traveling" or operation_id=="Arriving" or sector and sector.started_operations and sector.started_operations[operation_id]
-														
+
 														if not is_operation_started then
 															self:SetVisible(false)
 															return
@@ -88917,7 +92008,7 @@ PlaceObj('WeaponComponentVisual', {
 														self.idOperation:SetImageColor(GameColors.J)
 														-- Released merc.
 														if not context.Squad then return end
-																									
+
 														-- top parts are 1/8; side and bottom - 1/4
 														local progress_top_left, progress_top_right, progress_left, progress_right, progress_bottom = 0, 0, 0, 0, 0
 														local max_progress = context.OperationInitialETA or 0
@@ -89114,7 +92205,7 @@ PlaceObj('WeaponComponentVisual', {
 																	args.no_ui_respawn = i~=#InventoryDragItems
 																	local r1, r2  = MoveItem(args) --this will merge stacks and move, if you want only move use amount = item.Amount				
 																	--		print(item.class, r1, r2)
-																end															
+																end
 																InventoryDeselectMultiItems()
 																PlayFX("GiveItem", "start",  GetInventoryItemDragDropFXActor(item))
 															elseif InventoryDragItem then
@@ -89127,17 +92218,17 @@ PlaceObj('WeaponComponentVisual', {
 														end
 													end
 												end
-												
+
 												self:SetSelected(true)
 												if myUnit and invUnit and myUnit.session_id == invUnit.session_id then
 													return
 												end
-												
+
 												local tacticalUnit = g_Units[myUnit.session_id]
 												if tacticalUnit and tacticalUnit:CanBeControlled() then
 													SelectObj(g_Units[myUnit.session_id])
 												end
-												
+
 												local win, button 
 												if IsEquipSlot(InventoryStartDragSlotName) then
 													local slot_ctrl = dlg:GetSlotByName(InventoryStartDragSlotName)
@@ -89149,7 +92240,7 @@ PlaceObj('WeaponComponentVisual', {
 														desktop:SetMouseCapture(false)	
 													end
 												end
-												
+
 												local prev_unit_id = invUnit.session_id
 												dlg.selected_unit = myUnit
 												dlg.compare_mode_weaponslot = self.unit.current_weapon=="Handheld A" and 1 or 2
@@ -89171,18 +92262,18 @@ PlaceObj('WeaponComponentVisual', {
 													if wnd and wnd_id then
 														if wnd_id==prev_unit_id then
 															wnd.idName:SetHightlighted(false)
-														end	
+														end
 														if wnd_id==context.unit.session_id then
 															ctrl_right_area:ScrollIntoView(wnd)
 															wnd.idName:SetHightlighted(true)
 														end
-													end	
+													end
 												end
-												
+
 												for _, wnd in ipairs(self.parent) do
 													wnd:SetSelected(self==wnd)
 												end
-												
+
 												if IsEquipSlot(InventoryStartDragSlotName) then
 													local dlg = GetDialog(self)
 													local slot_ctrl = dlg:GetSlotByName(InventoryStartDragSlotName)
@@ -89224,7 +92315,7 @@ PlaceObj('WeaponComponentVisual', {
 															mouse_text = InventoryFormatAPMouseText(unit_ap, ap_cost, mouse_text)
 														end
 													end
-												end	
+												end
 												InventoryShowMouseText(not not mouse_text,mouse_text)
 											end,
 										}),
@@ -89256,12 +92347,12 @@ PlaceObj('WeaponComponentVisual', {
 														selected = true
 													end
 												end
-												
+
 												self.highlighted = selected
 												--self:OnSetRollover()
 												if self.ClassIconOnRollover then
 													self.idClass:SetVisible(self.rollover or selected)
-												end	
+												end
 												self:SetupStyle(self.rollover or selected)
 											end,
 										}),
@@ -89282,12 +92373,12 @@ PlaceObj('WeaponComponentVisual', {
 														self.idStatIcon:SetImageColor(GameColors.J)
 													end
 												end
-												
+
 												self.highlighted = selected
 												if self.ClassIconOnRollover then
 													self.idClass:SetVisible(self.rollover or selected)
-												end	
-												
+												end
+
 												if type(self.highlighted) == "string" then
 													self.idBar:SetVisible(false)
 													self.idStatHighlight:SetVisible(true)
@@ -89313,7 +92404,7 @@ PlaceObj('WeaponComponentVisual', {
 												self.idBottomPart:SetBackground(selected and noClr or defaultColor)
 												self.idBottomPart:SetBackgroundRectGlowColor(selected and noClr or defaultColor)
 												self.idContent:SetBackground(selected and RGBA(255,255,255,255) or noClr)
-												
+
 												if hightlighted_string then
 													self.idBar:SetVisible(false)
 													self.idStatHighlight:SetVisible(true)
@@ -89327,7 +92418,7 @@ PlaceObj('WeaponComponentVisual', {
 												if name then
 													self.idName:SetTextStyle(selected and "PDAMercNameCard" or "PDAMercNameCard_Light")
 												end
-												
+
 												if self.idAPIndicator then
 													self.idAPIndicator:SetBackground(selected and selectedColored or defaultColor)
 													self.idAPIndicator:SetBackgroundRectGlowSize(selected and 0 or 1)
@@ -89359,7 +92450,7 @@ PlaceObj('WeaponComponentVisual', {
 													if parent.context ~= unit then return end
 													HUDMercClass.SetupStyle(parent)
 												end
-												
+
 												function OnMsg.StatusEffectRemoved(unit, status, stacks, reason)
 													if status ~= "Hidden" then return end
 													if parent.context ~= unit then return end
@@ -89521,7 +92612,7 @@ PlaceObj('WeaponComponentVisual', {
 										'OnPress', function (self, gamepad)
 											local selectedUnit = self.context
 											local igim = GetInGameInterfaceModeDlg()
-											
+
 											if IsCombatActionForAlly(igim.action) and (igim.action.ActionType ~= "Ranged Attack") and (igim.action.ActionType ~= "Melee Attack") then
 												if SelectedObj and not SelectedObj.move_attack_target then
 													local targets = igim.action:GetTargets({SelectedObj})
@@ -89534,17 +92625,17 @@ PlaceObj('WeaponComponentVisual', {
 												end
 												return "break"
 											end
-											
+
 											local canBeControlled, reason = selectedUnit:CanBeControlled()
 											if not canBeControlled and reason ~= "not_local_turn" then
 												return "break"
 											end
-											
+
 											if selectedUnit == SelectedObj and not IsPointInsidePoly2D(selectedUnit:GetVisualPos(), CalcCombatZone()) or
 												cameraTac.GetFloor() ~= GetStepFloor(selectedUnit) then
 												SnapCameraToObj(selectedUnit, nil, GetStepFloor(selectedUnit))
 											end
-											
+
 											if g_Combat and not gv_DeploymentStarted and not IsKindOf(igim, "IModeCombatMovement") then
 												SetInGameInterfaceMode("IModeCombatMovement")
 												SelectObj(selectedUnit)
@@ -89553,14 +92644,14 @@ PlaceObj('WeaponComponentVisual', {
 											else -- Deployment
 												SelectObj(selectedUnit)
 											end
-											
+
 											return "break"
 										end,
 										'AltPress', true,
 										'OnAltPress', function (self, gamepad)
-											local selectedUnit = self.context						
+											local selectedUnit = self.context
 											local igim = GetInGameInterfaceModeDlg()
-											
+
 											local squad = gv_Squads[self.context.Squad]	
 											local context = {
 												sector_id = squad.CurrentSector,
@@ -89581,7 +92672,7 @@ PlaceObj('WeaponComponentVisual', {
 											'func', function (self, pt, button)
 												local selectedUnit = self.context
 												if not IsKindOf(selectedUnit, "Unit") or ActionCameraPlaying then return end
-												
+
 												SnapCameraToObj(selectedUnit, "force", GetStepFloor(selectedUnit))
 											end,
 										}),
@@ -89589,7 +92680,7 @@ PlaceObj('WeaponComponentVisual', {
 											'name', "OnSetRollover(self, rollover)",
 											'func', function (self, rollover)
 												local context = self.context								
-												
+
 												local igim = GetInGameInterfaceModeDlg()
 												if igim and IsCombatActionForAlly(igim.action) then
 													if igim.action.id == "Bandage" then
@@ -89601,7 +92692,7 @@ PlaceObj('WeaponComponentVisual', {
 													SetAPIndicator(false, "melee-attack")
 													SetAPIndicator(false, "unreachable")
 												end
-												
+
 												local noRollover = context:IsDead() or not context:IsLocalPlayerControlled()
 												if rollover and not noRollover then
 													SetActiveBadgeExclusive(self.context)
@@ -89609,11 +92700,11 @@ PlaceObj('WeaponComponentVisual', {
 													context.ui_badge:SetActive(false, "exclusive")
 													context:SetHighlightReason("bandage-target", false)
 												end
-												
+
 												if noRollover then
 													rollover = false
 												end
-												
+
 												HUDMercClass.OnSetRollover(self, rollover)
 											end,
 										}),
@@ -89644,7 +92735,7 @@ PlaceObj('WeaponComponentVisual', {
 														return "UI/Cursors/Healing_off.tga"
 													end
 												end
-												
+
 												return "UI/Cursors/Hand.tga"
 											end,
 										}),
@@ -89656,7 +92747,7 @@ PlaceObj('WeaponComponentVisual', {
 													if parent.context ~= unit then return end
 													HUDMercClass.SetupStyle(parent)
 												end
-												
+
 												function OnMsg.StatusEffectRemoved(unit, status, stacks, reason)
 													if status ~= "Hidden" then return end
 													if parent.context ~= unit then return end
@@ -89902,16 +92993,16 @@ PlaceObj('WeaponComponentVisual', {
 						'name', "UpdateMeasure(self, max_width, max_height)",
 						'func', function (self, max_width, max_height)
 							if not self.measure_update then return end
-							
+
 							self:SetScaleModifier(point(1000, 1000))
 							local _, yM = ScaleXY(self.parent.scale, 0, 150) -- command button and snype roughly
 							max_height = max_height - yM
-							
+
 							XControl.UpdateMeasure(self, max_width, max_height)
 							if self.measure_height < max_height then
 								return
 							end
-							
+
 							local one = point(1000, 1000)
 							for _, child in ipairs(self) do
 								child:SetOutsideScale(one)
@@ -89927,7 +93018,7 @@ PlaceObj('WeaponComponentVisual', {
 							local scale_x = max_width * 1000 / content_width
 							local scale_y = max_height * 1000 / content_height
 							scale_x = scale_y
-							
+
 							self:SetScaleModifier(point(scale_x, scale_y))
 							XControl.UpdateMeasure(self, max_width, max_height)
 						end,
@@ -89965,30 +93056,30 @@ PlaceObj('WeaponComponentVisual', {
 							local nameWnd = node.idName
 							nameWnd:SetContext(selectedSquad)
 							nameWnd:SetText(T{183209563903, "<u(Name)> [<u(SquadMemberCount())>]", selectedSquad})
-							
+
 							local moraleUI = self:ResolveId("idMorale")
-							
+
 							local selScale = point(670, 670)
 							local unSelScale = point(670, 670)
 							local transSel = 0
 							local transUnSel = 100
 							for i, sB in ipairs(node.idSquadButtons) do
 								if sB == moraleUI then goto continue end
-							
+
 								local selected = sB.context and sB.context.UniqueId == g_CurrentSquad
-								
+
 								sB.OnSetRollover = function(s, r)
 									if not selected then
 										s:SetTransparency(r and 0 or transUnSel)
 									end
 								end
-								
+
 								if not sB.idSelected then goto continue end
-								
+
 								sB.idSelected:SetVisible(selected)
 								sB:SetTransparency(selected and transSel or transUnSel)
 								sB:SetScaleModifier(selected and selScale or unSelScale)
-								
+
 								::continue::
 							end
 						end,
@@ -90042,11 +93133,11 @@ PlaceObj('WeaponComponentVisual', {
 									local icon = self:ResolveId("idMoraleIcon")
 									local team = GetPoVTeam()
 									local morale = team and team.morale or 0
-									
+
 									local text = self:ResolveId("idMoraleText")
 									text:SetText(morale)
 									text:SetVisible(morale ~= 0)
-									
+
 									--icon:SetImage(MoraleLevelIcon[morale])
 									if team then
 										self:SetRolloverText(team:GetMoraleLevelAndEffectsText())
@@ -90107,7 +93198,7 @@ PlaceObj('WeaponComponentVisual', {
 									'Background', RGBA(0, 0, 0, 0),
 									'BackgroundRectGlowColor', RGBA(0, 0, 0, 0),
 									'OnContextUpdate', function (self, context, ...)
-										
+
 									end,
 									'FocusedBorderColor', RGBA(0, 0, 0, 0),
 									'FocusedBackground', RGBA(0, 0, 0, 0),
@@ -90116,7 +93207,7 @@ PlaceObj('WeaponComponentVisual', {
 										local dlg = GetDialog(self)
 										local deploymentOrCommonUnit = IsKindOf(dlg, "IModeCommonUnitControl") or
 											   														IsKindOf(dlg, "IModeDeployment")
-										
+
 										if deploymentOrCommonUnit and self.context.UniqueId == g_CurrentSquad then
 											ToggleAllUnitsSelectionInSquad(true)
 										else
@@ -90152,7 +93243,7 @@ PlaceObj('WeaponComponentVisual', {
 										'name', "OnMouseButtonDoubleClick(self, pt, button)",
 										'func', function (self, pt, button)
 											if not IsKindOf(GetDialog(self), "XSatelliteDialog") then return end
-											
+
 											local squad = self.context
 											SatelliteSetCameraDest(squad.CurrentSector, 300)
 										end,
@@ -90167,7 +93258,7 @@ PlaceObj('WeaponComponentVisual', {
 									'Background', RGBA(0, 0, 0, 0),
 									'BackgroundRectGlowColor', RGBA(0, 0, 0, 0),
 									'OnContextUpdate', function (self, context, ...)
-										
+
 									end,
 									'FocusedBorderColor', RGBA(0, 0, 0, 0),
 									'FocusedBackground', RGBA(0, 0, 0, 0),
@@ -90177,7 +93268,7 @@ PlaceObj('WeaponComponentVisual', {
 										InventoryClosePopup(dlg)
 										local deploymentOrCommonUnit = IsKindOf(dlg, "IModeCommonUnitControl") or
 											   														IsKindOf(dlg, "IModeDeployment")
-										
+
 										if deploymentOrCommonUnit and self.context.UniqueId == g_CurrentSquad then
 											ToggleAllUnitsSelectionInSquad(true)
 										else
@@ -90213,7 +93304,7 @@ PlaceObj('WeaponComponentVisual', {
 										'name', "OnMouseButtonDoubleClick(self, pt, button)",
 										'func', function (self, pt, button)
 											if not IsKindOf(GetDialog(self), "XSatelliteDialog") then return end
-											
+
 											local squad = self.context
 											SatelliteSetCameraDest(squad.CurrentSector, 300)
 										end,
@@ -90226,13 +93317,13 @@ PlaceObj('WeaponComponentVisual', {
 												or InventoryStartDragContext.Squad == self.context.UniqueId 
 											then
 												return false
-											end										
+											end
 											local cur_sector
 											if IsKindOf(InventoryStartDragContext, "SectorStash") then
 												cur_sector = InventoryStartDragContext.sector_id
 											elseif IsKindOf(InventoryStartDragContext, "ItemContainer") then	
 												cur_sector = self:GetContext().CurrentSector
-											else									
+											else
 												local squad_id = IsKindOf(InventoryStartDragContext, "SquadBag") and InventoryStartDragContext.squad_id or InventoryStartDragContext.Squad
 												cur_sector = squad_id and gv_Squads[squad_id].CurrentSector or self.context.CurrentSector
 											end
@@ -90380,13 +93471,13 @@ PlaceObj('WeaponComponentVisual', {
 												local unit = self.context
 												if prev and prev==unit.session_id then
 													return
-												end	
+												end
 												local squad_id = unit.Squad
 												local squad = gv_Squads[squad_id]
 												local sector_id = squad and squad.CurrentSector
 												if not sector_id then
 													return
-												end	
+												end
 												self:SetRollover(false)
 												g_SatelliteUI:OpenContextMenu(self, sector_id, unit.Squad, unit.session_id)
 											end,
@@ -90397,7 +93488,7 @@ PlaceObj('WeaponComponentVisual', {
 												'func', function (self, pt, button)
 													local selectedUnit = self.context
 													if not IsKindOf(selectedUnit, "UnitData") or not g_SatelliteUI then return end
-													
+
 													local squad = selectedUnit.Squad
 													squad = squad and gv_Squads[squad]
 													SatelliteSetCameraDest(squad.CurrentSector, 300)
@@ -90489,7 +93580,7 @@ PlaceObj('WeaponComponentVisual', {
 															self:SetVisible(true)
 															local operation_id = self.context.Operation
 															local is_operation_started = operation_id=="Idle" or operation_id=="Traveling" or operation_id=="Arriving" or sector and sector.started_operations and sector.started_operations[operation_id]
-															
+
 															if not is_operation_started then
 																self:SetVisible(false)
 																return
@@ -90502,7 +93593,7 @@ PlaceObj('WeaponComponentVisual', {
 															self.idOperation:SetImageColor(GameColors.J)
 															-- Released merc.
 															if not context.Squad then return end
-																										
+
 															-- top parts are 1/8; side and bottom - 1/4
 															local progress_top_left, progress_top_right, progress_left, progress_right, progress_bottom = 0, 0, 0, 0, 0
 															local max_progress = context.OperationInitialETA or 0
@@ -90707,7 +93798,7 @@ PlaceObj('WeaponComponentVisual', {
 																		args.no_ui_respawn = i~=#InventoryDragItems
 																		local r1, r2  = MoveItem(args) --this will merge stacks and move, if you want only move use amount = item.Amount				
 																		--		print(item.class, r1, r2)
-																	end															
+																	end
 																	InventoryDeselectMultiItems()
 																	PlayFX("GiveItem", "start",  GetInventoryItemDragDropFXActor(item))
 																elseif InventoryDragItem then
@@ -90720,17 +93811,17 @@ PlaceObj('WeaponComponentVisual', {
 															end
 														end
 													end
-													
+
 													self:SetSelected(true)
 													if myUnit and invUnit and myUnit.session_id == invUnit.session_id then
 														return
 													end
-													
+
 													local tacticalUnit = g_Units[myUnit.session_id]
 													if tacticalUnit and tacticalUnit:CanBeControlled() then
 														SelectObj(g_Units[myUnit.session_id])
 													end
-													
+
 													local win, button 
 													if IsEquipSlot(InventoryStartDragSlotName) then
 														local slot_ctrl = dlg:GetSlotByName(InventoryStartDragSlotName)
@@ -90742,7 +93833,7 @@ PlaceObj('WeaponComponentVisual', {
 															desktop:SetMouseCapture(false)	
 														end
 													end
-													
+
 													local prev_unit_id = invUnit.session_id
 													dlg.selected_unit = myUnit
 													dlg.compare_mode_weaponslot = self.unit.current_weapon=="Handheld A" and 1 or 2
@@ -90764,18 +93855,18 @@ PlaceObj('WeaponComponentVisual', {
 														if wnd and wnd_id then
 															if wnd_id==prev_unit_id then
 																wnd.idName:SetHightlighted(false)
-															end	
+															end
 															if wnd_id==context.unit.session_id then
 																ctrl_right_area:ScrollIntoView(wnd)
 																wnd.idName:SetHightlighted(true)
 															end
-														end	
+														end
 													end
-													
+
 													for _, wnd in ipairs(self.parent) do
 														wnd:SetSelected(self==wnd)
 													end
-													
+
 													if IsEquipSlot(InventoryStartDragSlotName) then
 														local dlg = GetDialog(self)
 														local slot_ctrl = dlg:GetSlotByName(InventoryStartDragSlotName)
@@ -90817,7 +93908,7 @@ PlaceObj('WeaponComponentVisual', {
 																mouse_text = InventoryFormatAPMouseText(unit_ap, ap_cost, mouse_text)
 															end
 														end
-													end	
+													end
 													InventoryShowMouseText(not not mouse_text,mouse_text)
 												end,
 											}),
@@ -90849,12 +93940,12 @@ PlaceObj('WeaponComponentVisual', {
 															selected = true
 														end
 													end
-													
+
 													self.highlighted = selected
 													--self:OnSetRollover()
 													if self.ClassIconOnRollover then
 														self.idClass:SetVisible(self.rollover or selected)
-													end	
+													end
 													self:SetupStyle(self.rollover or selected)
 												end,
 											}),
@@ -90875,12 +93966,12 @@ PlaceObj('WeaponComponentVisual', {
 															self.idStatIcon:SetImageColor(GameColors.J)
 														end
 													end
-													
+
 													self.highlighted = selected
 													if self.ClassIconOnRollover then
 														self.idClass:SetVisible(self.rollover or selected)
-													end	
-													
+													end
+
 													if type(self.highlighted) == "string" then
 														self.idBar:SetVisible(false)
 														self.idStatHighlight:SetVisible(true)
@@ -90906,7 +93997,7 @@ PlaceObj('WeaponComponentVisual', {
 													self.idBottomPart:SetBackground(selected and noClr or defaultColor)
 													self.idBottomPart:SetBackgroundRectGlowColor(selected and noClr or defaultColor)
 													self.idContent:SetBackground(selected and RGBA(255,255,255,255) or noClr)
-													
+
 													if hightlighted_string then
 														self.idBar:SetVisible(false)
 														self.idStatHighlight:SetVisible(true)
@@ -90920,7 +94011,7 @@ PlaceObj('WeaponComponentVisual', {
 													if name then
 														self.idName:SetTextStyle(selected and "PDAMercNameCard" or "PDAMercNameCard_Light")
 													end
-													
+
 													if self.idAPIndicator then
 														self.idAPIndicator:SetBackground(selected and selectedColored or defaultColor)
 														self.idAPIndicator:SetBackgroundRectGlowSize(selected and 0 or 1)
@@ -90952,7 +94043,7 @@ PlaceObj('WeaponComponentVisual', {
 														if parent.context ~= unit then return end
 														HUDMercClass.SetupStyle(parent)
 													end
-													
+
 													function OnMsg.StatusEffectRemoved(unit, status, stacks, reason)
 														if status ~= "Hidden" then return end
 														if parent.context ~= unit then return end
@@ -91123,7 +94214,7 @@ PlaceObj('WeaponComponentVisual', {
 											'OnPress', function (self, gamepad)
 												local selectedUnit = self.context
 												local igim = GetInGameInterfaceModeDlg()
-												
+
 												if IsCombatActionForAlly(igim.action) and (igim.action.ActionType ~= "Ranged Attack") and (igim.action.ActionType ~= "Melee Attack") then
 													if SelectedObj and not SelectedObj.move_attack_target then
 														local targets = igim.action:GetTargets({SelectedObj})
@@ -91136,17 +94227,17 @@ PlaceObj('WeaponComponentVisual', {
 													end
 													return "break"
 												end
-												
+
 												local canBeControlled, reason = selectedUnit:CanBeControlled()
 												if not canBeControlled and reason ~= "not_local_turn" then
 													return "break"
 												end
-												
+
 												if selectedUnit == SelectedObj and not IsPointInsidePoly2D(selectedUnit:GetVisualPos(), CalcCombatZone()) or
 													cameraTac.GetFloor() ~= GetStepFloor(selectedUnit) then
 													SnapCameraToObj(selectedUnit, nil, GetStepFloor(selectedUnit))
 												end
-												
+
 												if g_Combat and not gv_DeploymentStarted and not IsKindOf(igim, "IModeCombatMovement") then
 													SetInGameInterfaceMode("IModeCombatMovement")
 													SelectObj(selectedUnit)
@@ -91155,14 +94246,14 @@ PlaceObj('WeaponComponentVisual', {
 												else -- Deployment
 													SelectObj(selectedUnit)
 												end
-												
+
 												return "break"
 											end,
 											'AltPress', true,
 											'OnAltPress', function (self, gamepad)
-												local selectedUnit = self.context						
+												local selectedUnit = self.context
 												local igim = GetInGameInterfaceModeDlg()
-												
+
 												local squad = gv_Squads[self.context.Squad]	
 												local context = {
 													sector_id = squad.CurrentSector,
@@ -91183,7 +94274,7 @@ PlaceObj('WeaponComponentVisual', {
 												'func', function (self, pt, button)
 													local selectedUnit = self.context
 													if not IsKindOf(selectedUnit, "Unit") or ActionCameraPlaying then return end
-													
+
 													SnapCameraToObj(selectedUnit, "force", GetStepFloor(selectedUnit))
 												end,
 											}),
@@ -91191,7 +94282,7 @@ PlaceObj('WeaponComponentVisual', {
 												'name', "OnSetRollover(self, rollover)",
 												'func', function (self, rollover)
 													local context = self.context								
-													
+
 													local igim = GetInGameInterfaceModeDlg()
 													if igim and IsCombatActionForAlly(igim.action) then
 														if igim.action.id == "Bandage" then
@@ -91203,7 +94294,7 @@ PlaceObj('WeaponComponentVisual', {
 														SetAPIndicator(false, "melee-attack")
 														SetAPIndicator(false, "unreachable")
 													end
-													
+
 													local noRollover = context:IsDead() or not context:IsLocalPlayerControlled()
 													if rollover and not noRollover then
 														SetActiveBadgeExclusive(self.context)
@@ -91211,11 +94302,11 @@ PlaceObj('WeaponComponentVisual', {
 														context.ui_badge:SetActive(false, "exclusive")
 														context:SetHighlightReason("bandage-target", false)
 													end
-													
+
 													if noRollover then
 														rollover = false
 													end
-													
+
 													HUDMercClass.OnSetRollover(self, rollover)
 												end,
 											}),
@@ -91246,7 +94337,7 @@ PlaceObj('WeaponComponentVisual', {
 															return "UI/Cursors/Healing_off.tga"
 														end
 													end
-													
+
 													return "UI/Cursors/Hand.tga"
 												end,
 											}),
@@ -91258,7 +94349,7 @@ PlaceObj('WeaponComponentVisual', {
 														if parent.context ~= unit then return end
 														HUDMercClass.SetupStyle(parent)
 													end
-													
+
 													function OnMsg.StatusEffectRemoved(unit, status, stacks, reason)
 														if status ~= "Hidden" then return end
 														if parent.context ~= unit then return end
@@ -91505,16 +94596,16 @@ PlaceObj('WeaponComponentVisual', {
 						'name', "UpdateMeasure(self, max_width, max_height)",
 						'func', function (self, max_width, max_height)
 							if not self.measure_update then return end
-							
+
 							self:SetScaleModifier(point(1000, 1000))
 							local _, yM = ScaleXY(self.parent.scale, 0, 150) -- command button and snype roughly
 							max_height = max_height - yM
-							
+
 							XControl.UpdateMeasure(self, max_width, max_height)
 							if self.measure_height < max_height then
 								return
 							end
-							
+
 							local one = point(1000, 1000)
 							for _, child in ipairs(self) do
 								child:SetOutsideScale(one)
@@ -91530,7 +94621,7 @@ PlaceObj('WeaponComponentVisual', {
 							local scale_x = max_width * 1000 / content_width
 							local scale_y = max_height * 1000 / content_height
 							scale_x = scale_y
-							
+
 							self:SetScaleModifier(point(scale_x, scale_y))
 							XControl.UpdateMeasure(self, max_width, max_height)
 						end,
@@ -91585,39 +94676,39 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self, ...)
 						self.spawned_popup = false
 						self.item_wnd = false
-						
+
 						if gv_SatelliteView then
 							SetCampaignSpeed(0, GetUICampaignPauseReason("Inventory"))
 						end
-						
+
 						local context = self:GetContext()
 						self.selected_unit = context.unit
 						self.selected_items = {}
 						self.selected_tab = "all"
-						
-						
+
+
 						self.slots = {}
 						self.compare_wnd = {}
 						self.compare_mode = false
 						self.compare_mode_weaponslot = context.unit.current_weapon=="Handheld A" and 1 or 2
-						
+
 						--self.idInventoryMouseText:SetVisible(false)
 						local retVal = XDialog.Open(self, ...)
-						
+
 						self.idPartyContainer:SelectSquad(gv_Squads[self.selected_unit.Squad])
 						local container_mode = context.container  and "loot" or "ammo"
 						if InventoryDisabled(context) then
 							container_mode = "ammo"
-						end	
+						end
 						if gv_SatelliteView and context.unit and (context.unit.Operation == "Arriving" or context.unit.Operation == "Traveling") then	
-							container_mode = "ammo"		
-						end	
-						
+							container_mode = "ammo"
+						end
+
 						--if not InventoryIsCombatMode() then
 						--self:OnSquadSelected(gv_Squads[self.selected_unit.Squad])
 						--container_mode = "loot"	
 						--end
-						
+
 						self:SetMode(container_mode)
 						local ctrl_right_area = self.idScrollArea
 						for _, wnd in ipairs(ctrl_right_area) do
@@ -91629,11 +94720,11 @@ PlaceObj('WeaponComponentVisual', {
 									wnd.idName:SetHightlighted(true)	
 									break
 								end
-							end	
-						end		
-						
-						
-						
+							end
+						end
+
+
+
 						self:CompareWeaponSetUI()
 						return retVal
 					end,
@@ -91655,7 +94746,7 @@ PlaceObj('WeaponComponentVisual', {
 						local splitdlg = GetDialog("SplitStackItem")
 						if splitdlg then
 							splitdlg:Close()
-						end	
+						end
 						self:CloseCompare()
 						self:OnEscape()
 					end,
@@ -91724,7 +94815,7 @@ PlaceObj('WeaponComponentVisual', {
 				PlaceObj('XTemplateFunc', {
 					'name', "OpenCompare(self, item_wnd, item)",
 					'func', function (self, item_wnd, item)
-						if next(self.compare_wnd) then 
+						if next(self.compare_wnd) then
 							return false
 						end
 						if not item_wnd or not item then
@@ -91742,8 +94833,8 @@ PlaceObj('WeaponComponentVisual', {
 							SetInventoryHighlights(item, false)					
 							self.compare_mode  = true
 							--HighlightEquipSlots(item, true)
-						end	
-										
+						end
+
 						local container = item_wnd and item_wnd.parent and item_wnd.parent.context
 						local no_compare = IsKindOfClasses(container, "SectorStash", "ItemDropContainer")
 						if no_compare then
@@ -91758,7 +94849,7 @@ PlaceObj('WeaponComponentVisual', {
 							list:SetVAlign("top")
 							list:SetLayoutMethod("HList")
 							list:SetLayoutVSpacing(10)
-							
+
 							local other = {}
 							local is_weapon = item:IsWeapon()
 							local is_grenade = IsKindOf(item, "Grenade")
@@ -91785,7 +94876,7 @@ PlaceObj('WeaponComponentVisual', {
 									end
 								end, self, item, list, other, is_weapon, is_grenade)
 							end
-							
+
 							local context = SubContext(item)
 							context.control = item_wnd		
 							context.other = other					
@@ -91804,7 +94895,7 @@ PlaceObj('WeaponComponentVisual', {
 							local rollover_item = XTemplateSpawn("RolloverInventoryCompare", list, context)
 							rollover_item:SetMargins(box(10,0,0,0))
 							--rollover_item:SetDock("right")
-							
+
 							list:Open()
 							XInventoryItem.RolloverTemplate = ""
 							return true
@@ -91840,7 +94931,7 @@ PlaceObj('WeaponComponentVisual', {
 							end
 							return
 						end
-						
+
 						if mode~="inventory" and dialog ~= self then
 							Msg("CloseInventorySubDialog", "inventory")
 							PlayFX("InventoryClose")
@@ -91852,7 +94943,7 @@ PlaceObj('WeaponComponentVisual', {
 				PlaceObj('XTemplateFunc', {
 					'name', "OnXButtonDown(self, button, controller_id)",
 					'func', function (self, button, controller_id)
-						
+
 						local res = XDialog.OnXButtonDown(self, button, controller_id)
 						if res=="break" then
 							return "break"
@@ -91866,16 +94957,16 @@ PlaceObj('WeaponComponentVisual', {
 									self:CloseCompare()
 									XInventoryItem.RolloverTemplate = "RolloverInventory"
 									self.compare_mode  = not self.compare_mode
-								else					
+								else
 									self.compare_mode  = not self.compare_mode
 									self:OpenCompare()
 								end
-								
+
 								self:ActionsUpdated()
 								return "break"
 							end
 						end
-						
+
 						-- also close compare mode with B
 						if button=="ButtonB" and self.compare_mode then
 							self:CloseCompare()
@@ -91884,7 +94975,7 @@ PlaceObj('WeaponComponentVisual', {
 							self:ActionsUpdated()
 							return "break"
 						end
-						
+
 						-- center on units backpack
 						if button=="RightThumbClick" then
 							local pos, slot
@@ -91900,7 +94991,7 @@ PlaceObj('WeaponComponentVisual', {
 							end
 							return "break"
 						end
-						
+
 						--LeftTrigger
 						if XInput.IsCtrlButtonPressed(controller_id, "LeftTrigger")  then
 							-- open modify weapon
@@ -91914,7 +95005,7 @@ PlaceObj('WeaponComponentVisual', {
 								local _, left, top = win:FindTile(pt)
 								owner = win.context
 								item = owner:GetItemInSlot(win.slot_name, false, left, top)
-							end					
+							end
 							if button=="ButtonA"  then						
 								local win = terminal.desktop:GetMouseTarget(pt)
 								while win and not IsKindOf(win, "XInventorySlot") do
@@ -91928,7 +95019,7 @@ PlaceObj('WeaponComponentVisual', {
 								if self and (not item or not self.selected_items[item]) then
 									self:DeselectMultiItems()		
 								end
-						
+
 								return "break"
 							end
 							if button == "DPadRight" or button == "Right" then
@@ -91968,7 +95059,7 @@ PlaceObj('WeaponComponentVisual', {
 										if witem.Caliber == caliber then
 											weapon = witem
 											return "break"
-										end	
+										end
 									end, ammo.Caliber)
 								elseif item:IsWeapon() then
 									weapon = item							
@@ -91989,9 +95080,9 @@ PlaceObj('WeaponComponentVisual', {
 								if weapon and ammo then
 									local context = self:ResolveId("node"):GetContext()
 									local container = context.context 
-								
+
 									local actionArgs = { target = ammo.class, pos = pos, item_id = weapon.id }
-						
+
 									local ap = CombatActions.Reload:GetAPCost(unit, actionArgs)
 									ap = InventoryIsCombatMode(unit) and ap or 0
 									assert(IsKindOfClasses(unit, "Unit", "UnitData"))
@@ -92000,15 +95091,15 @@ PlaceObj('WeaponComponentVisual', {
 									elseif IsKindOf(unit, "UnitData") then
 										NetSyncEvent("InvetoryAction_RealoadWeapon", unit.session_id,  ap , actionArgs, ammo.class)	
 									end
-						
-									
+
+
 									ObjModified(unit)
 									InventoryUpdate(unit)
 									--PlayFX("WeaponReload", "start", weapon.class, weapon.object_class)
 								end
-							end	
+							end
 						end
-						
+
 						-- exit
 						--[[				if button=="ButtonB" then					
 							if not self:OnEscape() then
@@ -92049,7 +95140,7 @@ PlaceObj('WeaponComponentVisual', {
 							end
 							if clone then 
 								ObjModified(clone)
-							end	
+							end
 							ObjModified(ctx_unit)
 							local prep_context = PrepareInventoryContext(ctx.unit, ctx.container)
 							ctx.unit = prep_context.unit
@@ -92059,7 +95150,7 @@ PlaceObj('WeaponComponentVisual', {
 							InventoryUIResetSquadBag()
 						--					InventoryUIResetSectorStash(sector_id)
 							InventoryUIRespawn()
-							
+
 							if IsKindOf(ctx_unit, "Unit") then
 								if ctx_unit:CanBeControlled() then
 									SelectObj(ctx_unit)
@@ -92076,15 +95167,15 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self)
 						if self.selected_tab ~= "all" then
 							return "hidden"
-						end	
+						end
 						local context = self:GetContext()
 						local container = context and context.container
 						if not container or InventoryIsCombatMode() then return "hidden" end
-						
+
 						if not InventoryIsValidTargetForUnit(container) then
 							return "hidden"
 						end
-						
+
 						local containers = InventoryGetLootContainers(container) or empty_table
 						local hasItem = false
 						for _, cont in ipairs(containers) do
@@ -92092,11 +95183,11 @@ PlaceObj('WeaponComponentVisual', {
 							if cont:GetItemInSlot(container_slot_name) then
 								hasItem = true 
 								break
-							end	
+							end
 						end
 						if not hasItem then return "hidden" end
 						if InventoryDisabled(context) then return "disabled" end
-						
+
 						--check for free space
 						local unit = context.unit
 						if not unit then return end
@@ -92115,7 +95206,7 @@ PlaceObj('WeaponComponentVisual', {
 							local result = container:ForEachItemInSlot(container_slot_name, false, function(item, slot_name, src_left, src_top, units)
 								if IsKindOf(item, "SquadBagItem") then
 									return "break"
-								end	
+								end
 								local is_stack = IsKindOf(item, "InventoryStack")
 								for _, unit in ipairs(units) do
 									local pos, reason = unit:CanAddItem("Inventory",item) 
@@ -92129,9 +95220,9 @@ PlaceObj('WeaponComponentVisual', {
 										end)
 										if res == "break" then
 											return "break"
-										end	
+										end
 									end
-								end		
+								end
 							end, units)
 							if result == "break" then
 								free_space = true
@@ -92165,7 +95256,7 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self)
 						local dlg = self
 						local tab_filter = self.Mode=="loot" and self.selected_tab
-						
+
 						local context = dlg:GetContext()
 						local unit = context.unit
 						if not unit then return end
@@ -92179,7 +95270,7 @@ PlaceObj('WeaponComponentVisual', {
 								table.insert_unique(units, data)
 							end
 						end
-						
+
 						InventoryTakeAll(units, containers)
 					end,
 				}),
@@ -92188,7 +95279,7 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self, mode)
 						local dlg = self
 						local win, button 
-						if InventoryDragItem then												
+						if InventoryDragItem then
 							local bag = GetSquadBagInventory(dlg.context.unit.Squad)
 							local container_slot_name = GetContainerInventorySlotName(dlg.context.container)
 							local slot_ctrl = mode=="ammo" and dlg:GetSlotByName(InventoryStartDragSlotName or container_slot_name, dlg.context.container) or dlg:GetSlotByName(InventoryStartDragSlotName or "Inventory", bag)												
@@ -92256,7 +95347,7 @@ PlaceObj('WeaponComponentVisual', {
 							local idx = table.find(squad.units,context.unit.session_id)
 							idx = idx+1
 							if idx>#squad.units then idx=1 end
-							context.unit = gv_UnitData[squad.units[idx]] 	
+							context.unit = gv_UnitData[squad.units[idx]]
 						else
 							GetInGameInterfaceModeDlg():NextUnit()
 							context.unit = SelectedObj
@@ -92277,7 +95368,7 @@ PlaceObj('WeaponComponentVisual', {
 					'ActionBindable', true,
 					'OnAction', function (self, host, source, ...)
 						local context = host:GetContext()
-						host:CloseCompare()				
+						host:CloseCompare()
 						if InventoryIsCombatMode() then
 							g_Combat:PrevUnit()
 							context.unit = SelectedObj
@@ -92286,7 +95377,7 @@ PlaceObj('WeaponComponentVisual', {
 							local idx = table.find(squad.units,context.unit.session_id)
 							idx = idx-1
 							if idx<1 then idx=1 end
-							context.unit = gv_UnitData[squad.units[idx]] 
+							context.unit = gv_UnitData[squad.units[idx]]
 						else
 							GetInGameInterfaceModeDlg():NextUnit(nil, nil, nil , true)
 							context.unit = SelectedObj
@@ -92404,7 +95495,7 @@ PlaceObj('WeaponComponentVisual', {
 						if host.window_state=="destroying" then 
 							return
 						end
-						if host.compare_mode then				
+						if host.compare_mode then
 							host:CloseCompare("up")
 							host.compare_mode_weaponslot = host.context.unit.current_weapon=="Handheld A" and 1 or 2
 							XInventoryItem.RolloverTemplate = "RolloverInventory"
@@ -92426,7 +95517,7 @@ PlaceObj('WeaponComponentVisual', {
 					'ActionState', function (self, host)
 						if not GetUIStyleGamepad() then
 							return "hidden"
-						end	
+						end
 						if host.compare_mode then
 							self.ActionName = T(917456887182, "Stop Comparing")
 						else
@@ -92450,7 +95541,7 @@ PlaceObj('WeaponComponentVisual', {
 								if dlg then
 									dlg:SetMode("empty")
 									dlg:Close()
-								end	
+								end
 							end
 						end
 					end,
@@ -92458,7 +95549,7 @@ PlaceObj('WeaponComponentVisual', {
 						if host.window_state=="destroying" then 
 							return
 						end
-						if host.compare_mode then				
+						if host.compare_mode then
 							host:CloseCompare("up")
 							host.compare_mode_weaponslot = host.context.unit.current_weapon=="Handheld A" and 1 or 2
 							XInventoryItem.RolloverTemplate = "RolloverInventory"
@@ -92603,7 +95694,7 @@ PlaceObj('WeaponComponentVisual', {
 													end
 												end
 											end
-											
+
 											--self:CompareWeaponSetUI()
 										end,
 										'RespawnOnContext', false,
@@ -92624,7 +95715,7 @@ PlaceObj('WeaponComponentVisual', {
 													else
 														if IsKindOf(unit, "Unit") then
 															NetStartCombatAction("ChangeWeapon", unit, ap)
-														else	
+														else
 															NetSyncEvent("InvetoryAction_SwapWeapon",unit.session_id, ap) 
 														end
 														PlayFX("UnjamWeapon", "start")
@@ -92894,7 +95985,7 @@ PlaceObj('WeaponComponentVisual', {
 																	mouse_text = InventoryFormatAPMouseText(self.context, item.APCost, mouse_text)
 																end
 															end
-															
+
 															InventoryShowMouseText(true,mouse_text)								
 															return
 														end,
@@ -92985,12 +96076,12 @@ PlaceObj('WeaponComponentVisual', {
 																'OnPress', function (self, gamepad)
 																	if self.Toggled then
 																		return
-																	end	
+																	end
 																	local dlg = GetDialog(self)
 																	local action 
 																	if dlg.compare_mode then
 																		action = dlg:ActionById("Primary")
-																	else	
+																	else
 																		action = dlg:ActionById("CurrentWeapon1")
 																	end
 																	action:OnAction(dlg)
@@ -93055,12 +96146,12 @@ PlaceObj('WeaponComponentVisual', {
 																'OnPress', function (self, gamepad)
 																	if self.Toggled then
 																		return
-																	end	
+																	end
 																	local dlg = GetDialog(self)
 																	local action 
 																	if dlg.compare_mode then
 																		action = dlg:ActionById("Secondary")
-																	else	
+																	else
 																		action = dlg:ActionById("CurrentWeapon2")
 																	end
 																	action:OnAction(dlg)
@@ -93629,12 +96720,12 @@ PlaceObj('WeaponComponentVisual', {
 										--if not  InventoryIsCombatMode(context.unit) then
 											return context.container
 										end
-										
+
 										local dlg = GetDialog(parent)
 										local tab = dlg.selected_tab
 										if not tab or tab=="all" then
 											return context.container
-										end	
+										end
 										local sector_id = gv_SectorInventory.sector_id
 										gv_SectorInventory:Clear()
 										local preset = InventoryTabs[tab]
@@ -93658,7 +96749,7 @@ PlaceObj('WeaponComponentVisual', {
 													if gv_SatelliteView then	
 														if unit.Squad and gv_Squads[unit.Squad] and context.sector_id ~= gv_Squads[unit.Squad].CurrentSector then
 															return true
-														end	
+														end
 													end
 													return false
 											end,
@@ -93690,20 +96781,20 @@ PlaceObj('WeaponComponentVisual', {
 												'__context', function (parent, context, item, i, n) return item end,
 												'run_after', function (child, context, item, i, n, last)
 													child.container = context
-													
+
 													-- Make sure all containers we are operating on are open, syncing the items with the stash
 													if IsKindOf(context, "ItemContainer") then
 														local unit = GetInventoryUnit()
 														if not context:IsOpened() then
 															NetSyncEvent("OpenContainer", context, unit.session_id)
 														end
-														
+
 														-- Log interaction for any containers opened because they were close to the one being interacted with.
 														if i ~= 1 and IsKindOf(context, "Interactable") then
 															context:LogInteraction(unit, { id = "ProxyLoot" })
 														end
 													end
-													
+
 													local name = T(495002164195, "BAG")
 													local is_sector_stash = IsKindOf(context, "SectorStash")
 													if is_sector_stash then
@@ -93715,9 +96806,9 @@ PlaceObj('WeaponComponentVisual', {
 														name = context.spawner.DisplayName or T(495002164195, "BAG")
 													elseif context:HasMember("DisplayName") then
 														name = context.DisplayName
-													end	
+													end
 													child.idName:SetText(name)
-													
+
 													if not IsMerc(context) then
 														context:ForEachItem(function(item)
 															if not g_GossipItemsSeenByPlayer[item.id] and not g_GossipItemsTakenByPlayer[item.id] and not g_GossipItemsMoveFromPlayerToContainer[item.id] then
@@ -93820,7 +96911,7 @@ PlaceObj('WeaponComponentVisual', {
 													if gv_SatelliteView then	
 														if unit.Squad and gv_Squads[unit.Squad] and context.sector_id == gv_Squads[unit.Squad].CurrentSector then
 															return true
-														end	
+														end
 													end
 													return false
 											end,
@@ -93870,7 +96961,7 @@ PlaceObj('WeaponComponentVisual', {
 															dlg.idCenter:RespawnContent()
 															local selected = dlg.selected_items
 															dlg:DeselectMultiItems()
-															
+
 															ObjModified("inventory tabs")
 														end,
 														'RolloverBackground', RGBA(0, 0, 0, 0),
@@ -93916,7 +97007,7 @@ PlaceObj('WeaponComponentVisual', {
 													local vselect = select and select:GetVisible()
 													local sort =  self:ResolveId("idSort")
 													local vsort = sort and sort:GetVisible()			
-													
+
 													if vtake and not vselect then
 														take:SetHAlign("center")
 													end
@@ -93998,7 +97089,7 @@ PlaceObj('WeaponComponentVisual', {
 													if self.action then
 														self:SetText(self.action.ActionName)
 													end
-													local host = GetActionsHost(self.parent, true) 
+													local host = GetActionsHost(self.parent, true)
 													local hidden = host:TakeAllState()=="hidden"
 													self:SetVisible(not hidden)
 												end,
@@ -94040,7 +97131,7 @@ PlaceObj('WeaponComponentVisual', {
 													if self.action then
 														self:SetText(self.action.ActionName)
 													end
-													local host = GetActionsHost(self.parent, true) 
+													local host = GetActionsHost(self.parent, true)
 													local hidden = host:TakeAllState()=="hidden"
 													self:SetVisible(not hidden)
 												end,
@@ -94137,16 +97228,16 @@ PlaceObj('WeaponComponentVisual', {
 															wnd:OnSetSelected(true)			
 															wnd:OnSetRollover(true)
 															cont_slot = slot
-														end	
-													end		
-												else		
+														end
+													end
+												else
 													local wnd, itm  = cont_slot:FindItemWnd(item) 
 													host.selected_items[item] = wnd			
 													wnd:SetRollover(true)
 													wnd:OnSetSelected(true)
 													wnd:OnSetRollover(true)
 												end
-												
+
 											end, cont_slot)
 										end,
 									}),
@@ -94169,7 +97260,7 @@ PlaceObj('WeaponComponentVisual', {
 																	else
 																	 items[#items + 1] = item 
 																	ctn:RemoveItem(slot_name, item)
-																	end				
+																	end
 																end, items)
 											--SortItemsArray(itemsC)
 											--table.sortby_field(itemsC, "Condition")					
@@ -94178,7 +97269,7 @@ PlaceObj('WeaponComponentVisual', {
 											SortItemsArray(itemsC)
 											--AddItemsToInventory(ctn, items)
 											AddItemsToInventory(ctn, itemsC)
-											
+
 											InventoryUIRespawn()
 										end,
 									}),
@@ -94352,7 +97443,7 @@ PlaceObj('WeaponComponentVisual', {
 											if not context.container then
 												return "hidden"
 											end
-											
+
 											return  "enabled"
 										end,
 										'OnAction', function (self, host, source, ...)
@@ -94393,7 +97484,7 @@ PlaceObj('WeaponComponentVisual', {
 								-- The inventory has some custom scale active. In order to have the fake
 								-- comparison rollovers which are spawned inside this window scale like
 								-- the normal rollovers, we need to override the scale here.
-								
+
 								XWindow.SetOutsideScale(self, terminal.desktop.scale)
 							end,
 						}),
@@ -94401,14 +97492,14 @@ PlaceObj('WeaponComponentVisual', {
 							'name', "SetLayoutSpace(self, x, y, width, height)",
 							'func', function (self, x, y, width, height)
 								-- We want the margins to scale in "inventory scale"
-								
+
 								local dlg = self:ResolveId("node")
 								local dlgScale = dlg.scale
-								
+
 								local xMarg, yMarg = ScaleXY(dlgScale, 100, 110)
 								x = x + xMarg
 								y = y + yMarg
-								
+
 								XWindow.SetLayoutSpace(self, x, y, width, height)
 							end,
 						}),
@@ -94475,39 +97566,39 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self, ...)
 						self.spawned_popup = false
 						self.item_wnd = false
-						
+
 						if gv_SatelliteView then
 							SetCampaignSpeed(0, GetUICampaignPauseReason("Inventory"))
 						end
-						
+
 						local context = self:GetContext()
 						self.selected_unit = context.unit
 						self.selected_items = {}
 						self.selected_tab = "all"
-						
-						
+
+
 						self.slots = {}
 						self.compare_wnd = {}
 						self.compare_mode = false
 						self.compare_mode_weaponslot = context.unit.current_weapon=="Handheld A" and 1 or 2
-						
+
 						--self.idInventoryMouseText:SetVisible(false)
 						local retVal = XDialog.Open(self, ...)
-						
+
 						self.idPartyContainer:SelectSquad(gv_Squads[self.selected_unit.Squad])
 						local container_mode = context.container  and "loot" or "ammo"
 						if InventoryDisabled(context) then
 							container_mode = "ammo"
-						end	
+						end
 						if gv_SatelliteView and context.unit and (context.unit.Operation == "Arriving" or context.unit.Operation == "Traveling") then	
-							container_mode = "ammo"		
-						end	
-						
+							container_mode = "ammo"
+						end
+
 						--if not InventoryIsCombatMode() then
 						--self:OnSquadSelected(gv_Squads[self.selected_unit.Squad])
 						--container_mode = "loot"	
 						--end
-						
+
 						self:SetMode(container_mode)
 						local ctrl_right_area = self.idScrollArea
 						for _, wnd in ipairs(ctrl_right_area) do
@@ -94519,11 +97610,11 @@ PlaceObj('WeaponComponentVisual', {
 									wnd.idName:SetHightlighted(true)	
 									break
 								end
-							end	
-						end		
-						
-						
-						
+							end
+						end
+
+
+
 						self:CompareWeaponSetUI()
 						return retVal
 					end,
@@ -94545,7 +97636,7 @@ PlaceObj('WeaponComponentVisual', {
 						local splitdlg = GetDialog("SplitStackItem")
 						if splitdlg then
 							splitdlg:Close()
-						end	
+						end
 						self:CloseCompare()
 						self:OnEscape()
 					end,
@@ -94614,7 +97705,7 @@ PlaceObj('WeaponComponentVisual', {
 				PlaceObj('XTemplateFunc', {
 					'name', "OpenCompare(self, item_wnd, item)",
 					'func', function (self, item_wnd, item)
-						if next(self.compare_wnd) then 
+						if next(self.compare_wnd) then
 							return false
 						end
 						if not item_wnd or not item then
@@ -94632,8 +97723,8 @@ PlaceObj('WeaponComponentVisual', {
 							SetInventoryHighlights(item, false)					
 							self.compare_mode  = true
 							--HighlightEquipSlots(item, true)
-						end	
-										
+						end
+
 						local container = item_wnd and item_wnd.parent and item_wnd.parent.context
 						local no_compare = IsKindOfClasses(container, "SectorStash", "ItemDropContainer")
 						if no_compare then
@@ -94648,7 +97739,7 @@ PlaceObj('WeaponComponentVisual', {
 							list:SetVAlign("top")
 							list:SetLayoutMethod("HList")
 							list:SetLayoutVSpacing(10)
-							
+
 							local other = {}
 							local is_weapon = item:IsWeapon()
 							local is_grenade = IsKindOf(item, "Grenade")
@@ -94675,7 +97766,7 @@ PlaceObj('WeaponComponentVisual', {
 									end
 								end, self, item, list, other, is_weapon, is_grenade)
 							end
-							
+
 							local context = SubContext(item)
 							context.control = item_wnd		
 							context.other = other					
@@ -94694,7 +97785,7 @@ PlaceObj('WeaponComponentVisual', {
 							local rollover_item = XTemplateSpawn("RolloverInventoryCompare", list, context)
 							rollover_item:SetMargins(box(10,0,0,0))
 							--rollover_item:SetDock("right")
-							
+
 							list:Open()
 							XInventoryItem.RolloverTemplate = ""
 							return true
@@ -94730,7 +97821,7 @@ PlaceObj('WeaponComponentVisual', {
 							end
 							return
 						end
-						
+
 						if mode~="inventory" and dialog ~= self then
 							Msg("CloseInventorySubDialog", "inventory")
 							PlayFX("InventoryClose")
@@ -94742,7 +97833,7 @@ PlaceObj('WeaponComponentVisual', {
 				PlaceObj('XTemplateFunc', {
 					'name', "OnXButtonDown(self, button, controller_id)",
 					'func', function (self, button, controller_id)
-						
+
 						local res = XDialog.OnXButtonDown(self, button, controller_id)
 						if res=="break" then
 							return "break"
@@ -94756,16 +97847,16 @@ PlaceObj('WeaponComponentVisual', {
 									self:CloseCompare()
 									XInventoryItem.RolloverTemplate = "RolloverInventory"
 									self.compare_mode  = not self.compare_mode
-								else					
+								else
 									self.compare_mode  = not self.compare_mode
 									self:OpenCompare()
 								end
-								
+
 								self:ActionsUpdated()
 								return "break"
 							end
 						end
-						
+
 						-- also close compare mode with B
 						if button=="ButtonB" and self.compare_mode then
 							self:CloseCompare()
@@ -94774,7 +97865,7 @@ PlaceObj('WeaponComponentVisual', {
 							self:ActionsUpdated()
 							return "break"
 						end
-						
+
 						-- center on units backpack
 						if button=="RightThumbClick" then
 							local pos, slot
@@ -94790,7 +97881,7 @@ PlaceObj('WeaponComponentVisual', {
 							end
 							return "break"
 						end
-						
+
 						--LeftTrigger
 						if XInput.IsCtrlButtonPressed(controller_id, "LeftTrigger")  then
 							-- open modify weapon
@@ -94804,7 +97895,7 @@ PlaceObj('WeaponComponentVisual', {
 								local _, left, top = win:FindTile(pt)
 								owner = win.context
 								item = owner:GetItemInSlot(win.slot_name, false, left, top)
-							end					
+							end
 							if button=="ButtonA"  then						
 								local win = terminal.desktop:GetMouseTarget(pt)
 								while win and not IsKindOf(win, "XInventorySlot") do
@@ -94818,7 +97909,7 @@ PlaceObj('WeaponComponentVisual', {
 								if self and (not item or not self.selected_items[item]) then
 									self:DeselectMultiItems()		
 								end
-						
+
 								return "break"
 							end
 							if button == "DPadRight" or button == "Right" then
@@ -94858,7 +97949,7 @@ PlaceObj('WeaponComponentVisual', {
 										if witem.Caliber == caliber then
 											weapon = witem
 											return "break"
-										end	
+										end
 									end, ammo.Caliber)
 								elseif item:IsWeapon() then
 									weapon = item							
@@ -94879,9 +97970,9 @@ PlaceObj('WeaponComponentVisual', {
 								if weapon and ammo then
 									local context = self:ResolveId("node"):GetContext()
 									local container = context.context 
-								
+
 									local actionArgs = { target = ammo.class, pos = pos, item_id = weapon.id }
-						
+
 									local ap = CombatActions.Reload:GetAPCost(unit, actionArgs)
 									ap = InventoryIsCombatMode(unit) and ap or 0
 									assert(IsKindOfClasses(unit, "Unit", "UnitData"))
@@ -94890,15 +97981,15 @@ PlaceObj('WeaponComponentVisual', {
 									elseif IsKindOf(unit, "UnitData") then
 										NetSyncEvent("InvetoryAction_RealoadWeapon", unit.session_id,  ap , actionArgs, ammo.class)	
 									end
-						
-									
+
+
 									ObjModified(unit)
 									InventoryUpdate(unit)
 									--PlayFX("WeaponReload", "start", weapon.class, weapon.object_class)
 								end
-							end	
+							end
 						end
-						
+
 						-- exit
 						--[[				if button=="ButtonB" then					
 							if not self:OnEscape() then
@@ -94939,7 +98030,7 @@ PlaceObj('WeaponComponentVisual', {
 							end
 							if clone then 
 								ObjModified(clone)
-							end	
+							end
 							ObjModified(ctx_unit)
 							local prep_context = PrepareInventoryContext(ctx.unit, ctx.container)
 							ctx.unit = prep_context.unit
@@ -94949,7 +98040,7 @@ PlaceObj('WeaponComponentVisual', {
 							InventoryUIResetSquadBag()
 						--					InventoryUIResetSectorStash(sector_id)
 							InventoryUIRespawn()
-							
+
 							if IsKindOf(ctx_unit, "Unit") then
 								if ctx_unit:CanBeControlled() then
 									SelectObj(ctx_unit)
@@ -94966,15 +98057,15 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self)
 						if self.selected_tab ~= "all" then
 							return "hidden"
-						end	
+						end
 						local context = self:GetContext()
 						local container = context and context.container
 						if not container or InventoryIsCombatMode() then return "hidden" end
-						
+
 						if not InventoryIsValidTargetForUnit(container) then
 							return "hidden"
 						end
-						
+
 						local containers = InventoryGetLootContainers(container) or empty_table
 						local hasItem = false
 						for _, cont in ipairs(containers) do
@@ -94982,11 +98073,11 @@ PlaceObj('WeaponComponentVisual', {
 							if cont:GetItemInSlot(container_slot_name) then
 								hasItem = true 
 								break
-							end	
+							end
 						end
 						if not hasItem then return "hidden" end
 						if InventoryDisabled(context) then return "disabled" end
-						
+
 						--check for free space
 						local unit = context.unit
 						if not unit then return end
@@ -95005,7 +98096,7 @@ PlaceObj('WeaponComponentVisual', {
 							local result = container:ForEachItemInSlot(container_slot_name, false, function(item, slot_name, src_left, src_top, units)
 								if IsKindOf(item, "SquadBagItem") then
 									return "break"
-								end	
+								end
 								local is_stack = IsKindOf(item, "InventoryStack")
 								for _, unit in ipairs(units) do
 									local pos, reason = unit:CanAddItem("Inventory",item) 
@@ -95019,9 +98110,9 @@ PlaceObj('WeaponComponentVisual', {
 										end)
 										if res == "break" then
 											return "break"
-										end	
+										end
 									end
-								end		
+								end
 							end, units)
 							if result == "break" then
 								free_space = true
@@ -95055,7 +98146,7 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self)
 						local dlg = self
 						local tab_filter = self.Mode=="loot" and self.selected_tab
-						
+
 						local context = dlg:GetContext()
 						local unit = context.unit
 						if not unit then return end
@@ -95069,7 +98160,7 @@ PlaceObj('WeaponComponentVisual', {
 								table.insert_unique(units, data)
 							end
 						end
-						
+
 						InventoryTakeAll(units, containers)
 					end,
 				}),
@@ -95078,7 +98169,7 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self, mode)
 						local dlg = self
 						local win, button 
-						if InventoryDragItem then												
+						if InventoryDragItem then
 							local bag = GetSquadBagInventory(dlg.context.unit.Squad)
 							local container_slot_name = GetContainerInventorySlotName(dlg.context.container)
 							local slot_ctrl = mode=="ammo" and dlg:GetSlotByName(InventoryStartDragSlotName or container_slot_name, dlg.context.container) or dlg:GetSlotByName(InventoryStartDragSlotName or "Inventory", bag)												
@@ -95184,7 +98275,7 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self)
 						local unit = self.selected_unit
 						if InventoryIsCombatMode() then
-							local action = CombatActions.ChangeWeapon		
+							local action = CombatActions.ChangeWeapon
 							local state = action:GetUIState({unit}) 
 							local ap= action:GetAPCost(unit)
 							local has_ap = unit:UIHasAP(ap)
@@ -95194,7 +98285,7 @@ PlaceObj('WeaponComponentVisual', {
 							else
 								if IsKindOf(unit, "Unit") then
 									NetStartCombatAction("ChangeWeapon", unit, ap)
-								else	
+								else
 									NetSyncEvent("InvetoryAction_SwapWeapon",unit.session_id, ap) 
 								end
 								PlayFX("UnjamWeapon", "start")
@@ -95225,7 +98316,7 @@ PlaceObj('WeaponComponentVisual', {
 							local idx = table.find(squad.units,context.unit.session_id)
 							idx = idx+1
 							if idx>#squad.units then idx=1 end
-							context.unit = gv_UnitData[squad.units[idx]] 	
+							context.unit = gv_UnitData[squad.units[idx]]
 						else
 							GetInGameInterfaceModeDlg():NextUnit()
 							context.unit = SelectedObj
@@ -95246,7 +98337,7 @@ PlaceObj('WeaponComponentVisual', {
 					'ActionBindable', true,
 					'OnAction', function (self, host, source, ...)
 						local context = host:GetContext()
-						host:CloseCompare()				
+						host:CloseCompare()
 						if InventoryIsCombatMode() then
 							g_Combat:PrevUnit()
 							context.unit = SelectedObj
@@ -95255,7 +98346,7 @@ PlaceObj('WeaponComponentVisual', {
 							local idx = table.find(squad.units,context.unit.session_id)
 							idx = idx-1
 							if idx<1 then idx=1 end
-							context.unit = gv_UnitData[squad.units[idx]] 
+							context.unit = gv_UnitData[squad.units[idx]]
 						else
 							GetInGameInterfaceModeDlg():NextUnit(nil, nil, nil , true)
 							context.unit = SelectedObj
@@ -95346,7 +98437,7 @@ PlaceObj('WeaponComponentVisual', {
 						if host.compare_mode_weaponslot and host.compare_mode_weaponslot~=2 then
 							if host:SwapWeaponSet() then
 								host.compare_mode_weaponslot = 2		
-								host:CompareWeaponSetUI()	
+								host:CompareWeaponSetUI()
 							end
 						end
 					end,
@@ -95395,7 +98486,7 @@ PlaceObj('WeaponComponentVisual', {
 							host.compare_mode_weaponslot = 2
 							host:CloseCompare()
 							host:OpenCompare()
-							host:CompareWeaponSetUI()	
+							host:CompareWeaponSetUI()
 						end
 					end,
 					'IgnoreRepeated', true,
@@ -95463,7 +98554,7 @@ PlaceObj('WeaponComponentVisual', {
 						if host.window_state=="destroying" then 
 							return
 						end
-						if host.compare_mode then				
+						if host.compare_mode then
 							host:CloseCompare("up")
 							host.compare_mode_weaponslot = host.context.unit.current_weapon=="Handheld A" and 1 or 2
 							XInventoryItem.RolloverTemplate = "RolloverInventory"
@@ -95485,7 +98576,7 @@ PlaceObj('WeaponComponentVisual', {
 					'ActionState', function (self, host)
 						if not GetUIStyleGamepad() then
 							return "hidden"
-						end	
+						end
 						if host.compare_mode then
 							self.ActionName = T(917456887182, "Stop Comparing")
 						else
@@ -95509,7 +98600,7 @@ PlaceObj('WeaponComponentVisual', {
 								if dlg then
 									dlg:SetMode("empty")
 									dlg:Close()
-								end	
+								end
 							end
 						end
 					end,
@@ -95517,7 +98608,7 @@ PlaceObj('WeaponComponentVisual', {
 						if host.window_state=="destroying" then 
 							return
 						end
-						if host.compare_mode then				
+						if host.compare_mode then
 							host:CloseCompare("up")
 							host.compare_mode_weaponslot = host.context.unit.current_weapon=="Handheld A" and 1 or 2
 							XInventoryItem.RolloverTemplate = "RolloverInventory"
@@ -95766,7 +98857,7 @@ PlaceObj('WeaponComponentVisual', {
 																	mouse_text = InventoryFormatAPMouseText(self.context, item.APCost, mouse_text)
 																end
 															end
-															
+
 															InventoryShowMouseText(true,mouse_text)								
 															return
 														end,
@@ -95862,12 +98953,12 @@ PlaceObj('WeaponComponentVisual', {
 																'OnPress', function (self, gamepad)
 																	if self.Toggled then
 																		return
-																	end	
+																	end
 																	local dlg = GetDialog(self)
 																	local action 
 																	if dlg.compare_mode then
 																		action = dlg:ActionById("Primary")
-																	else	
+																	else
 																		action = dlg:ActionById("CurrentWeapon1")
 																	end
 																	action:OnAction(dlg)
@@ -95932,12 +99023,12 @@ PlaceObj('WeaponComponentVisual', {
 																'OnPress', function (self, gamepad)
 																	if self.Toggled then
 																		return
-																	end	
+																	end
 																	local dlg = GetDialog(self)
 																	local action 
 																	if dlg.compare_mode then
 																		action = dlg:ActionById("Secondary")
-																	else	
+																	else
 																		action = dlg:ActionById("CurrentWeapon2")
 																	end
 																	action:OnAction(dlg)
@@ -96533,12 +99624,12 @@ PlaceObj('WeaponComponentVisual', {
 										--if not  InventoryIsCombatMode(context.unit) then
 											return context.container
 										end
-										
+
 										local dlg = GetDialog(parent)
 										local tab = dlg.selected_tab
 										if not tab or tab=="all" then
 											return context.container
-										end	
+										end
 										local sector_id = gv_SectorInventory.sector_id
 										gv_SectorInventory:Clear()
 										local preset = InventoryTabs[tab]
@@ -96562,7 +99653,7 @@ PlaceObj('WeaponComponentVisual', {
 													if gv_SatelliteView then	
 														if unit.Squad and gv_Squads[unit.Squad] and context.sector_id ~= gv_Squads[unit.Squad].CurrentSector then
 															return true
-														end	
+														end
 													end
 													return false
 											end,
@@ -96594,20 +99685,20 @@ PlaceObj('WeaponComponentVisual', {
 												'__context', function (parent, context, item, i, n) return item end,
 												'run_after', function (child, context, item, i, n, last)
 													child.container = context
-													
+
 													-- Make sure all containers we are operating on are open, syncing the items with the stash
 													if IsKindOf(context, "ItemContainer") then
 														local unit = GetInventoryUnit()
 														if not context:IsOpened() then
 															NetSyncEvent("OpenContainer", context, unit.session_id)
 														end
-														
+
 														-- Log interaction for any containers opened because they were close to the one being interacted with.
 														if i ~= 1 and IsKindOf(context, "Interactable") then
 															context:LogInteraction(unit, { id = "ProxyLoot" })
 														end
 													end
-													
+
 													local name = T(495002164195, "BAG")
 													local is_sector_stash = IsKindOf(context, "SectorStash")
 													if is_sector_stash then
@@ -96619,9 +99710,9 @@ PlaceObj('WeaponComponentVisual', {
 														name = context.spawner.DisplayName or T(495002164195, "BAG")
 													elseif context:HasMember("DisplayName") then
 														name = context.DisplayName
-													end	
+													end
 													child.idName:SetText(name)
-													
+
 													if not IsMerc(context) then
 														context:ForEachItem(function(item)
 															if not g_GossipItemsSeenByPlayer[item.id] and not g_GossipItemsTakenByPlayer[item.id] and not g_GossipItemsMoveFromPlayerToContainer[item.id] then
@@ -96724,7 +99815,7 @@ PlaceObj('WeaponComponentVisual', {
 													if gv_SatelliteView then	
 														if unit.Squad and gv_Squads[unit.Squad] and context.sector_id == gv_Squads[unit.Squad].CurrentSector then
 															return true
-														end	
+														end
 													end
 													return false
 											end,
@@ -96774,7 +99865,7 @@ PlaceObj('WeaponComponentVisual', {
 															dlg.idCenter:RespawnContent()
 															local selected = dlg.selected_items
 															dlg:DeselectMultiItems()
-															
+
 															ObjModified("inventory tabs")
 														end,
 														'RolloverBackground', RGBA(0, 0, 0, 0),
@@ -96820,7 +99911,7 @@ PlaceObj('WeaponComponentVisual', {
 													local vselect = select and select:GetVisible()
 													local sort =  self:ResolveId("idSort")
 													local vsort = sort and sort:GetVisible()			
-													
+
 													if vtake and not vselect then
 														take:SetHAlign("center")
 													end
@@ -96902,7 +99993,7 @@ PlaceObj('WeaponComponentVisual', {
 													if self.action then
 														self:SetText(self.action.ActionName)
 													end
-													local host = GetActionsHost(self.parent, true) 
+													local host = GetActionsHost(self.parent, true)
 													local hidden = host:TakeAllState()=="hidden"
 													self:SetVisible(not hidden)
 												end,
@@ -96944,7 +100035,7 @@ PlaceObj('WeaponComponentVisual', {
 													if self.action then
 														self:SetText(self.action.ActionName)
 													end
-													local host = GetActionsHost(self.parent, true) 
+													local host = GetActionsHost(self.parent, true)
 													local hidden = host:TakeAllState()=="hidden"
 													self:SetVisible(not hidden)
 												end,
@@ -97041,16 +100132,16 @@ PlaceObj('WeaponComponentVisual', {
 															wnd:OnSetSelected(true)			
 															wnd:OnSetRollover(true)
 															cont_slot = slot
-														end	
-													end		
-												else		
+														end
+													end
+												else
 													local wnd, itm  = cont_slot:FindItemWnd(item) 
 													host.selected_items[item] = wnd			
 													wnd:SetRollover(true)
 													wnd:OnSetSelected(true)
 													wnd:OnSetRollover(true)
 												end
-												
+
 											end, cont_slot)
 										end,
 									}),
@@ -97073,7 +100164,7 @@ PlaceObj('WeaponComponentVisual', {
 																	else
 																	 items[#items + 1] = item 
 																	ctn:RemoveItem(slot_name, item)
-																	end				
+																	end
 																end, items)
 											--SortItemsArray(itemsC)
 											--table.sortby_field(itemsC, "Condition")					
@@ -97082,7 +100173,7 @@ PlaceObj('WeaponComponentVisual', {
 											SortItemsArray(itemsC)
 											--AddItemsToInventory(ctn, items)
 											AddItemsToInventory(ctn, itemsC)
-											
+
 											InventoryUIRespawn()
 										end,
 									}),
@@ -97256,7 +100347,7 @@ PlaceObj('WeaponComponentVisual', {
 											if not context.container then
 												return "hidden"
 											end
-											
+
 											return  "enabled"
 										end,
 										'OnAction', function (self, host, source, ...)
@@ -97297,7 +100388,7 @@ PlaceObj('WeaponComponentVisual', {
 								-- The inventory has some custom scale active. In order to have the fake
 								-- comparison rollovers which are spawned inside this window scale like
 								-- the normal rollovers, we need to override the scale here.
-								
+
 								XWindow.SetOutsideScale(self, terminal.desktop.scale)
 							end,
 						}),
@@ -97305,14 +100396,14 @@ PlaceObj('WeaponComponentVisual', {
 							'name', "SetLayoutSpace(self, x, y, width, height)",
 							'func', function (self, x, y, width, height)
 								-- We want the margins to scale in "inventory scale"
-								
+
 								local dlg = self:ResolveId("node")
 								local dlgScale = dlg.scale
-								
+
 								local xMarg, yMarg = ScaleXY(dlgScale, 100, 110)
 								x = x + xMarg
 								y = y + yMarg
-								
+
 								XWindow.SetLayoutSpace(self, x, y, width, height)
 							end,
 						}),
@@ -97379,39 +100470,39 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self, ...)
 						self.spawned_popup = false
 						self.item_wnd = false
-						
+
 						if gv_SatelliteView then
 							SetCampaignSpeed(0, GetUICampaignPauseReason("Inventory"))
 						end
-						
+
 						local context = self:GetContext()
 						self.selected_unit = context.unit
 						self.selected_items = {}
 						self.selected_tab = "all"
-						
-						
+
+
 						self.slots = {}
 						self.compare_wnd = {}
 						self.compare_mode = false
 						self.compare_mode_weaponslot = context.unit.current_weapon=="Handheld A" and 1 or 2
-						
+
 						--self.idInventoryMouseText:SetVisible(false)
 						local retVal = XDialog.Open(self, ...)
-						
+
 						self.idPartyContainer:SelectSquad(gv_Squads[self.selected_unit.Squad])
 						local container_mode = context.container  and "loot" or "ammo"
 						if InventoryDisabled(context) then
 							container_mode = "ammo"
-						end	
+						end
 						if gv_SatelliteView and context.unit and (context.unit.Operation == "Arriving" or context.unit.Operation == "Traveling") then	
-							container_mode = "ammo"		
-						end	
-						
+							container_mode = "ammo"
+						end
+
 						--if not InventoryIsCombatMode() then
 						--self:OnSquadSelected(gv_Squads[self.selected_unit.Squad])
 						--container_mode = "loot"	
 						--end
-						
+
 						self:SetMode(container_mode)
 						local ctrl_right_area = self.idScrollArea
 						for _, wnd in ipairs(ctrl_right_area) do
@@ -97423,11 +100514,11 @@ PlaceObj('WeaponComponentVisual', {
 									wnd.idName:SetHightlighted(true)	
 									break
 								end
-							end	
-						end		
-						
-						
-						
+							end
+						end
+
+
+
 						self:CompareWeaponSetUI()
 						return retVal
 					end,
@@ -97449,7 +100540,7 @@ PlaceObj('WeaponComponentVisual', {
 						local splitdlg = GetDialog("SplitStackItem")
 						if splitdlg then
 							splitdlg:Close()
-						end	
+						end
 						self:CloseCompare()
 						self:OnEscape()
 					end,
@@ -97518,7 +100609,7 @@ PlaceObj('WeaponComponentVisual', {
 				PlaceObj('XTemplateFunc', {
 					'name', "OpenCompare(self, item_wnd, item)",
 					'func', function (self, item_wnd, item)
-						if next(self.compare_wnd) then 
+						if next(self.compare_wnd) then
 							return false
 						end
 						if not item_wnd or not item then
@@ -97536,8 +100627,8 @@ PlaceObj('WeaponComponentVisual', {
 							SetInventoryHighlights(item, false)					
 							self.compare_mode  = true
 							--HighlightEquipSlots(item, true)
-						end	
-										
+						end
+
 						local container = item_wnd and item_wnd.parent and item_wnd.parent.context
 						local no_compare = IsKindOfClasses(container, "SectorStash", "ItemDropContainer")
 						if no_compare then
@@ -97552,7 +100643,7 @@ PlaceObj('WeaponComponentVisual', {
 							list:SetVAlign("top")
 							list:SetLayoutMethod("HList")
 							list:SetLayoutVSpacing(10)
-							
+
 							local other = {}
 							local is_weapon = item:IsWeapon()
 							local is_grenade = IsKindOf(item, "Grenade")
@@ -97579,7 +100670,7 @@ PlaceObj('WeaponComponentVisual', {
 									end
 								end, self, item, list, other, is_weapon, is_grenade)
 							end
-							
+
 							local context = SubContext(item)
 							context.control = item_wnd		
 							context.other = other					
@@ -97598,7 +100689,7 @@ PlaceObj('WeaponComponentVisual', {
 							local rollover_item = XTemplateSpawn("RolloverInventoryCompare", list, context)
 							rollover_item:SetMargins(box(10,0,0,0))
 							--rollover_item:SetDock("right")
-							
+
 							list:Open()
 							XInventoryItem.RolloverTemplate = ""
 							return true
@@ -97634,7 +100725,7 @@ PlaceObj('WeaponComponentVisual', {
 							end
 							return
 						end
-						
+
 						if mode~="inventory" and dialog ~= self then
 							Msg("CloseInventorySubDialog", "inventory")
 							PlayFX("InventoryClose")
@@ -97646,7 +100737,7 @@ PlaceObj('WeaponComponentVisual', {
 				PlaceObj('XTemplateFunc', {
 					'name', "OnXButtonDown(self, button, controller_id)",
 					'func', function (self, button, controller_id)
-						
+
 						local res = XDialog.OnXButtonDown(self, button, controller_id)
 						if res=="break" then
 							return "break"
@@ -97660,16 +100751,16 @@ PlaceObj('WeaponComponentVisual', {
 									self:CloseCompare()
 									XInventoryItem.RolloverTemplate = "RolloverInventory"
 									self.compare_mode  = not self.compare_mode
-								else					
+								else
 									self.compare_mode  = not self.compare_mode
 									self:OpenCompare()
 								end
-								
+
 								self:ActionsUpdated()
 								return "break"
 							end
 						end
-						
+
 						-- also close compare mode with B
 						if button=="ButtonB" and self.compare_mode then
 							self:CloseCompare()
@@ -97678,7 +100769,7 @@ PlaceObj('WeaponComponentVisual', {
 							self:ActionsUpdated()
 							return "break"
 						end
-						
+
 						-- center on units backpack
 						if button=="RightThumbClick" then
 							local pos, slot
@@ -97694,7 +100785,7 @@ PlaceObj('WeaponComponentVisual', {
 							end
 							return "break"
 						end
-						
+
 						--LeftTrigger
 						if XInput.IsCtrlButtonPressed(controller_id, "LeftTrigger")  then
 							-- open modify weapon
@@ -97708,7 +100799,7 @@ PlaceObj('WeaponComponentVisual', {
 								local _, left, top = win:FindTile(pt)
 								owner = win.context
 								item = owner:GetItemInSlot(win.slot_name, false, left, top)
-							end					
+							end
 							if button=="ButtonA"  then						
 								local win = terminal.desktop:GetMouseTarget(pt)
 								while win and not IsKindOf(win, "XInventorySlot") do
@@ -97722,7 +100813,7 @@ PlaceObj('WeaponComponentVisual', {
 								if self and (not item or not self.selected_items[item]) then
 									self:DeselectMultiItems()		
 								end
-						
+
 								return "break"
 							end
 							if button == "DPadRight" or button == "Right" then
@@ -97762,7 +100853,7 @@ PlaceObj('WeaponComponentVisual', {
 										if witem.Caliber == caliber then
 											weapon = witem
 											return "break"
-										end	
+										end
 									end, ammo.Caliber)
 								elseif item:IsWeapon() then
 									weapon = item							
@@ -97783,9 +100874,9 @@ PlaceObj('WeaponComponentVisual', {
 								if weapon and ammo then
 									local context = self:ResolveId("node"):GetContext()
 									local container = context.context 
-								
+
 									local actionArgs = { target = ammo.class, pos = pos, item_id = weapon.id }
-						
+
 									local ap = CombatActions.Reload:GetAPCost(unit, actionArgs)
 									ap = InventoryIsCombatMode(unit) and ap or 0
 									assert(IsKindOfClasses(unit, "Unit", "UnitData"))
@@ -97794,15 +100885,15 @@ PlaceObj('WeaponComponentVisual', {
 									elseif IsKindOf(unit, "UnitData") then
 										NetSyncEvent("InvetoryAction_RealoadWeapon", unit.session_id,  ap , actionArgs, ammo.class)	
 									end
-						
-									
+
+
 									ObjModified(unit)
 									InventoryUpdate(unit)
 									--PlayFX("WeaponReload", "start", weapon.class, weapon.object_class)
 								end
-							end	
+							end
 						end
-						
+
 						-- exit
 						--[[				if button=="ButtonB" then					
 							if not self:OnEscape() then
@@ -97843,7 +100934,7 @@ PlaceObj('WeaponComponentVisual', {
 							end
 							if clone then 
 								ObjModified(clone)
-							end	
+							end
 							ObjModified(ctx_unit)
 							local prep_context = PrepareInventoryContext(ctx.unit, ctx.container)
 							ctx.unit = prep_context.unit
@@ -97853,7 +100944,7 @@ PlaceObj('WeaponComponentVisual', {
 							InventoryUIResetSquadBag()
 						--					InventoryUIResetSectorStash(sector_id)
 							InventoryUIRespawn()
-							
+
 							if IsKindOf(ctx_unit, "Unit") then
 								if ctx_unit:CanBeControlled() then
 									SelectObj(ctx_unit)
@@ -97870,15 +100961,15 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self)
 						if self.selected_tab ~= "all" then
 							return "hidden"
-						end	
+						end
 						local context = self:GetContext()
 						local container = context and context.container
 						if not container or InventoryIsCombatMode() then return "hidden" end
-						
+
 						if not InventoryIsValidTargetForUnit(container) then
 							return "hidden"
 						end
-						
+
 						local containers = InventoryGetLootContainers(container) or empty_table
 						local hasItem = false
 						for _, cont in ipairs(containers) do
@@ -97886,11 +100977,11 @@ PlaceObj('WeaponComponentVisual', {
 							if cont:GetItemInSlot(container_slot_name) then
 								hasItem = true 
 								break
-							end	
+							end
 						end
 						if not hasItem then return "hidden" end
 						if InventoryDisabled(context) then return "disabled" end
-						
+
 						--check for free space
 						local unit = context.unit
 						if not unit then return end
@@ -97909,7 +101000,7 @@ PlaceObj('WeaponComponentVisual', {
 							local result = container:ForEachItemInSlot(container_slot_name, false, function(item, slot_name, src_left, src_top, units)
 								if IsKindOf(item, "SquadBagItem") then
 									return "break"
-								end	
+								end
 								local is_stack = IsKindOf(item, "InventoryStack")
 								for _, unit in ipairs(units) do
 									local pos, reason = unit:CanAddItem("Inventory",item) 
@@ -97923,9 +101014,9 @@ PlaceObj('WeaponComponentVisual', {
 										end)
 										if res == "break" then
 											return "break"
-										end	
+										end
 									end
-								end		
+								end
 							end, units)
 							if result == "break" then
 								free_space = true
@@ -97959,7 +101050,7 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self)
 						local dlg = self
 						local tab_filter = self.Mode=="loot" and self.selected_tab
-						
+
 						local context = dlg:GetContext()
 						local unit = context.unit
 						if not unit then return end
@@ -97973,7 +101064,7 @@ PlaceObj('WeaponComponentVisual', {
 								table.insert_unique(units, data)
 							end
 						end
-						
+
 						InventoryTakeAll(units, containers)
 					end,
 				}),
@@ -97982,7 +101073,7 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self, mode)
 						local dlg = self
 						local win, button 
-						if InventoryDragItem then												
+						if InventoryDragItem then
 							local bag = GetSquadBagInventory(dlg.context.unit.Squad)
 							local container_slot_name = GetContainerInventorySlotName(dlg.context.container)
 							local slot_ctrl = mode=="ammo" and dlg:GetSlotByName(InventoryStartDragSlotName or container_slot_name, dlg.context.container) or dlg:GetSlotByName(InventoryStartDragSlotName or "Inventory", bag)												
@@ -98088,7 +101179,7 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self)
 						local unit = self.selected_unit
 						if InventoryIsCombatMode() then
-							local action = CombatActions.ChangeWeapon		
+							local action = CombatActions.ChangeWeapon
 							local state = action:GetUIState({unit}) 
 							local ap= action:GetAPCost(unit)
 							local has_ap = unit:UIHasAP(ap)
@@ -98098,7 +101189,7 @@ PlaceObj('WeaponComponentVisual', {
 							else
 								if IsKindOf(unit, "Unit") then
 									NetStartCombatAction("ChangeWeapon", unit, ap)
-								else	
+								else
 									NetSyncEvent("InvetoryAction_SwapWeapon",unit.session_id, ap) 
 								end
 								PlayFX("UnjamWeapon", "start")
@@ -98129,7 +101220,7 @@ PlaceObj('WeaponComponentVisual', {
 							local idx = table.find(squad.units,context.unit.session_id)
 							idx = idx+1
 							if idx>#squad.units then idx=1 end
-							context.unit = gv_UnitData[squad.units[idx]] 	
+							context.unit = gv_UnitData[squad.units[idx]]
 						else
 							GetInGameInterfaceModeDlg():NextUnit()
 							context.unit = SelectedObj
@@ -98150,7 +101241,7 @@ PlaceObj('WeaponComponentVisual', {
 					'ActionBindable', true,
 					'OnAction', function (self, host, source, ...)
 						local context = host:GetContext()
-						host:CloseCompare()				
+						host:CloseCompare()
 						if InventoryIsCombatMode() then
 							g_Combat:PrevUnit()
 							context.unit = SelectedObj
@@ -98159,7 +101250,7 @@ PlaceObj('WeaponComponentVisual', {
 							local idx = table.find(squad.units,context.unit.session_id)
 							idx = idx-1
 							if idx<1 then idx=1 end
-							context.unit = gv_UnitData[squad.units[idx]] 
+							context.unit = gv_UnitData[squad.units[idx]]
 						else
 							GetInGameInterfaceModeDlg():NextUnit(nil, nil, nil , true)
 							context.unit = SelectedObj
@@ -98250,7 +101341,7 @@ PlaceObj('WeaponComponentVisual', {
 						if host.compare_mode_weaponslot and host.compare_mode_weaponslot~=2 then
 							if host:SwapWeaponSet() then
 								host.compare_mode_weaponslot = 2		
-								host:CompareWeaponSetUI()	
+								host:CompareWeaponSetUI()
 							end
 						end
 					end,
@@ -98299,7 +101390,7 @@ PlaceObj('WeaponComponentVisual', {
 							host.compare_mode_weaponslot = 2
 							host:CloseCompare()
 							host:OpenCompare()
-							host:CompareWeaponSetUI()	
+							host:CompareWeaponSetUI()
 						end
 					end,
 					'IgnoreRepeated', true,
@@ -98367,7 +101458,7 @@ PlaceObj('WeaponComponentVisual', {
 						if host.window_state=="destroying" then 
 							return
 						end
-						if host.compare_mode then				
+						if host.compare_mode then
 							host:CloseCompare("up")
 							host.compare_mode_weaponslot = host.context.unit.current_weapon=="Handheld A" and 1 or 2
 							XInventoryItem.RolloverTemplate = "RolloverInventory"
@@ -98389,7 +101480,7 @@ PlaceObj('WeaponComponentVisual', {
 					'ActionState', function (self, host)
 						if not GetUIStyleGamepad() then
 							return "hidden"
-						end	
+						end
 						if host.compare_mode then
 							self.ActionName = T(917456887182, "Stop Comparing")
 						else
@@ -98413,7 +101504,7 @@ PlaceObj('WeaponComponentVisual', {
 								if dlg then
 									dlg:SetMode("empty")
 									dlg:Close()
-								end	
+								end
 							end
 						end
 					end,
@@ -98421,7 +101512,7 @@ PlaceObj('WeaponComponentVisual', {
 						if host.window_state=="destroying" then 
 							return
 						end
-						if host.compare_mode then				
+						if host.compare_mode then
 							host:CloseCompare("up")
 							host.compare_mode_weaponslot = host.context.unit.current_weapon=="Handheld A" and 1 or 2
 							XInventoryItem.RolloverTemplate = "RolloverInventory"
@@ -98671,7 +101762,7 @@ PlaceObj('WeaponComponentVisual', {
 																	mouse_text = InventoryFormatAPMouseText(self.context, item.APCost, mouse_text)
 																end
 															end
-															
+
 															InventoryShowMouseText(true,mouse_text)								
 															return
 														end,
@@ -98767,12 +101858,12 @@ PlaceObj('WeaponComponentVisual', {
 																'OnPress', function (self, gamepad)
 																	if self.Toggled then
 																		return
-																	end	
+																	end
 																	local dlg = GetDialog(self)
 																	local action 
 																	if dlg.compare_mode then
 																		action = dlg:ActionById("Primary")
-																	else	
+																	else
 																		action = dlg:ActionById("CurrentWeapon1")
 																	end
 																	action:OnAction(dlg)
@@ -98837,12 +101928,12 @@ PlaceObj('WeaponComponentVisual', {
 																'OnPress', function (self, gamepad)
 																	if self.Toggled then
 																		return
-																	end	
+																	end
 																	local dlg = GetDialog(self)
 																	local action 
 																	if dlg.compare_mode then
 																		action = dlg:ActionById("Secondary")
-																	else	
+																	else
 																		action = dlg:ActionById("CurrentWeapon2")
 																	end
 																	action:OnAction(dlg)
@@ -98904,9 +101995,9 @@ PlaceObj('WeaponComponentVisual', {
 																		item_wnd:OnContextUpdate(item)
 																	end
 																end
-																
-																
-																
+
+
+
 																--if Torso.CanHoldPlate then canholdplate = true end
 															end,
 															'slot_name', "Head",
@@ -98940,7 +102031,7 @@ PlaceObj('WeaponComponentVisual', {
 																		item_wnd:OnContextUpdate(item)
 																	end
 																end
-																
+
 																local head = context and context.GetItemInSlot and context:GetItemInSlot("Head")
 																if head and head.BlockFaceSlot then
 																	local headgear = context:GetItemInSlot("HeadGear")
@@ -98949,7 +102040,7 @@ PlaceObj('WeaponComponentVisual', {
 																		context:AddItem("Inventory", headgear)
 																	end
 																end
-																
+
 																--if Torso.CanHoldPlate then canholdplate = true end
 															end,
 															'slot_name', "HeadGear",
@@ -99012,8 +102103,8 @@ PlaceObj('WeaponComponentVisual', {
 																		item_wnd:OnContextUpdate(item)
 																	end
 																end
-																
-																
+
+
 																local torso = context and context.GetItemInSlot and context:GetItemInSlot("Torso")
 																local armorplate = context and context.GetItemInSlot and context:GetItemInSlot("ArmorPlate")
 																if armorplate and (not torso or not torso.CanHoldPlate) then
@@ -99502,12 +102593,12 @@ PlaceObj('WeaponComponentVisual', {
 										--if not  InventoryIsCombatMode(context.unit) then
 											return context.container
 										end
-										
+
 										local dlg = GetDialog(parent)
 										local tab = dlg.selected_tab
 										if not tab or tab=="all" then
 											return context.container
-										end	
+										end
 										local sector_id = gv_SectorInventory.sector_id
 										gv_SectorInventory:Clear()
 										local preset = InventoryTabs[tab]
@@ -99531,7 +102622,7 @@ PlaceObj('WeaponComponentVisual', {
 													if gv_SatelliteView then	
 														if unit.Squad and gv_Squads[unit.Squad] and context.sector_id ~= gv_Squads[unit.Squad].CurrentSector then
 															return true
-														end	
+														end
 													end
 													return false
 											end,
@@ -99563,20 +102654,20 @@ PlaceObj('WeaponComponentVisual', {
 												'__context', function (parent, context, item, i, n) return item end,
 												'run_after', function (child, context, item, i, n, last)
 													child.container = context
-													
+
 													-- Make sure all containers we are operating on are open, syncing the items with the stash
 													if IsKindOf(context, "ItemContainer") then
 														local unit = GetInventoryUnit()
 														if not context:IsOpened() then
 															NetSyncEvent("OpenContainer", context, unit.session_id)
 														end
-														
+
 														-- Log interaction for any containers opened because they were close to the one being interacted with.
 														if i ~= 1 and IsKindOf(context, "Interactable") then
 															context:LogInteraction(unit, { id = "ProxyLoot" })
 														end
 													end
-													
+
 													local name = T(495002164195, "BAG")
 													local is_sector_stash = IsKindOf(context, "SectorStash")
 													if is_sector_stash then
@@ -99588,9 +102679,9 @@ PlaceObj('WeaponComponentVisual', {
 														name = context.spawner.DisplayName or T(495002164195, "BAG")
 													elseif context:HasMember("DisplayName") then
 														name = context.DisplayName
-													end	
+													end
 													child.idName:SetText(name)
-													
+
 													if not IsMerc(context) then
 														context:ForEachItem(function(item)
 															if not g_GossipItemsSeenByPlayer[item.id] and not g_GossipItemsTakenByPlayer[item.id] and not g_GossipItemsMoveFromPlayerToContainer[item.id] then
@@ -99693,7 +102784,7 @@ PlaceObj('WeaponComponentVisual', {
 													if gv_SatelliteView then	
 														if unit.Squad and gv_Squads[unit.Squad] and context.sector_id == gv_Squads[unit.Squad].CurrentSector then
 															return true
-														end	
+														end
 													end
 													return false
 											end,
@@ -99743,7 +102834,7 @@ PlaceObj('WeaponComponentVisual', {
 															dlg.idCenter:RespawnContent()
 															local selected = dlg.selected_items
 															dlg:DeselectMultiItems()
-															
+
 															ObjModified("inventory tabs")
 														end,
 														'RolloverBackground', RGBA(0, 0, 0, 0),
@@ -99789,7 +102880,7 @@ PlaceObj('WeaponComponentVisual', {
 													local vselect = select and select:GetVisible()
 													local sort =  self:ResolveId("idSort")
 													local vsort = sort and sort:GetVisible()			
-													
+
 													if vtake and not vselect then
 														take:SetHAlign("center")
 													end
@@ -99871,7 +102962,7 @@ PlaceObj('WeaponComponentVisual', {
 													if self.action then
 														self:SetText(self.action.ActionName)
 													end
-													local host = GetActionsHost(self.parent, true) 
+													local host = GetActionsHost(self.parent, true)
 													local hidden = host:TakeAllState()=="hidden"
 													self:SetVisible(not hidden)
 												end,
@@ -99913,7 +103004,7 @@ PlaceObj('WeaponComponentVisual', {
 													if self.action then
 														self:SetText(self.action.ActionName)
 													end
-													local host = GetActionsHost(self.parent, true) 
+													local host = GetActionsHost(self.parent, true)
 													local hidden = host:TakeAllState()=="hidden"
 													self:SetVisible(not hidden)
 												end,
@@ -100010,16 +103101,16 @@ PlaceObj('WeaponComponentVisual', {
 															wnd:OnSetSelected(true)			
 															wnd:OnSetRollover(true)
 															cont_slot = slot
-														end	
-													end		
-												else		
+														end
+													end
+												else
 													local wnd, itm  = cont_slot:FindItemWnd(item) 
 													host.selected_items[item] = wnd			
 													wnd:SetRollover(true)
 													wnd:OnSetSelected(true)
 													wnd:OnSetRollover(true)
 												end
-												
+
 											end, cont_slot)
 										end,
 									}),
@@ -100042,7 +103133,7 @@ PlaceObj('WeaponComponentVisual', {
 																	else
 																	 items[#items + 1] = item 
 																	ctn:RemoveItem(slot_name, item)
-																	end				
+																	end
 																end, items)
 											--SortItemsArray(itemsC)
 											--table.sortby_field(itemsC, "Condition")					
@@ -100051,7 +103142,7 @@ PlaceObj('WeaponComponentVisual', {
 											SortItemsArray(itemsC)
 											--AddItemsToInventory(ctn, items)
 											AddItemsToInventory(ctn, itemsC)
-											
+
 											InventoryUIRespawn()
 										end,
 									}),
@@ -100225,7 +103316,7 @@ PlaceObj('WeaponComponentVisual', {
 											if not context.container then
 												return "hidden"
 											end
-											
+
 											return  "enabled"
 										end,
 										'OnAction', function (self, host, source, ...)
@@ -100266,7 +103357,7 @@ PlaceObj('WeaponComponentVisual', {
 								-- The inventory has some custom scale active. In order to have the fake
 								-- comparison rollovers which are spawned inside this window scale like
 								-- the normal rollovers, we need to override the scale here.
-								
+
 								XWindow.SetOutsideScale(self, terminal.desktop.scale)
 							end,
 						}),
@@ -100274,14 +103365,14 @@ PlaceObj('WeaponComponentVisual', {
 							'name', "SetLayoutSpace(self, x, y, width, height)",
 							'func', function (self, x, y, width, height)
 								-- We want the margins to scale in "inventory scale"
-								
+
 								local dlg = self:ResolveId("node")
 								local dlgScale = dlg.scale
-								
+
 								local xMarg, yMarg = ScaleXY(dlgScale, 100, 110)
 								x = x + xMarg
 								y = y + yMarg
-								
+
 								XWindow.SetLayoutSpace(self, x, y, width, height)
 							end,
 						}),
@@ -100323,7 +103414,7 @@ PlaceObj('WeaponComponentVisual', {
 							button:SetSelected(is_selected)
 						end
 					end
-					self:CompareWeaponSetUI()		
+					self:CompareWeaponSetUI()
 					--self.idCenter:SetContext(context.container,true)
 				end,
 				'InitialMode', "ammo",
@@ -100344,33 +103435,33 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self, ...)
 						self.spawned_popup = false
 						self.item_wnd = false
-						
+
 						if gv_SatelliteView then
 							SetCampaignSpeed(0, GetUICampaignPauseReason("Inventory"))
 						end
-						
+
 						local context = self:GetContext()
 						self.selected_unit = context.unit
 						self.selected_items = {}
 						self.selected_tab = "all"
-						
+
 						self.slots = {}
 						self.compare_wnd = {}
 						self.compare_mode = false
 						self.compare_mode_weaponslot = context.unit.current_weapon=="Handheld A" and 1 or 2
-						
+
 						--self.idInventoryMouseText:SetVisible(false)
 						local retVal = XDialog.Open(self, ...)
-						
+
 						self.idPartyContainer:SelectSquad(gv_Squads[self.selected_unit.Squad])
 						local container_mode = context.container  and "loot" or "ammo"
 						if InventoryDisabled(context) then
 							container_mode = "ammo"
-						end	
+						end
 						if gv_SatelliteView and context.unit and (context.unit.Operation == "Arriving" or context.unit.Operation == "Traveling") then	
-							container_mode = "ammo"		
-						end	
-						
+							container_mode = "ammo"
+						end
+
 						self:SetMode(container_mode)
 						local ctrl_right_area = self.idScrollArea
 						for _, wnd in ipairs(ctrl_right_area) do
@@ -100382,8 +103473,8 @@ PlaceObj('WeaponComponentVisual', {
 									wnd.idName:SetHightlighted(true)	
 									break
 								end
-							end	
-						end		
+							end
+						end
 						self:CompareWeaponSetUI()
 						return retVal
 					end,
@@ -100405,7 +103496,7 @@ PlaceObj('WeaponComponentVisual', {
 						local splitdlg = GetDialog("SplitStackItem")
 						if splitdlg then
 							splitdlg:Close()
-						end	
+						end
 						self:CloseCompare()
 						self:OnEscape()
 					end,
@@ -100474,7 +103565,7 @@ PlaceObj('WeaponComponentVisual', {
 				PlaceObj('XTemplateFunc', {
 					'name', "OpenCompare(self, item_wnd, item)",
 					'func', function (self, item_wnd, item)
-						if next(self.compare_wnd) then 
+						if next(self.compare_wnd) then
 							return false
 						end
 						if not item_wnd or not item then
@@ -100492,8 +103583,8 @@ PlaceObj('WeaponComponentVisual', {
 							SetInventoryHighlights(item, false)					
 							self.compare_mode  = true
 							--HighlightEquipSlots(item, true)
-						end	
-										
+						end
+
 						local container = item_wnd and item_wnd.parent and item_wnd.parent.context
 						local no_compare = IsKindOfClasses(container, "SectorStash", "ItemDropContainer")
 						if no_compare then
@@ -100508,7 +103599,7 @@ PlaceObj('WeaponComponentVisual', {
 							list:SetVAlign("top")
 							list:SetLayoutMethod("HList")
 							list:SetLayoutVSpacing(10)
-							
+
 							local other = {}
 							local is_weapon = item:IsWeapon()
 							local is_grenade = IsKindOf(item, "Grenade")
@@ -100535,7 +103626,7 @@ PlaceObj('WeaponComponentVisual', {
 									end
 								end, self, item, list, other, is_weapon, is_grenade)
 							end
-							
+
 							local context = SubContext(item)
 							context.control = item_wnd		
 							context.other = other					
@@ -100554,7 +103645,7 @@ PlaceObj('WeaponComponentVisual', {
 							local rollover_item = XTemplateSpawn("RolloverInventoryCompare", list, context)
 							rollover_item:SetMargins(box(10,0,0,0))
 							--rollover_item:SetDock("right")
-							
+
 							list:Open()
 							XInventoryItem.RolloverTemplate = ""
 							return true
@@ -100590,7 +103681,7 @@ PlaceObj('WeaponComponentVisual', {
 							end
 							return
 						end
-						
+
 						if mode~="inventory" and dialog ~= self then
 							Msg("CloseInventorySubDialog", "inventory")
 							PlayFX("InventoryClose")
@@ -100602,7 +103693,7 @@ PlaceObj('WeaponComponentVisual', {
 				PlaceObj('XTemplateFunc', {
 					'name', "OnXButtonDown(self, button, controller_id)",
 					'func', function (self, button, controller_id)
-						
+
 						local res = XDialog.OnXButtonDown(self, button, controller_id)
 						if res=="break" then
 							return "break"
@@ -100616,16 +103707,16 @@ PlaceObj('WeaponComponentVisual', {
 									self:CloseCompare()
 									XInventoryItem.RolloverTemplate = "RolloverInventory"
 									self.compare_mode  = not self.compare_mode
-								else					
+								else
 									self.compare_mode  = not self.compare_mode
 									self:OpenCompare()
 								end
-								
+
 								self:ActionsUpdated()
 								return "break"
 							end
 						end
-						
+
 						-- also close compare mode with B
 						if button=="ButtonB" and self.compare_mode then
 							self:CloseCompare()
@@ -100634,7 +103725,7 @@ PlaceObj('WeaponComponentVisual', {
 							self:ActionsUpdated()
 							return "break"
 						end
-						
+
 						-- center on units backpack
 						if button=="RightThumbClick" then
 							local pos, slot
@@ -100650,7 +103741,7 @@ PlaceObj('WeaponComponentVisual', {
 							end
 							return "break"
 						end
-						
+
 						--LeftTrigger
 						if XInput.IsCtrlButtonPressed(controller_id, "LeftTrigger")  then
 							-- open modify weapon
@@ -100664,7 +103755,7 @@ PlaceObj('WeaponComponentVisual', {
 								local _, left, top = win:FindTile(pt)
 								owner = win.context
 								item = owner:GetItemInSlot(win.slot_name, false, left, top)
-							end					
+							end
 							if button=="ButtonA"  then						
 								local win = terminal.desktop:GetMouseTarget(pt)
 								while win and not IsKindOf(win, "XInventorySlot") do
@@ -100678,7 +103769,7 @@ PlaceObj('WeaponComponentVisual', {
 								if self and (not item or not self.selected_items[item]) then
 									self:DeselectMultiItems()		
 								end
-						
+
 								return "break"
 							end
 							if button == "DPadRight" or button == "Right" then
@@ -100718,7 +103809,7 @@ PlaceObj('WeaponComponentVisual', {
 										if witem.Caliber == caliber then
 											weapon = witem
 											return "break"
-										end	
+										end
 									end, ammo.Caliber)
 								elseif item:IsWeapon() then
 									weapon = item							
@@ -100739,9 +103830,9 @@ PlaceObj('WeaponComponentVisual', {
 								if weapon and ammo then
 									local context = self:ResolveId("node"):GetContext()
 									local container = context.context 
-								
+
 									local actionArgs = { target = ammo.class, pos = pos, item_id = weapon.id }
-						
+
 									local ap = CombatActions.Reload:GetAPCost(unit, actionArgs)
 									ap = InventoryIsCombatMode(unit) and ap or 0
 									assert(IsKindOfClasses(unit, "Unit", "UnitData"))
@@ -100750,15 +103841,15 @@ PlaceObj('WeaponComponentVisual', {
 									elseif IsKindOf(unit, "UnitData") then
 										NetSyncEvent("InvetoryAction_RealoadWeapon", unit.session_id,  ap , actionArgs, ammo.class)	
 									end
-						
-									
+
+
 									ObjModified(unit)
 									InventoryUpdate(unit)
 									--PlayFX("WeaponReload", "start", weapon.class, weapon.object_class)
 								end
-							end	
+							end
 						end
-						
+
 						-- exit
 						--[[				if button=="ButtonB" then					
 							if not self:OnEscape() then
@@ -100798,7 +103889,7 @@ PlaceObj('WeaponComponentVisual', {
 							end
 							if clone then 
 								ObjModified(clone)
-							end	
+							end
 							ObjModified(ctx_unit)
 							local prep_context = PrepareInventoryContext(ctx.unit, ctx.container)
 							ctx.unit = prep_context.unit
@@ -100808,7 +103899,7 @@ PlaceObj('WeaponComponentVisual', {
 							InventoryUIResetSquadBag()
 						--					InventoryUIResetSectorStash(sector_id)
 							InventoryUIRespawn()
-							
+
 							if IsKindOf(ctx_unit, "Unit") then
 								if ctx_unit:CanBeControlled() then
 									SelectObj(ctx_unit)
@@ -100825,15 +103916,15 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self)
 						if self.selected_tab ~= "all" then
 							return "hidden"
-						end	
+						end
 						local context = self:GetContext()
 						local container = context and context.container
 						if not container or InventoryIsCombatMode() then return "hidden" end
-						
+
 						if not InventoryIsValidTargetForUnit(container) then
 							return "hidden"
 						end
-						
+
 						local containers = InventoryGetLootContainers(container) or empty_table
 						local hasItem = false
 						for _, cont in ipairs(containers) do
@@ -100841,11 +103932,11 @@ PlaceObj('WeaponComponentVisual', {
 							if cont:GetItemInSlot(container_slot_name) then
 								hasItem = true 
 								break
-							end	
+							end
 						end
 						if not hasItem then return "hidden" end
 						if InventoryDisabled(context) then return "disabled" end
-						
+
 						--check for free space
 						local unit = context.unit
 						if not unit then return end
@@ -100864,7 +103955,7 @@ PlaceObj('WeaponComponentVisual', {
 							local result = container:ForEachItemInSlot(container_slot_name, false, function(item, slot_name, src_left, src_top, units)
 								if IsKindOf(item, "SquadBagItem") then
 									return "break"
-								end	
+								end
 								local is_stack = IsKindOf(item, "InventoryStack")
 								for _, unit in ipairs(units) do
 									local pos, reason = unit:CanAddItem("Inventory",item) 
@@ -100878,9 +103969,9 @@ PlaceObj('WeaponComponentVisual', {
 										end)
 										if res == "break" then
 											return "break"
-										end	
+										end
 									end
-								end		
+								end
 							end, units)
 							if result == "break" then
 								free_space = true
@@ -100914,7 +104005,7 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self)
 						local dlg = self
 						local tab_filter = self.Mode=="loot" and self.selected_tab
-						
+
 						local context = dlg:GetContext()
 						local unit = context.unit
 						if not unit then return end
@@ -100928,7 +104019,7 @@ PlaceObj('WeaponComponentVisual', {
 								table.insert_unique(units, data)
 							end
 						end
-						
+
 						InventoryTakeAll(units, containers)
 					end,
 				}),
@@ -100992,11 +104083,11 @@ PlaceObj('WeaponComponentVisual', {
 						local set1,set2 = self.idUnitInfo.idWeapons1, self.idUnitInfo.idWeapons2
 						local unit = self.selected_unit
 						if not  self.compare_mode and InventoryIsCombatMode(unit) then
-							local action = CombatActions.ChangeWeapon					
+							local action = CombatActions.ChangeWeapon
 							local state, reason = action:GetUIState({unit})
 							local ap = action:GetAPCost(unit)
 							local has_ap = unit:UIHasAP(ap)
-							
+
 							local active_set = self.idUnitInfo["idWeapons"..self.compare_mode_weaponslot]
 							local new_set = self.idUnitInfo["idWeapons"..(self.compare_mode_weaponslot==1 and 2 or 1)]
 							active_set:SetRolloverText("")
@@ -101005,7 +104096,7 @@ PlaceObj('WeaponComponentVisual', {
 									new_set.RolloverTemplate = "SmallRolloverGeneric"
 									new_set:SetRolloverText( T(462153644901, "Character is busy"))
 							elseif state=="disabled" and has_ap then	-- bandage
-							
+
 							elseif has_ap then
 								new_set.RolloverTemplate = "ChangeActiveWeaponAPRollover"
 							else
@@ -101022,7 +104113,7 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self)
 						local unit = self.selected_unit
 						if InventoryIsCombatMode() then
-							local action = CombatActions.ChangeWeapon		
+							local action = CombatActions.ChangeWeapon
 							local state = action:GetUIState({unit}) 
 							local ap= action:GetAPCost(unit)
 							local has_ap = unit:UIHasAP(ap)
@@ -101032,7 +104123,7 @@ PlaceObj('WeaponComponentVisual', {
 							else
 								if IsKindOf(unit, "Unit") then
 									NetStartCombatAction("ChangeWeapon", unit, ap)
-								else	
+								else
 									NetSyncEvent("InvetoryAction_SwapWeapon",unit.session_id, ap) 
 								end
 								PlayFX("UnjamWeapon", "start")
@@ -101048,7 +104139,7 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self, mode)
 						local dlg = self
 						local win, button 
-						if InventoryDragItem then												
+						if InventoryDragItem then
 							local bag = GetSquadBagInventory(dlg.context.unit.Squad)
 							local container_slot_name = GetContainerInventorySlotName(dlg.context.container)
 							local slot_ctrl = mode=="ammo" and dlg:GetSlotByName(InventoryStartDragSlotName or container_slot_name, dlg.context.container) or dlg:GetSlotByName(InventoryStartDragSlotName or "Inventory", bag)												
@@ -101074,7 +104165,7 @@ PlaceObj('WeaponComponentVisual', {
 								HighlightWeaponsForAmmo(InventoryDragItem, true)
 								--HighlightAPCost(InventoryDragItem, true, StartDragSource)
 							end
-						end	
+						end
 					end,
 				}),
 				PlaceObj('XTemplateFunc', {
@@ -101110,7 +104201,7 @@ PlaceObj('WeaponComponentVisual', {
 							local idx = table.find(squad.units,context.unit.session_id)
 							idx = idx+1
 							if idx>#squad.units then idx=1 end
-							context.unit = gv_UnitData[squad.units[idx]] 	
+							context.unit = gv_UnitData[squad.units[idx]]
 						else
 							GetInGameInterfaceModeDlg():NextUnit()
 							context.unit = SelectedObj
@@ -101131,7 +104222,7 @@ PlaceObj('WeaponComponentVisual', {
 					'ActionBindable', true,
 					'OnAction', function (self, host, source, ...)
 						local context = host:GetContext()
-						host:CloseCompare()				
+						host:CloseCompare()
 						if InventoryIsCombatMode() then
 							g_Combat:PrevUnit()
 							context.unit = SelectedObj
@@ -101140,7 +104231,7 @@ PlaceObj('WeaponComponentVisual', {
 							local idx = table.find(squad.units,context.unit.session_id)
 							idx = idx-1
 							if idx<1 then idx=1 end
-							context.unit = gv_UnitData[squad.units[idx]] 
+							context.unit = gv_UnitData[squad.units[idx]]
 						else
 							GetInGameInterfaceModeDlg():NextUnit(nil, nil, nil , true)
 							context.unit = SelectedObj
@@ -101231,7 +104322,7 @@ PlaceObj('WeaponComponentVisual', {
 						if host.compare_mode_weaponslot and host.compare_mode_weaponslot~=2 then
 							if host:SwapWeaponSet() then
 								host.compare_mode_weaponslot = 2		
-								host:CompareWeaponSetUI()	
+								host:CompareWeaponSetUI()
 							end
 						end
 					end,
@@ -101280,7 +104371,7 @@ PlaceObj('WeaponComponentVisual', {
 							host.compare_mode_weaponslot = 2
 							host:CloseCompare()
 							host:OpenCompare()
-							host:CompareWeaponSetUI()	
+							host:CompareWeaponSetUI()
 						end
 					end,
 					'IgnoreRepeated', true,
@@ -101348,7 +104439,7 @@ PlaceObj('WeaponComponentVisual', {
 						if host.window_state=="destroying" then 
 							return
 						end
-						if host.compare_mode then				
+						if host.compare_mode then
 							host:CloseCompare("up")
 							host.compare_mode_weaponslot = host.context.unit.current_weapon=="Handheld A" and 1 or 2
 							XInventoryItem.RolloverTemplate = "RolloverInventory"
@@ -101370,7 +104461,7 @@ PlaceObj('WeaponComponentVisual', {
 					'ActionState', function (self, host)
 						if not GetUIStyleGamepad() then
 							return "hidden"
-						end	
+						end
 						if host.compare_mode then
 							self.ActionName = T(917456887182, "Stop Comparing")
 						else
@@ -101394,7 +104485,7 @@ PlaceObj('WeaponComponentVisual', {
 								if dlg then
 									dlg:SetMode("empty")
 									dlg:Close()
-								end	
+								end
 							end
 						end
 					end,
@@ -101402,7 +104493,7 @@ PlaceObj('WeaponComponentVisual', {
 						if host.window_state=="destroying" then 
 							return
 						end
-						if host.compare_mode then				
+						if host.compare_mode then
 							host:CloseCompare("up")
 							host.compare_mode_weaponslot = host.context.unit.current_weapon=="Handheld A" and 1 or 2
 							XInventoryItem.RolloverTemplate = "RolloverInventory"
@@ -101526,7 +104617,7 @@ PlaceObj('WeaponComponentVisual', {
 												mouse_text = InventoryFormatAPMouseText(self.context, item.APCost, mouse_text)
 											end
 										end
-										
+
 										InventoryShowMouseText(true,mouse_text)								
 										return
 									end,
@@ -101684,12 +104775,12 @@ PlaceObj('WeaponComponentVisual', {
 											'OnPress', function (self, gamepad)
 												if self.Toggled then
 													return
-												end	
+												end
 												local dlg = GetDialog(self)
 												local action 
 												if dlg.compare_mode then
 													action = dlg:ActionById("Primary")
-												else	
+												else
 													action = dlg:ActionById("CurrentWeapon1")
 												end
 												action:OnAction(dlg)
@@ -101750,12 +104841,12 @@ PlaceObj('WeaponComponentVisual', {
 											'OnPress', function (self, gamepad)
 												if self.Toggled then
 													return
-												end	
+												end
 												local dlg = GetDialog(self)
 												local action 
 												if dlg.compare_mode then
 													action = dlg:ActionById("Secondary")
-												else	
+												else
 													action = dlg:ActionById("CurrentWeapon2")
 												end
 												action:OnAction(dlg)
@@ -101848,12 +104939,12 @@ PlaceObj('WeaponComponentVisual', {
 										if not gv_SatelliteView then
 											return context.container
 										end
-										
+
 										local dlg = GetDialog(parent)
 										local tab = dlg.selected_tab
 										if not tab or tab=="all" then
 											return context.container
-										end	
+										end
 										local sector_id = gv_SectorInventory.sector_id
 										gv_SectorInventory:Clear()
 										local preset = InventoryTabs[tab]
@@ -101877,7 +104968,7 @@ PlaceObj('WeaponComponentVisual', {
 													if gv_SatelliteView then	
 														if unit.Squad and gv_Squads[unit.Squad] and context.sector_id ~= gv_Squads[unit.Squad].CurrentSector then
 															return true
-														end	
+														end
 													end
 													return false
 											end,
@@ -101909,20 +105000,20 @@ PlaceObj('WeaponComponentVisual', {
 												'__context', function (parent, context, item, i, n) return item end,
 												'run_after', function (child, context, item, i, n, last)
 													child.container = context
-													
+
 													-- Make sure all containers we are operating on are open, syncing the items with the stash
 													if IsKindOf(context, "ItemContainer") then
 														local unit = GetInventoryUnit()
 														if not context:IsOpened() then
 															NetSyncEvent("OpenContainer", context, unit.session_id)
 														end
-														
+
 														-- Log interaction for any containers opened because they were close to the one being interacted with.
 														if i ~= 1 and IsKindOf(context, "Interactable") then
 															context:LogInteraction(unit, { id = "ProxyLoot" })
 														end
 													end
-													
+
 													local name = T(495002164195, "BAG")
 													local is_sector_stash = IsKindOf(context, "SectorStash")
 													if is_sector_stash then
@@ -101934,9 +105025,9 @@ PlaceObj('WeaponComponentVisual', {
 														name = context.spawner.DisplayName or T(495002164195, "BAG")
 													elseif context:HasMember("DisplayName") then
 														name = context.DisplayName
-													end	
+													end
 													child.idName:SetText(name)
-													
+
 													if not IsMerc(context) then
 														context:ForEachItem(function(item)
 															if not g_GossipItemsSeenByPlayer[item.id] and not g_GossipItemsTakenByPlayer[item.id] and not g_GossipItemsMoveFromPlayerToContainer[item.id] then
@@ -102037,7 +105128,7 @@ PlaceObj('WeaponComponentVisual', {
 													if gv_SatelliteView then	
 														if unit.Squad and gv_Squads[unit.Squad] and context.sector_id == gv_Squads[unit.Squad].CurrentSector then
 															return true
-														end	
+														end
 													end
 													return false
 											end,
@@ -102087,7 +105178,7 @@ PlaceObj('WeaponComponentVisual', {
 															dlg.idCenter:RespawnContent()
 															local selected = dlg.selected_items
 															dlg:DeselectMultiItems()
-															
+
 															ObjModified("inventory tabs")
 														end,
 														'RolloverBackground', RGBA(0, 0, 0, 0),
@@ -102131,7 +105222,7 @@ PlaceObj('WeaponComponentVisual', {
 													local vtake = take and take:GetVisible()											
 													local select =  self:ResolveId("idSelectAll")
 													local vselect = select and select:GetVisible()
-													
+
 													if vtake and not vselect then
 														take:SetHAlign("center")
 													end
@@ -102213,7 +105304,7 @@ PlaceObj('WeaponComponentVisual', {
 													if self.action then
 														self:SetText(self.action.ActionName)
 													end
-													local host = GetActionsHost(self.parent, true) 
+													local host = GetActionsHost(self.parent, true)
 													local hidden = host:TakeAllState()=="hidden"
 													self:SetVisible(not hidden)
 												end,
@@ -102328,16 +105419,16 @@ PlaceObj('WeaponComponentVisual', {
 															wnd:OnSetSelected(true)			
 															wnd:OnSetRollover(true)
 															cont_slot = slot
-														end	
-													end		
-												else		
+														end
+													end
+												else
 													local wnd, itm  = cont_slot:FindItemWnd(item) 
 													host.selected_items[item] = wnd			
 													wnd:SetRollover(true)
 													wnd:OnSetSelected(true)
 													wnd:OnSetRollover(true)
 												end
-												
+
 											end, cont_slot)
 										end,
 									}),
@@ -102510,7 +105601,7 @@ PlaceObj('WeaponComponentVisual', {
 											if not context.container then
 												return "hidden"
 											end
-											
+
 											return  "enabled"
 										end,
 										'OnAction', function (self, host, source, ...)
@@ -102754,7 +105845,7 @@ PlaceObj('WeaponComponentVisual', {
 								-- The inventory has some custom scale active. In order to have the fake
 								-- comparison rollovers which are spawned inside this window scale like
 								-- the normal rollovers, we need to override the scale here.
-								
+
 								XWindow.SetOutsideScale(self, terminal.desktop.scale)
 							end,
 						}),
@@ -102762,14 +105853,14 @@ PlaceObj('WeaponComponentVisual', {
 							'name', "SetLayoutSpace(self, x, y, width, height)",
 							'func', function (self, x, y, width, height)
 								-- We want the margins to scale in "inventory scale"
-								
+
 								local dlg = self:ResolveId("node")
 								local dlgScale = dlg.scale
-								
+
 								local xMarg, yMarg = ScaleXY(dlgScale, 100, 110)
 								x = x + xMarg
 								y = y + yMarg
-								
+
 								XWindow.SetLayoutSpace(self, x, y, width, height)
 							end,
 						}),
@@ -102811,7 +105902,7 @@ PlaceObj('WeaponComponentVisual', {
 							button:SetSelected(is_selected)
 						end
 					end
-					self:CompareWeaponSetUI()		
+					self:CompareWeaponSetUI()
 					--self.idCenter:SetContext(context.container,true)
 				end,
 				'InitialMode', "ammo",
@@ -102832,33 +105923,33 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self, ...)
 						self.spawned_popup = false
 						self.item_wnd = false
-						
+
 						if gv_SatelliteView then
 							SetCampaignSpeed(0, GetUICampaignPauseReason("Inventory"))
 						end
-						
+
 						local context = self:GetContext()
 						self.selected_unit = context.unit
 						self.selected_items = {}
 						self.selected_tab = "all"
-						
+
 						self.slots = {}
 						self.compare_wnd = {}
 						self.compare_mode = false
 						self.compare_mode_weaponslot = context.unit.current_weapon=="Handheld A" and 1 or 2
-						
+
 						--self.idInventoryMouseText:SetVisible(false)
 						local retVal = XDialog.Open(self, ...)
-						
+
 						self.idPartyContainer:SelectSquad(gv_Squads[self.selected_unit.Squad])
 						local container_mode = context.container  and "loot" or "ammo"
 						if InventoryDisabled(context) then
 							container_mode = "ammo"
-						end	
+						end
 						if gv_SatelliteView and context.unit and (context.unit.Operation == "Arriving" or context.unit.Operation == "Traveling") then	
-							container_mode = "ammo"		
-						end	
-						
+							container_mode = "ammo"
+						end
+
 						self:SetMode(container_mode)
 						local ctrl_right_area = self.idScrollArea
 						for _, wnd in ipairs(ctrl_right_area) do
@@ -102870,8 +105961,8 @@ PlaceObj('WeaponComponentVisual', {
 									wnd.idName:SetHightlighted(true)	
 									break
 								end
-							end	
-						end		
+							end
+						end
 						self:CompareWeaponSetUI()
 						return retVal
 					end,
@@ -102893,7 +105984,7 @@ PlaceObj('WeaponComponentVisual', {
 						local splitdlg = GetDialog("SplitStackItem")
 						if splitdlg then
 							splitdlg:Close()
-						end	
+						end
 						self:CloseCompare()
 						self:OnEscape()
 					end,
@@ -102962,7 +106053,7 @@ PlaceObj('WeaponComponentVisual', {
 				PlaceObj('XTemplateFunc', {
 					'name', "OpenCompare(self, item_wnd, item)",
 					'func', function (self, item_wnd, item)
-						if next(self.compare_wnd) then 
+						if next(self.compare_wnd) then
 							return false
 						end
 						if not item_wnd or not item then
@@ -102980,8 +106071,8 @@ PlaceObj('WeaponComponentVisual', {
 							SetInventoryHighlights(item, false)					
 							self.compare_mode  = true
 							--HighlightEquipSlots(item, true)
-						end	
-										
+						end
+
 						local container = item_wnd and item_wnd.parent and item_wnd.parent.context
 						local no_compare = IsKindOfClasses(container, "SectorStash", "ItemDropContainer")
 						if no_compare then
@@ -102996,7 +106087,7 @@ PlaceObj('WeaponComponentVisual', {
 							list:SetVAlign("top")
 							list:SetLayoutMethod("HList")
 							list:SetLayoutVSpacing(10)
-							
+
 							local other = {}
 							local is_weapon = item:IsWeapon()
 							local is_grenade = IsKindOf(item, "Grenade")
@@ -103023,7 +106114,7 @@ PlaceObj('WeaponComponentVisual', {
 									end
 								end, self, item, list, other, is_weapon, is_grenade)
 							end
-							
+
 							local context = SubContext(item)
 							context.control = item_wnd		
 							context.other = other					
@@ -103042,7 +106133,7 @@ PlaceObj('WeaponComponentVisual', {
 							local rollover_item = XTemplateSpawn("RolloverInventoryCompare", list, context)
 							rollover_item:SetMargins(box(10,0,0,0))
 							--rollover_item:SetDock("right")
-							
+
 							list:Open()
 							XInventoryItem.RolloverTemplate = ""
 							return true
@@ -103078,7 +106169,7 @@ PlaceObj('WeaponComponentVisual', {
 							end
 							return
 						end
-						
+
 						if mode~="inventory" and dialog ~= self then
 							Msg("CloseInventorySubDialog", "inventory")
 							PlayFX("InventoryClose")
@@ -103090,7 +106181,7 @@ PlaceObj('WeaponComponentVisual', {
 				PlaceObj('XTemplateFunc', {
 					'name', "OnXButtonDown(self, button, controller_id)",
 					'func', function (self, button, controller_id)
-						
+
 						local res = XDialog.OnXButtonDown(self, button, controller_id)
 						if res=="break" then
 							return "break"
@@ -103104,16 +106195,16 @@ PlaceObj('WeaponComponentVisual', {
 									self:CloseCompare()
 									XInventoryItem.RolloverTemplate = "RolloverInventory"
 									self.compare_mode  = not self.compare_mode
-								else					
+								else
 									self.compare_mode  = not self.compare_mode
 									self:OpenCompare()
 								end
-								
+
 								self:ActionsUpdated()
 								return "break"
 							end
 						end
-						
+
 						-- also close compare mode with B
 						if button=="ButtonB" and self.compare_mode then
 							self:CloseCompare()
@@ -103122,7 +106213,7 @@ PlaceObj('WeaponComponentVisual', {
 							self:ActionsUpdated()
 							return "break"
 						end
-						
+
 						-- center on units backpack
 						if button=="RightThumbClick" then
 							local pos, slot
@@ -103138,7 +106229,7 @@ PlaceObj('WeaponComponentVisual', {
 							end
 							return "break"
 						end
-						
+
 						--LeftTrigger
 						if XInput.IsCtrlButtonPressed(controller_id, "LeftTrigger")  then
 							-- open modify weapon
@@ -103152,7 +106243,7 @@ PlaceObj('WeaponComponentVisual', {
 								local _, left, top = win:FindTile(pt)
 								owner = win.context
 								item = owner:GetItemInSlot(win.slot_name, false, left, top)
-							end					
+							end
 							if button=="ButtonA"  then						
 								local win = terminal.desktop:GetMouseTarget(pt)
 								while win and not IsKindOf(win, "XInventorySlot") do
@@ -103166,7 +106257,7 @@ PlaceObj('WeaponComponentVisual', {
 								if self and (not item or not self.selected_items[item]) then
 									self:DeselectMultiItems()		
 								end
-						
+
 								return "break"
 							end
 							if button == "DPadRight" or button == "Right" then
@@ -103206,7 +106297,7 @@ PlaceObj('WeaponComponentVisual', {
 										if witem.Caliber == caliber then
 											weapon = witem
 											return "break"
-										end	
+										end
 									end, ammo.Caliber)
 								elseif item:IsWeapon() then
 									weapon = item							
@@ -103227,9 +106318,9 @@ PlaceObj('WeaponComponentVisual', {
 								if weapon and ammo then
 									local context = self:ResolveId("node"):GetContext()
 									local container = context.context 
-								
+
 									local actionArgs = { target = ammo.class, pos = pos, item_id = weapon.id }
-						
+
 									local ap = CombatActions.Reload:GetAPCost(unit, actionArgs)
 									ap = InventoryIsCombatMode(unit) and ap or 0
 									assert(IsKindOfClasses(unit, "Unit", "UnitData"))
@@ -103238,15 +106329,15 @@ PlaceObj('WeaponComponentVisual', {
 									elseif IsKindOf(unit, "UnitData") then
 										NetSyncEvent("InvetoryAction_RealoadWeapon", unit.session_id,  ap , actionArgs, ammo.class)	
 									end
-						
-									
+
+
 									ObjModified(unit)
 									InventoryUpdate(unit)
 									--PlayFX("WeaponReload", "start", weapon.class, weapon.object_class)
 								end
-							end	
+							end
 						end
-						
+
 						-- exit
 						--[[				if button=="ButtonB" then					
 							if not self:OnEscape() then
@@ -103286,7 +106377,7 @@ PlaceObj('WeaponComponentVisual', {
 							end
 							if clone then 
 								ObjModified(clone)
-							end	
+							end
 							ObjModified(ctx_unit)
 							local prep_context = PrepareInventoryContext(ctx.unit, ctx.container)
 							ctx.unit = prep_context.unit
@@ -103296,7 +106387,7 @@ PlaceObj('WeaponComponentVisual', {
 							InventoryUIResetSquadBag()
 						--					InventoryUIResetSectorStash(sector_id)
 							InventoryUIRespawn()
-							
+
 							if IsKindOf(ctx_unit, "Unit") then
 								if ctx_unit:CanBeControlled() then
 									SelectObj(ctx_unit)
@@ -103313,15 +106404,15 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self)
 						if self.selected_tab ~= "all" then
 							return "hidden"
-						end	
+						end
 						local context = self:GetContext()
 						local container = context and context.container
 						if not container or InventoryIsCombatMode() then return "hidden" end
-						
+
 						if not InventoryIsValidTargetForUnit(container) then
 							return "hidden"
 						end
-						
+
 						local containers = InventoryGetLootContainers(container) or empty_table
 						local hasItem = false
 						for _, cont in ipairs(containers) do
@@ -103329,11 +106420,11 @@ PlaceObj('WeaponComponentVisual', {
 							if cont:GetItemInSlot(container_slot_name) then
 								hasItem = true 
 								break
-							end	
+							end
 						end
 						if not hasItem then return "hidden" end
 						if InventoryDisabled(context) then return "disabled" end
-						
+
 						--check for free space
 						local unit = context.unit
 						if not unit then return end
@@ -103352,7 +106443,7 @@ PlaceObj('WeaponComponentVisual', {
 							local result = container:ForEachItemInSlot(container_slot_name, false, function(item, slot_name, src_left, src_top, units)
 								if IsKindOf(item, "SquadBagItem") then
 									return "break"
-								end	
+								end
 								local is_stack = IsKindOf(item, "InventoryStack")
 								for _, unit in ipairs(units) do
 									local pos, reason = unit:CanAddItem("Inventory",item) 
@@ -103366,9 +106457,9 @@ PlaceObj('WeaponComponentVisual', {
 										end)
 										if res == "break" then
 											return "break"
-										end	
+										end
 									end
-								end		
+								end
 							end, units)
 							if result == "break" then
 								free_space = true
@@ -103402,7 +106493,7 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self)
 						local dlg = self
 						local tab_filter = self.Mode=="loot" and self.selected_tab
-						
+
 						local context = dlg:GetContext()
 						local unit = context.unit
 						if not unit then return end
@@ -103416,7 +106507,7 @@ PlaceObj('WeaponComponentVisual', {
 								table.insert_unique(units, data)
 							end
 						end
-						
+
 						InventoryTakeAll(units, containers)
 					end,
 				}),
@@ -103480,11 +106571,11 @@ PlaceObj('WeaponComponentVisual', {
 						local set1,set2 = self.idUnitInfo.idWeapons1, self.idUnitInfo.idWeapons2
 						local unit = self.selected_unit
 						if not  self.compare_mode and InventoryIsCombatMode(unit) then
-							local action = CombatActions.ChangeWeapon					
+							local action = CombatActions.ChangeWeapon
 							local state, reason = action:GetUIState({unit})
 							local ap = action:GetAPCost(unit)
 							local has_ap = unit:UIHasAP(ap)
-							
+
 							local active_set = self.idUnitInfo["idWeapons"..self.compare_mode_weaponslot]
 							local new_set = self.idUnitInfo["idWeapons"..(self.compare_mode_weaponslot==1 and 2 or 1)]
 							active_set:SetRolloverText("")
@@ -103493,7 +106584,7 @@ PlaceObj('WeaponComponentVisual', {
 									new_set.RolloverTemplate = "SmallRolloverGeneric"
 									new_set:SetRolloverText( T(462153644901, "Character is busy"))
 							elseif state=="disabled" and has_ap then	-- bandage
-							
+
 							elseif has_ap then
 								new_set.RolloverTemplate = "ChangeActiveWeaponAPRollover"
 							else
@@ -103510,7 +106601,7 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self)
 						local unit = self.selected_unit
 						if InventoryIsCombatMode() then
-							local action = CombatActions.ChangeWeapon		
+							local action = CombatActions.ChangeWeapon
 							local state = action:GetUIState({unit}) 
 							local ap= action:GetAPCost(unit)
 							local has_ap = unit:UIHasAP(ap)
@@ -103520,7 +106611,7 @@ PlaceObj('WeaponComponentVisual', {
 							else
 								if IsKindOf(unit, "Unit") then
 									NetStartCombatAction("ChangeWeapon", unit, ap)
-								else	
+								else
 									NetSyncEvent("InvetoryAction_SwapWeapon",unit.session_id, ap) 
 								end
 								PlayFX("UnjamWeapon", "start")
@@ -103536,7 +106627,7 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self, mode)
 						local dlg = self
 						local win, button 
-						if InventoryDragItem then												
+						if InventoryDragItem then
 							local bag = GetSquadBagInventory(dlg.context.unit.Squad)
 							local container_slot_name = GetContainerInventorySlotName(dlg.context.container)
 							local slot_ctrl = mode=="ammo" and dlg:GetSlotByName(InventoryStartDragSlotName or container_slot_name, dlg.context.container) or dlg:GetSlotByName(InventoryStartDragSlotName or "Inventory", bag)												
@@ -103562,7 +106653,7 @@ PlaceObj('WeaponComponentVisual', {
 								HighlightWeaponsForAmmo(InventoryDragItem, true)
 								--HighlightAPCost(InventoryDragItem, true, StartDragSource)
 							end
-						end	
+						end
 					end,
 				}),
 				PlaceObj('XTemplateFunc', {
@@ -103598,7 +106689,7 @@ PlaceObj('WeaponComponentVisual', {
 							local idx = table.find(squad.units,context.unit.session_id)
 							idx = idx+1
 							if idx>#squad.units then idx=1 end
-							context.unit = gv_UnitData[squad.units[idx]] 	
+							context.unit = gv_UnitData[squad.units[idx]]
 						else
 							GetInGameInterfaceModeDlg():NextUnit()
 							context.unit = SelectedObj
@@ -103619,7 +106710,7 @@ PlaceObj('WeaponComponentVisual', {
 					'ActionBindable', true,
 					'OnAction', function (self, host, source, ...)
 						local context = host:GetContext()
-						host:CloseCompare()				
+						host:CloseCompare()
 						if InventoryIsCombatMode() then
 							g_Combat:PrevUnit()
 							context.unit = SelectedObj
@@ -103628,7 +106719,7 @@ PlaceObj('WeaponComponentVisual', {
 							local idx = table.find(squad.units,context.unit.session_id)
 							idx = idx-1
 							if idx<1 then idx=1 end
-							context.unit = gv_UnitData[squad.units[idx]] 
+							context.unit = gv_UnitData[squad.units[idx]]
 						else
 							GetInGameInterfaceModeDlg():NextUnit(nil, nil, nil , true)
 							context.unit = SelectedObj
@@ -103719,7 +106810,7 @@ PlaceObj('WeaponComponentVisual', {
 						if host.compare_mode_weaponslot and host.compare_mode_weaponslot~=2 then
 							if host:SwapWeaponSet() then
 								host.compare_mode_weaponslot = 2		
-								host:CompareWeaponSetUI()	
+								host:CompareWeaponSetUI()
 							end
 						end
 					end,
@@ -103768,7 +106859,7 @@ PlaceObj('WeaponComponentVisual', {
 							host.compare_mode_weaponslot = 2
 							host:CloseCompare()
 							host:OpenCompare()
-							host:CompareWeaponSetUI()	
+							host:CompareWeaponSetUI()
 						end
 					end,
 					'IgnoreRepeated', true,
@@ -103836,7 +106927,7 @@ PlaceObj('WeaponComponentVisual', {
 						if host.window_state=="destroying" then 
 							return
 						end
-						if host.compare_mode then				
+						if host.compare_mode then
 							host:CloseCompare("up")
 							host.compare_mode_weaponslot = host.context.unit.current_weapon=="Handheld A" and 1 or 2
 							XInventoryItem.RolloverTemplate = "RolloverInventory"
@@ -103858,7 +106949,7 @@ PlaceObj('WeaponComponentVisual', {
 					'ActionState', function (self, host)
 						if not GetUIStyleGamepad() then
 							return "hidden"
-						end	
+						end
 						if host.compare_mode then
 							self.ActionName = T(917456887182, "Stop Comparing")
 						else
@@ -103882,7 +106973,7 @@ PlaceObj('WeaponComponentVisual', {
 								if dlg then
 									dlg:SetMode("empty")
 									dlg:Close()
-								end	
+								end
 							end
 						end
 					end,
@@ -103890,7 +106981,7 @@ PlaceObj('WeaponComponentVisual', {
 						if host.window_state=="destroying" then 
 							return
 						end
-						if host.compare_mode then				
+						if host.compare_mode then
 							host:CloseCompare("up")
 							host.compare_mode_weaponslot = host.context.unit.current_weapon=="Handheld A" and 1 or 2
 							XInventoryItem.RolloverTemplate = "RolloverInventory"
@@ -104013,12 +107104,12 @@ PlaceObj('WeaponComponentVisual', {
 												'OnPress', function (self, gamepad)
 													if self.Toggled then
 														return
-													end	
+													end
 													local dlg = GetDialog(self)
 													local action 
 													if dlg.compare_mode then
 														action = dlg:ActionById("Primary")
-													else	
+													else
 														action = dlg:ActionById("CurrentWeapon1")
 													end
 													action:OnAction(dlg)
@@ -104083,12 +107174,12 @@ PlaceObj('WeaponComponentVisual', {
 												'OnPress', function (self, gamepad)
 													if self.Toggled then
 														return
-													end	
+													end
 													local dlg = GetDialog(self)
 													local action 
 													if dlg.compare_mode then
 														action = dlg:ActionById("Secondary")
-													else	
+													else
 														action = dlg:ActionById("CurrentWeapon2")
 													end
 													action:OnAction(dlg)
@@ -104151,9 +107242,9 @@ PlaceObj('WeaponComponentVisual', {
 														item_wnd:OnContextUpdate(item)
 													end
 												end
-												
-												
-												
+
+
+
 												--if Torso.CanHoldPlate then canholdplate = true end
 											end,
 											'slot_name', "Head",
@@ -104187,7 +107278,7 @@ PlaceObj('WeaponComponentVisual', {
 														item_wnd:OnContextUpdate(item)
 													end
 												end
-												
+
 												local head = context and context.GetItemInSlot and context:GetItemInSlot("Head")
 												if head and head.BlockFaceSlot then
 													local headgear = context:GetItemInSlot("HeadGear")
@@ -104196,7 +107287,7 @@ PlaceObj('WeaponComponentVisual', {
 														context:AddItem("Inventory", headgear)
 													end
 												end
-												
+
 												--if Torso.CanHoldPlate then canholdplate = true end
 											end,
 											'slot_name', "HeadGear",
@@ -104259,8 +107350,8 @@ PlaceObj('WeaponComponentVisual', {
 														item_wnd:OnContextUpdate(item)
 													end
 												end
-												
-												
+
+
 												local torso = context and context.GetItemInSlot and context:GetItemInSlot("Torso")
 												local armorplate = context and context.GetItemInSlot and context:GetItemInSlot("ArmorPlate")
 												if armorplate and (not torso or not torso.CanHoldPlate) then
@@ -104421,7 +107512,7 @@ PlaceObj('WeaponComponentVisual', {
 													mouse_text = InventoryFormatAPMouseText(self.context, item.APCost, mouse_text)
 												end
 											end
-											
+
 											InventoryShowMouseText(true,mouse_text)								
 											return
 										end,
@@ -105155,12 +108246,12 @@ PlaceObj('WeaponComponentVisual', {
 										--if not  InventoryIsCombatMode(context.unit) then
 											return context.container
 										end
-										
+
 										local dlg = GetDialog(parent)
 										local tab = dlg.selected_tab
 										if not tab or tab=="all" then
 											return context.container
-										end	
+										end
 										local sector_id = gv_SectorInventory.sector_id
 										gv_SectorInventory:Clear()
 										local preset = InventoryTabs[tab]
@@ -105184,7 +108275,7 @@ PlaceObj('WeaponComponentVisual', {
 													if gv_SatelliteView then	
 														if unit.Squad and gv_Squads[unit.Squad] and context.sector_id ~= gv_Squads[unit.Squad].CurrentSector then
 															return true
-														end	
+														end
 													end
 													return false
 											end,
@@ -105216,20 +108307,20 @@ PlaceObj('WeaponComponentVisual', {
 												'__context', function (parent, context, item, i, n) return item end,
 												'run_after', function (child, context, item, i, n, last)
 													child.container = context
-													
+
 													-- Make sure all containers we are operating on are open, syncing the items with the stash
 													if IsKindOf(context, "ItemContainer") then
 														local unit = GetInventoryUnit()
 														if not context:IsOpened() then
 															NetSyncEvent("OpenContainer", context, unit.session_id)
 														end
-														
+
 														-- Log interaction for any containers opened because they were close to the one being interacted with.
 														if i ~= 1 and IsKindOf(context, "Interactable") then
 															context:LogInteraction(unit, { id = "ProxyLoot" })
 														end
 													end
-													
+
 													local name = T(495002164195, "BAG")
 													local is_sector_stash = IsKindOf(context, "SectorStash")
 													if is_sector_stash then
@@ -105241,9 +108332,9 @@ PlaceObj('WeaponComponentVisual', {
 														name = context.spawner.DisplayName or T(495002164195, "BAG")
 													elseif context:HasMember("DisplayName") then
 														name = context.DisplayName
-													end	
+													end
 													child.idName:SetText(name)
-													
+
 													if not IsMerc(context) then
 														context:ForEachItem(function(item)
 															if not g_GossipItemsSeenByPlayer[item.id] and not g_GossipItemsTakenByPlayer[item.id] and not g_GossipItemsMoveFromPlayerToContainer[item.id] then
@@ -105346,7 +108437,7 @@ PlaceObj('WeaponComponentVisual', {
 													if gv_SatelliteView then	
 														if unit.Squad and gv_Squads[unit.Squad] and context.sector_id == gv_Squads[unit.Squad].CurrentSector then
 															return true
-														end	
+														end
 													end
 													return false
 											end,
@@ -105396,7 +108487,7 @@ PlaceObj('WeaponComponentVisual', {
 															dlg.idCenter:RespawnContent()
 															local selected = dlg.selected_items
 															dlg:DeselectMultiItems()
-															
+
 															ObjModified("inventory tabs")
 														end,
 														'RolloverBackground', RGBA(0, 0, 0, 0),
@@ -105442,7 +108533,7 @@ PlaceObj('WeaponComponentVisual', {
 													local vselect = select and select:GetVisible()
 													local sort =  self:ResolveId("idSort")
 													local vsort = sort and sort:GetVisible()			
-													
+
 													if vtake and not vselect then
 														take:SetHAlign("center")
 													end
@@ -105524,7 +108615,7 @@ PlaceObj('WeaponComponentVisual', {
 													if self.action then
 														self:SetText(self.action.ActionName)
 													end
-													local host = GetActionsHost(self.parent, true) 
+													local host = GetActionsHost(self.parent, true)
 													local hidden = host:TakeAllState()=="hidden"
 													self:SetVisible(not hidden)
 												end,
@@ -105566,7 +108657,7 @@ PlaceObj('WeaponComponentVisual', {
 													if self.action then
 														self:SetText(self.action.ActionName)
 													end
-													local host = GetActionsHost(self.parent, true) 
+													local host = GetActionsHost(self.parent, true)
 													local hidden = host:TakeAllState()=="hidden"
 													self:SetVisible(not hidden)
 												end,
@@ -105663,16 +108754,16 @@ PlaceObj('WeaponComponentVisual', {
 															wnd:OnSetSelected(true)			
 															wnd:OnSetRollover(true)
 															cont_slot = slot
-														end	
-													end		
-												else		
+														end
+													end
+												else
 													local wnd, itm  = cont_slot:FindItemWnd(item) 
 													host.selected_items[item] = wnd			
 													wnd:SetRollover(true)
 													wnd:OnSetSelected(true)
 													wnd:OnSetRollover(true)
 												end
-												
+
 											end, cont_slot)
 										end,
 									}),
@@ -105695,7 +108786,7 @@ PlaceObj('WeaponComponentVisual', {
 																	else
 																	 items[#items + 1] = item 
 																	ctn:RemoveItem(slot_name, item)
-																	end				
+																	end
 																end, items)
 											--SortItemsArray(itemsC)
 											--table.sortby_field(itemsC, "Condition")					
@@ -105704,7 +108795,7 @@ PlaceObj('WeaponComponentVisual', {
 											SortItemsArray(itemsC)
 											--AddItemsToInventory(ctn, items)
 											AddItemsToInventory(ctn, itemsC)
-											
+
 											InventoryUIRespawn()
 										end,
 									}),
@@ -105884,7 +108975,7 @@ PlaceObj('WeaponComponentVisual', {
 											if not context.container then
 												return "hidden"
 											end
-											
+
 											return  "enabled"
 										end,
 										'OnAction', function (self, host, source, ...)
@@ -105925,7 +109016,7 @@ PlaceObj('WeaponComponentVisual', {
 								-- The inventory has some custom scale active. In order to have the fake
 								-- comparison rollovers which are spawned inside this window scale like
 								-- the normal rollovers, we need to override the scale here.
-								
+
 								XWindow.SetOutsideScale(self, terminal.desktop.scale)
 							end,
 						}),
@@ -105933,14 +109024,14 @@ PlaceObj('WeaponComponentVisual', {
 							'name', "SetLayoutSpace(self, x, y, width, height)",
 							'func', function (self, x, y, width, height)
 								-- We want the margins to scale in "inventory scale"
-								
+
 								local dlg = self:ResolveId("node")
 								local dlgScale = dlg.scale
-								
+
 								local xMarg, yMarg = ScaleXY(dlgScale, 100, 110)
 								x = x + xMarg
 								y = y + yMarg
-								
+
 								XWindow.SetLayoutSpace(self, x, y, width, height)
 							end,
 						}),
@@ -105982,7 +109073,7 @@ PlaceObj('WeaponComponentVisual', {
 							button:SetSelected(is_selected)
 						end
 					end
-					self:CompareWeaponSetUI()		
+					self:CompareWeaponSetUI()
 					--self.idCenter:SetContext(context.container,true)
 				end,
 				'InitialMode', "ammo",
@@ -106003,33 +109094,33 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self, ...)
 						self.spawned_popup = false
 						self.item_wnd = false
-						
+
 						if gv_SatelliteView then
 							SetCampaignSpeed(0, GetUICampaignPauseReason("Inventory"))
 						end
-						
+
 						local context = self:GetContext()
 						self.selected_unit = context.unit
 						self.selected_items = {}
 						self.selected_tab = "all"
-						
+
 						self.slots = {}
 						self.compare_wnd = {}
 						self.compare_mode = false
 						self.compare_mode_weaponslot = context.unit.current_weapon=="Handheld A" and 1 or 2
-						
+
 						--self.idInventoryMouseText:SetVisible(false)
 						local retVal = XDialog.Open(self, ...)
-						
+
 						self.idPartyContainer:SelectSquad(gv_Squads[self.selected_unit.Squad])
 						local container_mode = context.container  and "loot" or "ammo"
 						if InventoryDisabled(context) then
 							container_mode = "ammo"
-						end	
+						end
 						if gv_SatelliteView and context.unit and (context.unit.Operation == "Arriving" or context.unit.Operation == "Traveling") then	
-							container_mode = "ammo"		
-						end	
-						
+							container_mode = "ammo"
+						end
+
 						self:SetMode(container_mode)
 						local ctrl_right_area = self.idScrollArea
 						for _, wnd in ipairs(ctrl_right_area) do
@@ -106041,8 +109132,8 @@ PlaceObj('WeaponComponentVisual', {
 									wnd.idName:SetHightlighted(true)	
 									break
 								end
-							end	
-						end		
+							end
+						end
 						self:CompareWeaponSetUI()
 						return retVal
 					end,
@@ -106064,7 +109155,7 @@ PlaceObj('WeaponComponentVisual', {
 						local splitdlg = GetDialog("SplitStackItem")
 						if splitdlg then
 							splitdlg:Close()
-						end	
+						end
 						self:CloseCompare()
 						self:OnEscape()
 					end,
@@ -106133,7 +109224,7 @@ PlaceObj('WeaponComponentVisual', {
 				PlaceObj('XTemplateFunc', {
 					'name', "OpenCompare(self, item_wnd, item)",
 					'func', function (self, item_wnd, item)
-						if next(self.compare_wnd) then 
+						if next(self.compare_wnd) then
 							return false
 						end
 						if not item_wnd or not item then
@@ -106151,8 +109242,8 @@ PlaceObj('WeaponComponentVisual', {
 							SetInventoryHighlights(item, false)					
 							self.compare_mode  = true
 							--HighlightEquipSlots(item, true)
-						end	
-										
+						end
+
 						local container = item_wnd and item_wnd.parent and item_wnd.parent.context
 						local no_compare = IsKindOfClasses(container, "SectorStash", "ItemDropContainer")
 						if no_compare then
@@ -106167,7 +109258,7 @@ PlaceObj('WeaponComponentVisual', {
 							list:SetVAlign("top")
 							list:SetLayoutMethod("HList")
 							list:SetLayoutVSpacing(10)
-							
+
 							local other = {}
 							local is_weapon = item:IsWeapon()
 							local is_grenade = IsKindOf(item, "Grenade")
@@ -106194,7 +109285,7 @@ PlaceObj('WeaponComponentVisual', {
 									end
 								end, self, item, list, other, is_weapon, is_grenade)
 							end
-							
+
 							local context = SubContext(item)
 							context.control = item_wnd		
 							context.other = other					
@@ -106213,7 +109304,7 @@ PlaceObj('WeaponComponentVisual', {
 							local rollover_item = XTemplateSpawn("RolloverInventoryCompare", list, context)
 							rollover_item:SetMargins(box(10,0,0,0))
 							--rollover_item:SetDock("right")
-							
+
 							list:Open()
 							XInventoryItem.RolloverTemplate = ""
 							return true
@@ -106249,7 +109340,7 @@ PlaceObj('WeaponComponentVisual', {
 							end
 							return
 						end
-						
+
 						if mode~="inventory" and dialog ~= self then
 							Msg("CloseInventorySubDialog", "inventory")
 							PlayFX("InventoryClose")
@@ -106261,7 +109352,7 @@ PlaceObj('WeaponComponentVisual', {
 				PlaceObj('XTemplateFunc', {
 					'name', "OnXButtonDown(self, button, controller_id)",
 					'func', function (self, button, controller_id)
-						
+
 						local res = XDialog.OnXButtonDown(self, button, controller_id)
 						if res=="break" then
 							return "break"
@@ -106275,16 +109366,16 @@ PlaceObj('WeaponComponentVisual', {
 									self:CloseCompare()
 									XInventoryItem.RolloverTemplate = "RolloverInventory"
 									self.compare_mode  = not self.compare_mode
-								else					
+								else
 									self.compare_mode  = not self.compare_mode
 									self:OpenCompare()
 								end
-								
+
 								self:ActionsUpdated()
 								return "break"
 							end
 						end
-						
+
 						-- also close compare mode with B
 						if button=="ButtonB" and self.compare_mode then
 							self:CloseCompare()
@@ -106293,7 +109384,7 @@ PlaceObj('WeaponComponentVisual', {
 							self:ActionsUpdated()
 							return "break"
 						end
-						
+
 						-- center on units backpack
 						if button=="RightThumbClick" then
 							local pos, slot
@@ -106309,7 +109400,7 @@ PlaceObj('WeaponComponentVisual', {
 							end
 							return "break"
 						end
-						
+
 						--LeftTrigger
 						if XInput.IsCtrlButtonPressed(controller_id, "LeftTrigger")  then
 							-- open modify weapon
@@ -106323,7 +109414,7 @@ PlaceObj('WeaponComponentVisual', {
 								local _, left, top = win:FindTile(pt)
 								owner = win.context
 								item = owner:GetItemInSlot(win.slot_name, false, left, top)
-							end					
+							end
 							if button=="ButtonA"  then						
 								local win = terminal.desktop:GetMouseTarget(pt)
 								while win and not IsKindOf(win, "XInventorySlot") do
@@ -106337,7 +109428,7 @@ PlaceObj('WeaponComponentVisual', {
 								if self and (not item or not self.selected_items[item]) then
 									self:DeselectMultiItems()		
 								end
-						
+
 								return "break"
 							end
 							if button == "DPadRight" or button == "Right" then
@@ -106377,7 +109468,7 @@ PlaceObj('WeaponComponentVisual', {
 										if witem.Caliber == caliber then
 											weapon = witem
 											return "break"
-										end	
+										end
 									end, ammo.Caliber)
 								elseif item:IsWeapon() then
 									weapon = item							
@@ -106398,9 +109489,9 @@ PlaceObj('WeaponComponentVisual', {
 								if weapon and ammo then
 									local context = self:ResolveId("node"):GetContext()
 									local container = context.context 
-								
+
 									local actionArgs = { target = ammo.class, pos = pos, item_id = weapon.id }
-						
+
 									local ap = CombatActions.Reload:GetAPCost(unit, actionArgs)
 									ap = InventoryIsCombatMode(unit) and ap or 0
 									assert(IsKindOfClasses(unit, "Unit", "UnitData"))
@@ -106409,15 +109500,15 @@ PlaceObj('WeaponComponentVisual', {
 									elseif IsKindOf(unit, "UnitData") then
 										NetSyncEvent("InvetoryAction_RealoadWeapon", unit.session_id,  ap , actionArgs, ammo.class)	
 									end
-						
-									
+
+
 									ObjModified(unit)
 									InventoryUpdate(unit)
 									--PlayFX("WeaponReload", "start", weapon.class, weapon.object_class)
 								end
-							end	
+							end
 						end
-						
+
 						-- exit
 						--[[				if button=="ButtonB" then					
 							if not self:OnEscape() then
@@ -106457,7 +109548,7 @@ PlaceObj('WeaponComponentVisual', {
 							end
 							if clone then 
 								ObjModified(clone)
-							end	
+							end
 							ObjModified(ctx_unit)
 							local prep_context = PrepareInventoryContext(ctx.unit, ctx.container)
 							ctx.unit = prep_context.unit
@@ -106467,7 +109558,7 @@ PlaceObj('WeaponComponentVisual', {
 							InventoryUIResetSquadBag()
 						--					InventoryUIResetSectorStash(sector_id)
 							InventoryUIRespawn()
-							
+
 							if IsKindOf(ctx_unit, "Unit") then
 								if ctx_unit:CanBeControlled() then
 									SelectObj(ctx_unit)
@@ -106484,15 +109575,15 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self)
 						if self.selected_tab ~= "all" then
 							return "hidden"
-						end	
+						end
 						local context = self:GetContext()
 						local container = context and context.container
 						if not container or InventoryIsCombatMode() then return "hidden" end
-						
+
 						if not InventoryIsValidTargetForUnit(container) then
 							return "hidden"
 						end
-						
+
 						local containers = InventoryGetLootContainers(container) or empty_table
 						local hasItem = false
 						for _, cont in ipairs(containers) do
@@ -106500,11 +109591,11 @@ PlaceObj('WeaponComponentVisual', {
 							if cont:GetItemInSlot(container_slot_name) then
 								hasItem = true 
 								break
-							end	
+							end
 						end
 						if not hasItem then return "hidden" end
 						if InventoryDisabled(context) then return "disabled" end
-						
+
 						--check for free space
 						local unit = context.unit
 						if not unit then return end
@@ -106523,7 +109614,7 @@ PlaceObj('WeaponComponentVisual', {
 							local result = container:ForEachItemInSlot(container_slot_name, false, function(item, slot_name, src_left, src_top, units)
 								if IsKindOf(item, "SquadBagItem") then
 									return "break"
-								end	
+								end
 								local is_stack = IsKindOf(item, "InventoryStack")
 								for _, unit in ipairs(units) do
 									local pos, reason = unit:CanAddItem("Inventory",item) 
@@ -106537,9 +109628,9 @@ PlaceObj('WeaponComponentVisual', {
 										end)
 										if res == "break" then
 											return "break"
-										end	
+										end
 									end
-								end		
+								end
 							end, units)
 							if result == "break" then
 								free_space = true
@@ -106573,7 +109664,7 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self)
 						local dlg = self
 						local tab_filter = self.Mode=="loot" and self.selected_tab
-						
+
 						local context = dlg:GetContext()
 						local unit = context.unit
 						if not unit then return end
@@ -106587,7 +109678,7 @@ PlaceObj('WeaponComponentVisual', {
 								table.insert_unique(units, data)
 							end
 						end
-						
+
 						InventoryTakeAll(units, containers)
 					end,
 				}),
@@ -106651,11 +109742,11 @@ PlaceObj('WeaponComponentVisual', {
 						local set1,set2 = self.idUnitInfo.idWeapons1, self.idUnitInfo.idWeapons2
 						local unit = self.selected_unit
 						if not  self.compare_mode and InventoryIsCombatMode(unit) then
-							local action = CombatActions.ChangeWeapon					
+							local action = CombatActions.ChangeWeapon
 							local state, reason = action:GetUIState({unit})
 							local ap = action:GetAPCost(unit)
 							local has_ap = unit:UIHasAP(ap)
-							
+
 							local active_set = self.idUnitInfo["idWeapons"..self.compare_mode_weaponslot]
 							local new_set = self.idUnitInfo["idWeapons"..(self.compare_mode_weaponslot==1 and 2 or 1)]
 							active_set:SetRolloverText("")
@@ -106664,7 +109755,7 @@ PlaceObj('WeaponComponentVisual', {
 									new_set.RolloverTemplate = "SmallRolloverGeneric"
 									new_set:SetRolloverText( T(462153644901, "Character is busy"))
 							elseif state=="disabled" and has_ap then	-- bandage
-							
+
 							elseif has_ap then
 								new_set.RolloverTemplate = "ChangeActiveWeaponAPRollover"
 							else
@@ -106681,7 +109772,7 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self)
 						local unit = self.selected_unit
 						if InventoryIsCombatMode() then
-							local action = CombatActions.ChangeWeapon		
+							local action = CombatActions.ChangeWeapon
 							local state = action:GetUIState({unit}) 
 							local ap= action:GetAPCost(unit)
 							local has_ap = unit:UIHasAP(ap)
@@ -106691,7 +109782,7 @@ PlaceObj('WeaponComponentVisual', {
 							else
 								if IsKindOf(unit, "Unit") then
 									NetStartCombatAction("ChangeWeapon", unit, ap)
-								else	
+								else
 									NetSyncEvent("InvetoryAction_SwapWeapon",unit.session_id, ap) 
 								end
 								PlayFX("UnjamWeapon", "start")
@@ -106707,7 +109798,7 @@ PlaceObj('WeaponComponentVisual', {
 					'func', function (self, mode)
 						local dlg = self
 						local win, button 
-						if InventoryDragItem then												
+						if InventoryDragItem then
 							local bag = GetSquadBagInventory(dlg.context.unit.Squad)
 							local container_slot_name = GetContainerInventorySlotName(dlg.context.container)
 							local slot_ctrl = mode=="ammo" and dlg:GetSlotByName(InventoryStartDragSlotName or container_slot_name, dlg.context.container) or dlg:GetSlotByName(InventoryStartDragSlotName or "Inventory", bag)												
@@ -106733,7 +109824,7 @@ PlaceObj('WeaponComponentVisual', {
 								HighlightWeaponsForAmmo(InventoryDragItem, true)
 								--HighlightAPCost(InventoryDragItem, true, StartDragSource)
 							end
-						end	
+						end
 					end,
 				}),
 				PlaceObj('XTemplateFunc', {
@@ -106769,7 +109860,7 @@ PlaceObj('WeaponComponentVisual', {
 							local idx = table.find(squad.units,context.unit.session_id)
 							idx = idx+1
 							if idx>#squad.units then idx=1 end
-							context.unit = gv_UnitData[squad.units[idx]] 	
+							context.unit = gv_UnitData[squad.units[idx]]
 						else
 							GetInGameInterfaceModeDlg():NextUnit()
 							context.unit = SelectedObj
@@ -106790,7 +109881,7 @@ PlaceObj('WeaponComponentVisual', {
 					'ActionBindable', true,
 					'OnAction', function (self, host, source, ...)
 						local context = host:GetContext()
-						host:CloseCompare()				
+						host:CloseCompare()
 						if InventoryIsCombatMode() then
 							g_Combat:PrevUnit()
 							context.unit = SelectedObj
@@ -106799,7 +109890,7 @@ PlaceObj('WeaponComponentVisual', {
 							local idx = table.find(squad.units,context.unit.session_id)
 							idx = idx-1
 							if idx<1 then idx=1 end
-							context.unit = gv_UnitData[squad.units[idx]] 
+							context.unit = gv_UnitData[squad.units[idx]]
 						else
 							GetInGameInterfaceModeDlg():NextUnit(nil, nil, nil , true)
 							context.unit = SelectedObj
@@ -106890,7 +109981,7 @@ PlaceObj('WeaponComponentVisual', {
 						if host.compare_mode_weaponslot and host.compare_mode_weaponslot~=2 then
 							if host:SwapWeaponSet() then
 								host.compare_mode_weaponslot = 2		
-								host:CompareWeaponSetUI()	
+								host:CompareWeaponSetUI()
 							end
 						end
 					end,
@@ -106939,7 +110030,7 @@ PlaceObj('WeaponComponentVisual', {
 							host.compare_mode_weaponslot = 2
 							host:CloseCompare()
 							host:OpenCompare()
-							host:CompareWeaponSetUI()	
+							host:CompareWeaponSetUI()
 						end
 					end,
 					'IgnoreRepeated', true,
@@ -107007,7 +110098,7 @@ PlaceObj('WeaponComponentVisual', {
 						if host.window_state=="destroying" then 
 							return
 						end
-						if host.compare_mode then				
+						if host.compare_mode then
 							host:CloseCompare("up")
 							host.compare_mode_weaponslot = host.context.unit.current_weapon=="Handheld A" and 1 or 2
 							XInventoryItem.RolloverTemplate = "RolloverInventory"
@@ -107029,7 +110120,7 @@ PlaceObj('WeaponComponentVisual', {
 					'ActionState', function (self, host)
 						if not GetUIStyleGamepad() then
 							return "hidden"
-						end	
+						end
 						if host.compare_mode then
 							self.ActionName = T(917456887182, "Stop Comparing")
 						else
@@ -107053,7 +110144,7 @@ PlaceObj('WeaponComponentVisual', {
 								if dlg then
 									dlg:SetMode("empty")
 									dlg:Close()
-								end	
+								end
 							end
 						end
 					end,
@@ -107061,7 +110152,7 @@ PlaceObj('WeaponComponentVisual', {
 						if host.window_state=="destroying" then 
 							return
 						end
-						if host.compare_mode then				
+						if host.compare_mode then
 							host:CloseCompare("up")
 							host.compare_mode_weaponslot = host.context.unit.current_weapon=="Handheld A" and 1 or 2
 							XInventoryItem.RolloverTemplate = "RolloverInventory"
@@ -107236,8 +110327,8 @@ PlaceObj('WeaponComponentVisual', {
 															mouse_text = InventoryFormatAPMouseText(self.context, item.APCost, mouse_text)
 														end
 													end
-													
-													InventoryShowMouseText(true,mouse_text)								
+
+													InventoryShowMouseText(true,mouse_text)
 													return
 												end,
 											}),
@@ -107329,12 +110420,12 @@ PlaceObj('WeaponComponentVisual', {
 														'OnPress', function (self, gamepad)
 															if self.Toggled then
 																return
-															end	
+															end
 															local dlg = GetDialog(self)
 															local action 
 															if dlg.compare_mode then
 																action = dlg:ActionById("Primary")
-															else	
+															else
 																action = dlg:ActionById("CurrentWeapon1")
 															end
 															action:OnAction(dlg)
@@ -107398,12 +110489,12 @@ PlaceObj('WeaponComponentVisual', {
 														'OnPress', function (self, gamepad)
 															if self.Toggled then
 																return
-															end	
+															end
 															local dlg = GetDialog(self)
 															local action 
 															if dlg.compare_mode then
 																action = dlg:ActionById("Secondary")
-															else	
+															else
 																action = dlg:ActionById("CurrentWeapon2")
 															end
 															action:OnAction(dlg)
@@ -107965,7 +111056,7 @@ PlaceObj('WeaponComponentVisual', {
 												end	 return unit
 										end,
 										'run_before', function (parent, context, item, i, n, last)
-											
+
 										end,
 										'run_after', function (child, context, item, i, n, last)
 											child.unit = context
@@ -108100,7 +111191,7 @@ PlaceObj('WeaponComponentVisual', {
 																		mouse_text = InventoryFormatAPMouseText(self.context, item.APCost, mouse_text)
 																	end
 																end
-																
+
 																InventoryShowMouseText(true,mouse_text)								
 																return
 															end,
@@ -108196,12 +111287,12 @@ PlaceObj('WeaponComponentVisual', {
 																	'OnPress', function (self, gamepad)
 																		if self.Toggled then
 																			return
-																		end	
+																		end
 																		local dlg = GetDialog(self)
 																		local action 
 																		if dlg.compare_mode then
 																			action = dlg:ActionById("Primary")
-																		else	
+																		else
 																			action = dlg:ActionById("CurrentWeapon1")
 																		end
 																		action:OnAction(dlg)
@@ -108266,12 +111357,12 @@ PlaceObj('WeaponComponentVisual', {
 																	'OnPress', function (self, gamepad)
 																		if self.Toggled then
 																			return
-																		end	
+																		end
 																		local dlg = GetDialog(self)
 																		local action 
 																		if dlg.compare_mode then
 																			action = dlg:ActionById("Secondary")
-																		else	
+																		else
 																			action = dlg:ActionById("CurrentWeapon2")
 																		end
 																		action:OnAction(dlg)
@@ -108869,12 +111960,12 @@ PlaceObj('WeaponComponentVisual', {
 										--if not  InventoryIsCombatMode(context.unit) then
 											return context.container
 										end
-										
+
 										local dlg = GetDialog(parent)
 										local tab = dlg.selected_tab
 										if not tab or tab=="all" then
 											return context.container
-										end	
+										end
 										local sector_id = gv_SectorInventory.sector_id
 										gv_SectorInventory:Clear()
 										local preset = InventoryTabs[tab]
@@ -108900,7 +111991,7 @@ PlaceObj('WeaponComponentVisual', {
 													if gv_SatelliteView then	
 														if unit.Squad and gv_Squads[unit.Squad] and context.sector_id ~= gv_Squads[unit.Squad].CurrentSector then
 															return true
-														end	
+														end
 													end
 													return false
 											end,
@@ -108932,20 +112023,20 @@ PlaceObj('WeaponComponentVisual', {
 												'__context', function (parent, context, item, i, n) return item end,
 												'run_after', function (child, context, item, i, n, last)
 													child.container = context
-													
+
 													-- Make sure all containers we are operating on are open, syncing the items with the stash
 													if IsKindOf(context, "ItemContainer") then
 														local unit = GetInventoryUnit()
 														if not context:IsOpened() then
 															NetSyncEvent("OpenContainer", context, unit.session_id)
 														end
-														
+
 														-- Log interaction for any containers opened because they were close to the one being interacted with.
 														if i ~= 1 and IsKindOf(context, "Interactable") then
 															context:LogInteraction(unit, { id = "ProxyLoot" })
 														end
 													end
-													
+
 													local name = T(495002164195, "BAG")
 													local is_sector_stash = IsKindOf(context, "SectorStash")
 													if is_sector_stash then
@@ -108957,9 +112048,9 @@ PlaceObj('WeaponComponentVisual', {
 														name = context.spawner.DisplayName or T(495002164195, "BAG")
 													elseif context:HasMember("DisplayName") then
 														name = context.DisplayName
-													end	
+													end
 													child.idName:SetText(name)
-													
+
 													if not IsMerc(context) then
 														context:ForEachItem(function(item)
 															if not g_GossipItemsSeenByPlayer[item.id] and not g_GossipItemsTakenByPlayer[item.id] and not g_GossipItemsMoveFromPlayerToContainer[item.id] then
@@ -109062,7 +112153,7 @@ PlaceObj('WeaponComponentVisual', {
 													if gv_SatelliteView then	
 														if unit.Squad and gv_Squads[unit.Squad] and context.sector_id == gv_Squads[unit.Squad].CurrentSector then
 															return true
-														end	
+														end
 													end
 													return false
 											end,
@@ -109112,7 +112203,7 @@ PlaceObj('WeaponComponentVisual', {
 															dlg.idCenter:RespawnContent()
 															local selected = dlg.selected_items
 															dlg:DeselectMultiItems()
-															
+
 															ObjModified("inventory tabs")
 														end,
 														'RolloverBackground', RGBA(0, 0, 0, 0),
@@ -109158,7 +112249,7 @@ PlaceObj('WeaponComponentVisual', {
 													local vselect = select and select:GetVisible()
 													local sort =  self:ResolveId("idSort")
 													local vsort = sort and sort:GetVisible()			
-													
+
 													if vtake and not vselect then
 														take:SetHAlign("center")
 													end
@@ -109240,7 +112331,7 @@ PlaceObj('WeaponComponentVisual', {
 													if self.action then
 														self:SetText(self.action.ActionName)
 													end
-													local host = GetActionsHost(self.parent, true) 
+													local host = GetActionsHost(self.parent, true)
 													local hidden = host:TakeAllState()=="hidden"
 													self:SetVisible(not hidden)
 												end,
@@ -109282,7 +112373,7 @@ PlaceObj('WeaponComponentVisual', {
 													if self.action then
 														self:SetText(self.action.ActionName)
 													end
-													local host = GetActionsHost(self.parent, true) 
+													local host = GetActionsHost(self.parent, true)
 													local hidden = host:TakeAllState()=="hidden"
 													self:SetVisible(not hidden)
 												end,
@@ -109379,16 +112470,16 @@ PlaceObj('WeaponComponentVisual', {
 															wnd:OnSetSelected(true)			
 															wnd:OnSetRollover(true)
 															cont_slot = slot
-														end	
-													end		
-												else		
+														end
+													end
+												else
 													local wnd, itm  = cont_slot:FindItemWnd(item) 
 													host.selected_items[item] = wnd			
 													wnd:SetRollover(true)
 													wnd:OnSetSelected(true)
 													wnd:OnSetRollover(true)
 												end
-												
+
 											end, cont_slot)
 										end,
 									}),
@@ -109411,7 +112502,7 @@ PlaceObj('WeaponComponentVisual', {
 																	else
 																	 items[#items + 1] = item 
 																	ctn:RemoveItem(slot_name, item)
-																	end				
+																	end
 																end, items)
 											--SortItemsArray(itemsC)
 											--table.sortby_field(itemsC, "Condition")					
@@ -109420,7 +112511,7 @@ PlaceObj('WeaponComponentVisual', {
 											SortItemsArray(itemsC)
 											--AddItemsToInventory(ctn, items)
 											AddItemsToInventory(ctn, itemsC)
-											
+
 											InventoryUIRespawn()
 										end,
 									}),
@@ -109594,7 +112685,7 @@ PlaceObj('WeaponComponentVisual', {
 											if not context.container then
 												return "hidden"
 											end
-											
+
 											return  "enabled"
 										end,
 										'OnAction', function (self, host, source, ...)
@@ -109635,7 +112726,7 @@ PlaceObj('WeaponComponentVisual', {
 								-- The inventory has some custom scale active. In order to have the fake
 								-- comparison rollovers which are spawned inside this window scale like
 								-- the normal rollovers, we need to override the scale here.
-								
+
 								XWindow.SetOutsideScale(self, terminal.desktop.scale)
 							end,
 						}),
@@ -109643,14 +112734,14 @@ PlaceObj('WeaponComponentVisual', {
 							'name', "SetLayoutSpace(self, x, y, width, height)",
 							'func', function (self, x, y, width, height)
 								-- We want the margins to scale in "inventory scale"
-								
+
 								local dlg = self:ResolveId("node")
 								local dlgScale = dlg.scale
-								
+
 								local xMarg, yMarg = ScaleXY(dlgScale, 100, 110)
 								x = x + xMarg
 								y = y + yMarg
-								
+
 								XWindow.SetLayoutSpace(self, x, y, width, height)
 							end,
 						}),
@@ -109782,7 +112873,7 @@ PlaceObj('WeaponComponentVisual', {
 								action = CombatActions.Reveal
 								state = "enabled"
 							end
-							
+
 							local context = SubContext(Selection, {
 								action = action, 
 								iAction = action, 
@@ -109803,7 +112894,7 @@ PlaceObj('WeaponComponentVisual', {
 								local action = self.context.action
 								if not action then return end
 								local state = action:GetUIState(Selection)
-								
+
 								local text = ""
 								if GetUIStyleGamepad() then
 									local buttonXIsStealth = DetermineUnitCombatActionButtonX()
@@ -109822,7 +112913,7 @@ PlaceObj('WeaponComponentVisual', {
 									text = GetShortcutButtonT("toggleHide")
 									self:SetText(T{775518317251, "[<name>]", name = text})
 								end
-								
+
 								if state == "enabled" then
 									self:SetColumns(2)
 									self:SetImage(action:GetActionIcon(Selection))
@@ -109830,10 +112921,10 @@ PlaceObj('WeaponComponentVisual', {
 									self:SetColumns(1)
 									self:SetImage("UI/Icons/Hud/stealth_disabled.tga")
 								end
-								
+
 								self:SetEnabled(state == "enabled")
 								self:SetRolloverText(action:GetActionDescription(Selection))
-								
+
 								-- take cover action
 								UpdateTakeCoverAction()
 							end,
@@ -109866,10 +112957,10 @@ PlaceObj('WeaponComponentVisual', {
 								'func', function (self)
 									self:SetSelected(false)
 									self:OnContextUpdate()
-									
+
 									local dlg = GetDialog(self)
 									dlg:ActionBarUnfocusCheck()
-									
+
 									XWindow.OnKillFocus(self)
 								end,
 							}),
@@ -109996,7 +113087,7 @@ PlaceObj('WeaponComponentVisual', {
 								'func', function (self)
 									local dlg = GetDialog(self)
 									dlg:ActionBarUnfocusCheck()
-									
+
 									XWindow.OnKillFocus(self)
 								end,
 							}),
@@ -110035,7 +113126,7 @@ PlaceObj('WeaponComponentVisual', {
 											local node = self:ResolveId("node")
 											local signature = node.idSignatureAbilitiesContainer
 											if not signature then return "break" end
-											
+
 											local firstItem = signature and signature[1]
 											if firstItem then
 												signature:SetFocus()
@@ -110048,7 +113139,7 @@ PlaceObj('WeaponComponentVisual', {
 										igi:SetFocus()
 										return "break"
 									end
-									
+
 									return XList.OnShortcut(self, shortcut, source, ...)
 								end,
 							}),
@@ -110090,7 +113181,7 @@ PlaceObj('WeaponComponentVisual', {
 								local bar = igi and igi:ResolveId("idBottomBar")
 								local focused = bar and focus and focus:IsWithin(bar)
 								if igi.action then focused = true end
-								
+
 								self:SetText(self.Text)
 								self:SetVisible(GetUIStyleGamepad() and not focused)
 							end,
@@ -110112,7 +113203,7 @@ PlaceObj('WeaponComponentVisual', {
 									'name', "Open(self)",
 									'func', function (self)
 										XWindow.Open(self)
-										
+
 										self:CreateThread("focus-observer", function()
 											while self.window_state ~= "destroying" do
 												self.parent:OnContextUpdate()
@@ -110142,7 +113233,7 @@ PlaceObj('WeaponComponentVisual', {
 								local bar = igi and igi:ResolveId("idBottomBar")
 								local focused = bar and focus and focus:IsWithin(bar)
 								if igi.action then focused = true end
-								
+
 								self:SetText(self.Text)
 								self:SetVisible(GetUIStyleGamepad() and not focused)
 							end,
@@ -110164,7 +113255,7 @@ PlaceObj('WeaponComponentVisual', {
 									'name', "Open(self)",
 									'func', function (self)
 										XWindow.Open(self)
-										
+
 										self:CreateThread("focus-observer", function()
 											while self.window_state ~= "destroying" do
 												self.parent:OnContextUpdate()
@@ -110223,7 +113314,7 @@ PlaceObj('WeaponComponentVisual', {
 										local passiveBackground = RGBA(52, 55, 61, 230)
 										local activeBackground = RGBA(32, 35, 47, 215)
 										local unit = context[1]
-										
+
 										if action and action.ActionType == "Passive" then
 											self:SetBackground(passiveBackground)
 											self:SetRolloverBackground(passiveBackground)
@@ -110264,14 +113355,14 @@ PlaceObj('WeaponComponentVisual', {
 											local noClr = const.PDAUIColors.noClr
 											local selectedColored =const.HUDUIColors.selectedColored
 											local defaultColor = const.HUDUIColors.defaultColor
-											
+
 											self.current_action = true
 											self:SetBackground(selected and titleColor or noClr)
 											self:SetRolloverBackground(selected and titleColor or noClr)
 											self:SetBorderColor(selected and selBorderColor or noClr)
 											self:SetRolloverBorderColor(selected and selBorderColor or noClr)
 											self.idText:SetTextStyle(selected and "HUDButtonKeybindActive" or "HUDButtonKeybind")
-											
+
 											if not selected and self.NormalBackground then
 												self:SetBackground(self.NormalBackground)
 											end
@@ -110316,7 +113407,7 @@ PlaceObj('WeaponComponentVisual', {
 								'func', function (self)
 									local dlg = GetDialog(self)
 									dlg:ActionBarUnfocusCheck()
-									
+
 									XWindow.OnKillFocus(self)
 								end,
 							}),
@@ -110339,7 +113430,7 @@ PlaceObj('WeaponComponentVisual', {
 										igi:SetFocus()
 										return "break"
 									end
-									
+
 									return XList.OnShortcut(self, shortcut, source, ...)
 								end,
 							}),
@@ -113910,1189 +117001,52 @@ PlaceObj('WeaponComponentVisual', {
 		}),
 		}),
 	-- JAZZ-WEAPON-RAIL-001 components begin
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 300,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003101, --[[ModItemWeaponComponent JAZZ_Dovetail_AK DisplayName]] "Ласточкин хвост"),
-	DisplayNamePlural = T(990003101, --[[ModItemWeaponComponent JAZZ_Dovetail_AK DisplayNamePlural]] "Ласточкин хвост"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/AKSeriaMount.png",
-	ModificationDifficulty = 0,
-	Slot = "Dovetail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "AKM",
-				Entity = "AKSeriaMount",
-				Slot = "General",
-				param_bindings = false,
-			}),
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "AK74",
-				Entity = "AKSeriaMount",
-				Slot = "General",
-				param_bindings = false,
-			}),
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "AEK971",
-				Entity = "AKSeriaMount",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "PP19Bizon",
-				Entity = "AKSeriaMount",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Dovetail_AK",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 300,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003101, --[[ModItemWeaponComponent JAZZ_Dovetail_AKSU DisplayName]] "Ласточкин хвост"),
-	DisplayNamePlural = T(990003101, --[[ModItemWeaponComponent JAZZ_Dovetail_AKSU DisplayNamePlural]] "Ласточкин хвост"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountAKS74U_01.png",
-	ModificationDifficulty = 0,
-	Slot = "Dovetail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "AKSU",
-				Entity = "WeaponAttA_MountAKS74U_01",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Dovetail_AKSU",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 300,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003101, --[[ModItemWeaponComponent JAZZ_Dovetail_SVD DisplayName]] "Ласточкин хвост"),
-	DisplayNamePlural = T(990003101, --[[ModItemWeaponComponent JAZZ_Dovetail_SVD DisplayNamePlural]] "Ласточкин хвост"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountDragunov_01.png",
-	ModificationDifficulty = 0,
-	Slot = "Dovetail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "DragunovSVD",
-				Entity = "WeaponAttA_MountDragunov_01",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Dovetail_SVD",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 300,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003101, --[[ModItemWeaponComponent JAZZ_Dovetail_Val DisplayName]] "Ласточкин хвост"),
-	DisplayNamePlural = T(990003101, --[[ModItemWeaponComponent JAZZ_Dovetail_Val DisplayNamePlural]] "Ласточкин хвост"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/ValVSSMount.png",
-	ModificationDifficulty = 0,
-	Slot = "Dovetail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "AS_Val",
-				Entity = "ValVSSMount",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "VSS",
-				Entity = "ValVSSMount",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Dovetail_Val",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003105, --[[ModItemWeaponComponent JAZZ_Rail_NATO_AK DisplayName]] "Переходник НАТО"),
-	DisplayNamePlural = T(990003105, --[[ModItemWeaponComponent JAZZ_Rail_NATO_AK DisplayNamePlural]] "Переходник НАТО"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountAK47.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "AKM",
-				Entity = "WeaponAttA_MountAK47",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "AEK971",
-				Entity = "WeaponAttA_MountAK47",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "AK74M",
-				Entity = "WeaponAttA_MountAK47",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "AK105",
-				Entity = "WeaponAttA_MountAK47",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_NATO_AK",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003105, --[[ModItemWeaponComponent JAZZ_Rail_NATO_SVD DisplayName]] "Переходник НАТО"),
-	DisplayNamePlural = T(990003105, --[[ModItemWeaponComponent JAZZ_Rail_NATO_SVD DisplayNamePlural]] "Переходник НАТО"),
-	Icon = "UI/Icons/Upgrades/default_handguard",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
 
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_NATO_SVD",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003105, --[[ModItemWeaponComponent JAZZ_Rail_NATO_Val DisplayName]] "Переходник НАТО"),
-	DisplayNamePlural = T(990003105, --[[ModItemWeaponComponent JAZZ_Rail_NATO_Val DisplayNamePlural]] "Переходник НАТО"),
-	Icon = "UI/Icons/Upgrades/default_handguard",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
 
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_NATO_Val",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_AR DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_AR DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/CAR15Mount.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "CAR15",
-				Entity = "CAR15Mount",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "M16A1",
-				Entity = "CAR15Mount",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "AR10",
-				Entity = "CAR15Mount",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_AR",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M16A2 DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M16A2 DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/CAR15Mount.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "M16A2",
-				Entity = "CAR15Mount",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_M16A2",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M16A2_Side DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M16A2_Side DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountFrontCAR15.png",
-	ModificationDifficulty = 0,
-	Slot = "RailSide",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "M16A2",
-				Entity = "WeaponAttA_MountFrontCAR15",
-				Slot = "Mount3",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_M16A2_Side",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_AUG DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_AUG DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountSteyr.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "AUG",
-				Entity = "WeaponAttA_MountSteyr",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_AUG",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_AUG_Side DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_AUG_Side DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_SideMountSteyr.png",
-	ModificationDifficulty = 0,
-	Slot = "RailSide",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "AUG",
-				Entity = "WeaponAttA_SideMountSteyr",
-				Slot = "Mountside",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_AUG_Side",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_FAMAS DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_FAMAS DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountAnaconda.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "FAMAS",
-				Entity = "WeaponAttA_MountAnaconda",
-				Slot = "Mount1",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_FAMAS",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_FAL DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_FAL DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountFNFal_01.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "FNFAL",
-				Entity = "WeaponAttA_MountFNFal_01",
-				Slot = "Mount1",
-				param_bindings = false,
-			}),
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "JAZZ_FNFAL_Tactical",
-				Entity = "WeaponAttA_MountFNFal_01",
-				Slot = "Mount1",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_FAL",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_G3 DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_G3 DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/G3Mount.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "G3A3",
-				Entity = "G3Mount",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "G3A4",
-				Entity = "G3Mount",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "G3SniperV1",
-				Entity = "G3Mount",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_G3",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_G36 DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_G36 DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountHKG36_01.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "G36",
-				Entity = "WeaponAttA_MountHKG36_01",
-				Slot = "Mount1",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_G36",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_HK21 DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_HK21 DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountHK21_01.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "HK21",
-				Entity = "WeaponAttA_MountHK21_01",
-				Slot = "Mount1",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_HK21",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_HK33 DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_HK33 DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/HK33__Mount.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "HK33",
-				Entity = "HK33__Mount",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_HK33",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Galil DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Galil DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountGalil.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "Galil",
-				Entity = "WeaponAttA_MountGalil",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_Galil",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M24 DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M24 DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountM24.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "M24Sniper",
-				Entity = "WeaponAttA_MountM24",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_M24",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Winchester DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Winchester DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountWinchester.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "Winchester1894",
-				Entity = "WeaponAttA_MountWinchester",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_Winchester",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_AA12 DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_AA12 DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountAA12_02.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "AA12",
-				Entity = "WeaponAttA_MountAA12_02",
-				Slot = "Mount2",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_AA12",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Ithaca DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Ithaca DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/Ithaca_Rail.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "Ithaca",
-				Entity = "Ithaca_Rail",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_Ithaca",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_R870 DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_R870 DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/UMPScopeRail.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "R870",
-				Entity = "UMPScopeRail",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_R870",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_UMP DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_UMP DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/UMPScopeRail.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "UMP45",
-				Entity = "UMPScopeRail",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_UMP",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_MP5K DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_MP5K DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountMP5.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "MP5K",
-				Entity = "WeaponAttA_MountMP5",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_MP5K",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_UZI DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_UZI DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountUzi_02.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "UZI",
-				Entity = "WeaponAttA_MountUzi_02",
-				Slot = "Mount2",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_UZI",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_MicroUZI DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_MicroUZI DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountUzi_01.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "MicroUZI",
-				Entity = "WeaponAttA_MountUzi_01",
-				Slot = "Mount1",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_MicroUZI",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M14 DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M14 DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/JAZZ_M14_OpticsMount.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "M14SAW",
-				Entity = "JAZZ_M14_OpticsMount",
-				Slot = "Opticsmount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_M14",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 1000,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003124, --[[ModItemWeaponComponent JAZZ_M14_SniperKit DisplayName]] "Sniper Kit"),
-	DisplayNamePlural = T(990003124, --[[ModItemWeaponComponent JAZZ_M14_SniperKit DisplayNamePlural]] "Sniper Kit"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/JAZZ_M14_OpticsMount.png",
-	ModificationDifficulty = 0,
-	Slot = "Conversion",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "M14SAW",
-				Entity = "JAZZ_M14_OpticsMount",
-				Slot = "Opticsmount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-M14M21-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_M14_SniperKit",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M21 DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M21 DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/JAZZ_M14_OpticsMount.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "M21",
-				Entity = "JAZZ_M14_OpticsMount",
-				Slot = "Opticsmount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_M21",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_MkIII DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_MkIII DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_SideMountM14.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "JAZZ_M14_MkIII",
-				Entity = "WeaponAttA_SideMountM14",
-				Slot = "Mountside",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_MkIII",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M1A DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_M1A DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/JAZZ_M14_OpticsMount.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "M1A",
-				Entity = "JAZZ_M14_OpticsMount",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_M1A",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Commando DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Commando DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountFrontCAR15.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "M4Commando",
-				Entity = "WeaponAttA_MountFrontCAR15",
-				Slot = "Mountfront",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_Commando",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_PSG DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_PSG DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_FrontMountM24.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "PSG1",
-				Entity = "WeaponAttA_FrontMountM24",
-				Slot = "Mountfront",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_PSG",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Beretta DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Beretta DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountBeretta.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "Bereta92",
-				Entity = "WeaponAttA_MountBeretta",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_Beretta",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_PistolUnder DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_PistolUnder DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountBottomCAR15.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "CZ52",
-				Entity = "WeaponAttA_MountBottomCAR15",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "MAC1950",
-				Entity = "WeaponAttA_MountBottomCAR15",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_PistolUnder",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_P220 DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_P220 DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/P220RailUnder.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "P220",
-				Entity = "P220RailUnder",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_P220",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 100,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Anaconda DisplayName]] "Планка"),
-	DisplayNamePlural = T(990003102, --[[ModItemWeaponComponent JAZZ_Rail_Anaconda DisplayNamePlural]] "Планка"),
-	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountAnaconda.png",
-	ModificationDifficulty = 0,
-	Slot = "Rail",
-	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "ColtAnaconda",
-				Entity = "WeaponAttA_MountAnaconda",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Rail_Anaconda",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 1000,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003111, --[[ModItemWeaponComponent JAZZ_Conversion_Mosin DisplayName]] "Снайперская винтовка Мосина"),
-	DisplayNamePlural = T(990003111, --[[ModItemWeaponComponent JAZZ_Conversion_Mosin DisplayNamePlural]] "Снайперская винтовка Мосина"),
-	Icon = "UI/Icons/Upgrades/default_handguard",
-	ModificationDifficulty = 0,
-	Slot = "Conversion",
-	Visuals = {
 
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Conversion_Mosin",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 1000,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003112, --[[ModItemWeaponComponent JAZZ_Conversion_SVT DisplayName]] "СВТ-40 с ПУ"),
-	DisplayNamePlural = T(990003112, --[[ModItemWeaponComponent JAZZ_Conversion_SVT DisplayNamePlural]] "СВТ-40 с ПУ"),
-	Icon = "UI/Icons/Upgrades/default_handguard",
-	ModificationDifficulty = 0,
-	Slot = "Conversion",
-	Visuals = {
 
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Conversion_SVT",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 1000,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003113, --[[ModItemWeaponComponent JAZZ_Conversion_G43 DisplayName]] "G43 с ZF4"),
-	DisplayNamePlural = T(990003113, --[[ModItemWeaponComponent JAZZ_Conversion_G43 DisplayNamePlural]] "G43 с ZF4"),
-	Icon = "UI/Icons/Upgrades/default_handguard",
-	ModificationDifficulty = 0,
-	Slot = "Conversion",
-	Visuals = {
 
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Conversion_G43",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 1000,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003114, --[[ModItemWeaponComponent JAZZ_Conversion_Springfield DisplayName]] "Springfield M1903A4"),
-	DisplayNamePlural = T(990003114, --[[ModItemWeaponComponent JAZZ_Conversion_Springfield DisplayNamePlural]] "Springfield M1903A4"),
-	Icon = "UI/Icons/Upgrades/default_handguard",
-	ModificationDifficulty = 0,
-	Slot = "Conversion",
-	Visuals = {
 
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Conversion_Springfield",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 1000,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003115, --[[ModItemWeaponComponent JAZZ_Conversion_Gewehr DisplayName]] "Gewehr 98 с ZF"),
-	DisplayNamePlural = T(990003115, --[[ModItemWeaponComponent JAZZ_Conversion_Gewehr DisplayNamePlural]] "Gewehr 98 с ZF"),
-	Icon = "UI/Icons/Upgrades/default_handguard",
-	ModificationDifficulty = 0,
-	Slot = "Conversion",
-	Visuals = {
 
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Conversion_Gewehr",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 1000,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003116, --[[ModItemWeaponComponent JAZZ_Conversion_STG DisplayName]] "StG-44 с ZF4"),
-	DisplayNamePlural = T(990003116, --[[ModItemWeaponComponent JAZZ_Conversion_STG DisplayNamePlural]] "StG-44 с ZF4"),
-	Icon = "UI/Icons/Upgrades/default_handguard",
-	ModificationDifficulty = 0,
-	Slot = "Conversion",
-	Visuals = {
 
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Conversion_STG",
-}),
-PlaceObj('ModItemWeaponComponent', {
-	AdditionalCosts = {
-		PlaceObj('WeaponComponentCost', {
-			'Amount', 1000,
-			'Type', "Parts",
-		}),
-	},
-	Cost = 0,
-	DisplayName = T(990003117, --[[ModItemWeaponComponent JAZZ_Conversion_Garand DisplayName]] "Снайперский М1 Гаранд"),
-	DisplayNamePlural = T(990003117, --[[ModItemWeaponComponent JAZZ_Conversion_Garand DisplayNamePlural]] "Снайперский М1 Гаранд"),
-	Icon = "UI/Icons/Upgrades/default_handguard",
-	ModificationDifficulty = 0,
-	Slot = "Conversion",
-	Visuals = {
 
-	},
-	comment = "JAZZ-WEAPON-RAIL-001",
-	group = "JAZZ Rails",
-	id = "JAZZ_Conversion_Garand",
-}),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 -- JAZZ-WEAPON-RAIL-001 components end
 
 	PlaceObj('ModItemLocTable', {
@@ -115177,7 +117131,7 @@ PlaceObj('ModItemWeaponComponent', {
 							if operation_preset.related_stat_2 then
 								local statProp1 = table.find_value(UnitPropertiesStats:GetProperties(), "id",operation_preset.related_stat).name
 								local statProp2 = table.find_value(UnitPropertiesStats:GetProperties(), "id",operation_preset.related_stat_2).name
-							
+
 								text = text.."\n"..T{404190626821, "<em>Mercs are compared by their <related_stat> and <related_stat_2><em>", related_stat = statProp1, related_stat_2 = statProp2}
 								node.idMsgText:SetText(text)
 								node.idMsgText:SetVisible(true)
@@ -115261,7 +117215,7 @@ PlaceObj('ModItemWeaponComponent', {
 											local dev = 10
 											if last>10 and last%10<3 then
 												dev = last/2 +last%2
-											end	
+											end
 											local row= i%dev ==0  and i/dev or i/dev+1
 											child:SetGridY(row)
 											child:SetGridX(i%dev==0 and dev  or i%dev)
@@ -115281,12 +117235,12 @@ PlaceObj('ModItemWeaponComponent', {
 													local prof = mode_param.profession
 													local list_prof = self.context.list_as_prof
 													local slots = operation_preset:GetSectorSlots(prof, host.context)
-													
+
 													local node = self:ResolveId("node")
 													if slots~=-1 then
 														slots = 1 + (mode_param.other_free_slots and #mode_param.other_free_slots)
-													end	
-													
+													end
+
 													if merc.class == "free_space" then
 													elseif merc.class == "empty" then
 														local other_free_slots = slots ~= -1 and {}
@@ -115319,7 +117273,7 @@ PlaceObj('ModItemWeaponComponent', {
 															rawset(self, "selected", false)
 															self:SetStyle(false)
 														end
-														
+
 														rawset(self, "selected", selected)
 														self:SetStyle(selected)
 														host.idActionBar:OnUpdateActions()
@@ -115330,12 +117284,12 @@ PlaceObj('ModItemWeaponComponent', {
 															selected_mercs[#selected_mercs+1] = mc
 															if mc~=merc then
 																selected_mercs_witout_me[#selected_mercs_witout_me+1] = mc
-															end	
+															end
 														end
 														local costs = GetOperationCosts(selected_mercs, operation, prof,mode_param.operation_slot_idx, mode_param.other_free_slots)
 														host.idCosts:SetVisible(next(costs))
 														host.idCosts:SetContext(costs)
-														
+
 														-- Update ETA							
 														local healing = IsOperationHealing(operation)
 														local nselected_idx = 0
@@ -115484,7 +117438,7 @@ PlaceObj('ModItemWeaponComponent', {
 								selected[#selected + 1] = m.context.merc
 							end
 						end
-						
+
 						return #selected > 0 and "enabled" or "disabled"
 					end,
 					'OnAction', function (self, host, source, ...)
@@ -115496,11 +117450,11 @@ PlaceObj('ModItemWeaponComponent', {
 							end
 						end
 						if #selected == 0 then return end
-						
+
 						local mode_param = host.context
 						local operation = mode_param.operation
 						local prof = mode_param.profession
-										
+
 						CreateRealTimeThread(function()
 							if host.window_state == "destroying" then return end
 							-- in selected are newly assigned mercs
@@ -115556,7 +117510,7 @@ PlaceObj('ModItemWeaponComponent', {
 						if IsCraftOperation(operation_id)then
 							if mode == "progress" and sector.operations_temp_data and  sector.operations_temp_data[operation_id]  then
 								sector.operations_temp_data[operation_id].pick_item = false
-							end	
+							end
 							if sector.operations_temp_data and  sector.operations_temp_data[operation_id] and sector.operations_temp_data[operation_id].pick_item then
 								mode = "pick_item"
 							end
@@ -115609,7 +117563,7 @@ PlaceObj('ModItemWeaponComponent', {
 							if has_prev_data and diff then
 								local popupHost = GetDialog("PDADialogSatellite")
 								popupHost = popupHost and popupHost:ResolveId("idDisplayPopupHost")
-								
+
 								local qdlg = CreateQuestionBox(
 										popupHost,
 										T(824112417429, "Warning"),
@@ -115632,7 +117586,7 @@ PlaceObj('ModItemWeaponComponent', {
 							--host:Close()
 							if not start_time then
 								PlayFX("ActivityStarted", "start", operation_id)
-							end	
+							end
 							SetBackDialogMode(host)
 						end)
 					end,
@@ -115699,7 +117653,7 @@ PlaceObj('ModItemWeaponComponent', {
 									'OnAction', function (self, host, source, ...)
 										local dlg = GetDialog("SectorOperationsAssignDlgUI")
 										if dlg then dlg:Close() end
-										
+
 										local dlg = host.idBase.idMain
 										local ctxMenu = XTemplateSpawn("SectorOperationStatsPopupUI", host, dlg)
 										ctxMenu.Id = "idStatsPopup"
@@ -115713,15 +117667,15 @@ PlaceObj('ModItemWeaponComponent', {
 													if t.action.ActionId=="ChangeStat" then
 														ctxMenu:SetAnchor(t.box)
 														ctxMenu:InvalidateLayout()
-													end	
-												end		
+													end
+												end
 											end
 										end
 										local button = host.idActionBar[1][1]								
 										ctxMenu:SetAnchor(button.box)
 										ctxMenu:SetMaxWidth(button.MaxWidth)
 										ctxMenu:SetMinWidth(button.MinWidth)
-										
+
 										ctxMenu:Open()							
 										ctxMenu:SetFocus()
 									end,
@@ -115743,22 +117697,22 @@ PlaceObj('ModItemWeaponComponent', {
 										if IsCraftOperation(operation_id) then
 											return "hidden"
 										end
-										
+
 										if GetDialog("SectorOperationsAssignDlgUI") then
 											return "disabled"
 										end
-										
+
 										if operation_id=="TrainMercs" then
 											local mercs = GetOperationProfessionals(sector.Id, operation_id, "Student")
 											if not next(mercs) then
 												return "disabled"
-											end	
+											end
 										else
 											for _, prof in ipairs(operation.Professions) do
 												local profession = prof.id	
 												if #GetOperationProfessionals(sector.Id, operation_id,profession)<=0 then 
 													return "disabled"
-												end	
+												end
 											end
 										end
 										return  "enabled"
@@ -115766,7 +117720,7 @@ PlaceObj('ModItemWeaponComponent', {
 									'OnAction', function (self, host, source, ...)
 										local dlg = GetDialog("SectorOperationsAssignDlgUI")
 										if dlg then dlg:Close() end
-										
+
 										host.idBase.idMain:StartOperation(host)
 									end,
 									'FXMouseIn', "activityAssignStartHover",
@@ -115781,12 +117735,12 @@ PlaceObj('ModItemWeaponComponent', {
 									'ActionShortcut', "P",
 									'ActionGamepad', "ButtonY",
 									'ActionState', function (self, host)
-										local operation_id = host.mode_param.operation								
+										local operation_id = host.mode_param.operation
 										local sector = host.context
 										local operation = SectorOperations[operation_id]
 										if not IsCraftOperation(operation_id) then
 											return "hidden"
-										end	
+										end
 										if GetDialog("SectorOperationsAssignDlgUI") then
 											return "disabled"
 										end
@@ -115795,15 +117749,15 @@ PlaceObj('ModItemWeaponComponent', {
 											local profession = prof.id	
 											if #GetOperationProfessionals(sector.Id, operation_id,profession)<=0 then 
 												return "disabled"
-											end	
+											end
 										end
-										
+
 										return  "enabled"
 									end,
 									'OnAction', function (self, host, source, ...)
 										local dlg = GetDialog("SectorOperationsAssignDlgUI")
 										if dlg then dlg:Close() end
-										
+
 										local dlg = host.idBase.idMain
 										if dlg then
 											local sector = host.context
@@ -115851,7 +117805,7 @@ PlaceObj('ModItemWeaponComponent', {
 										local operation = SectorOperations[operation_id]
 										if not IsCraftOperation(operation_id) then
 											return "hidden"
-										end	
+										end
 										self.ActionName = operation_id == "RepairItems" and  T(101121777005, "Pick Mechanic") or T(393929951034, "Pick Crafter")
 										return  "enabled"
 									end,
@@ -115918,13 +117872,13 @@ PlaceObj('ModItemWeaponComponent', {
 											local mercs = GetOperationProfessionals(sector.Id, operation_id, "Student")
 											if not next(mercs) then
 												return "disabled"
-											end	
-										else		
+											end
+										else
 											for _, prof in ipairs(operation.Professions) do
 												local profession = prof.id	
 												if #GetOperationProfessionals(sector.Id, operation_id,profession)<=0 then 
 													return "disabled"
-												end	
+												end
 											end
 										end
 										return  "enabled"
@@ -115958,15 +117912,15 @@ PlaceObj('ModItemWeaponComponent', {
 										--TODO: not sync
 										local operation_id = host.mode_param.operation
 										local sector = host.context
-										
+
 										sector.started_operations = sector.started_operations or {}
 										local prev_start_time = sector.started_operations[operation_id]
-										
+
 										sector.started_operations[operation_id] =  false
 										local mercs = GetOperationProfessionals(sector.Id, operation_id)
 										for _, m in ipairs(mercs) do									
 											Msg("OperationTimeUpdated",m, operation_id)
-										end	
+										end
 										local dlg = host.idBase.idMain
 										FillTempDataOnOpen(sector,operation_id)								
 										local mercs = GetOperationProfessionals(sector.Id, operation_id)
@@ -115974,14 +117928,14 @@ PlaceObj('ModItemWeaponComponent', {
 										local costs = GatOperationCostsArray(sector.Id,SectorOperations[operation_id])
 										RemoveTimelineEvent("activity-temp")
 										RemoveTimelineEvent("sector-activity-" .. sector.Id .. "-" .. operation_id)
-										
+
 										NetSyncEvent("ChangeSectorOperation",sector.Id,operation_id)
 										--								for i, merc in ipairs(mercs) do
 										--									NetSyncEvent("RestoreOperationCost", merc.session_id, costs[i])
 										--								end
 										local temp = table.copy(sector.operations_temp_data[operation_id] or empty_table)
 										--								NetSyncEvent("InterruptSectorOperation", sector.Id,operation_id)
-										
+
 										--[[function NetSyncEvents.InterruptSectorOperation(sector_id, operation, reason)
 											OperationsSync_SuspendObjModified()
 											local mercs = GetOperationProfessionals(sector_id, operation)
@@ -115994,17 +117948,17 @@ PlaceObj('ModItemWeaponComponent', {
 											if sector.started_operations then
 												sector.started_operations[operation] = false
 											end
-										
+
 											ObjModified(sector)
 										end
-										]]								
+										]]
 										dlg:SetMode("change", {operation=operation_id})								
 										sector.operations_prev_data  = false
 										sector.operations_prev_data = table.copy(temp)
 										sector.operations_prev_data.prev_start_time = prev_start_time
 										sector.operations_prev_data.training_stat = sector.training_stat
 										sector.operations_prev_data.operation_id = operation_id
-										
+
 										--[[								CreateRealTimeThread(function(temp, host)
 											for m_id, merc_data in pairs(temp) do
 												for i, m_prof_data in ipairs(merc_data) do
@@ -116042,7 +117996,7 @@ PlaceObj('ModItemWeaponComponent', {
 								'ActionState', function (self, host)
 									local operation = host.mode_param.operation
 									local sector_id = host.context.Id
-									
+
 									local mercs = GetOperationProfessionals(sector_id, operation)
 									if #mercs<=0 then
 										return "hidden"
@@ -116055,7 +118009,7 @@ PlaceObj('ModItemWeaponComponent', {
 								'OnAction', function (self, host, source, ...)
 									local dlg = GetDialog("SectorOperationsAssignDlgUI")
 									if dlg then dlg:Close() end
-									 
+
 									local args = {...}
 									CreateRealTimeThread(function(args)								
 										if host.window_state == "destroying" then return end
@@ -116073,10 +118027,10 @@ PlaceObj('ModItemWeaponComponent', {
 											if restore_txt ~= "" then
 												restore_txt = T{548330460792, "You will be refunded <cost>.", cost = restore_txt}
 											end
-											
+
 											local popupHost = GetDialog("PDADialogSatellite")
 											popupHost = popupHost and popupHost:ResolveId("idDisplayPopupHost")
-											
+
 											local dlg = CreateQuestionBox(
 												popupHost,
 												T(824112417429, "Warning"),
@@ -116105,7 +118059,7 @@ PlaceObj('ModItemWeaponComponent', {
 											end
 											if sector.operations_temp_data then
 												 sector.operations_temp_data [operation] = false
-											end	
+											end
 											if host.window_state == "destroying" then return end
 											--host:Close()
 											SetBackDialogMode(host)
@@ -116239,7 +118193,7 @@ PlaceObj('ModItemWeaponComponent', {
 											node.idQueuedText:SetText(T{539301898339, "Queued Items<right><GameColorF><res_icon> <res>  <image UI/SectorOperations/T_Icon_Activity_Resting 1500 130 128 120><timeDuration(time)>", res_icon = "<image ".. itm_res_icon.." 2500 130 128 120>",res = res_count, time= time})
 											local cur = GetSectorOperationResource(sector, "Parts")
 											node.idNotRes:SetVisible(res_count>cur)
-											
+
 											local timeLeft = time and Game.CampaignTime + time
 											AddTimelineEvent("activity-temp", timeLeft, "operation", { operationId = operation_id, sectorId = sector_id })
 										end,
@@ -116349,7 +118303,7 @@ PlaceObj('ModItemWeaponComponent', {
 																		else
 																			text = {T(521200788637, "Ingredients")}
 																		end
-																	
+
 																		for _, ing in ipairs(recipe.Ingredients) do
 																			local amount = ing.amount
 																			if type(Jazz_CraftIngredientAmount) == "function" then
@@ -116378,14 +118332,14 @@ PlaceObj('ModItemWeaponComponent', {
 																			self:SetVisible(false)
 																			return
 																		end
-																		
+
 																		local max_condition = context:GetMaxCondition()
 																		local progress = MulDivRound( context.Condition, 100, max_condition)
 																		if progress<=0 or progress>=max_condition then
 																			self:SetVisible(false)
 																			return
 																		end
-																		
+
 																		if progress ~= 0 then
 																			self:SetProgress(progress)
 																			--self:SetVisible(true)
@@ -116591,7 +118545,7 @@ PlaceObj('ModItemWeaponComponent', {
 														return self:OnMouseWheelBack()
 													elseif shortcut=="RightThumbUp"  then
 														return self:OnMouseWheelForward()
-													end	
+													end
 													return XScrollArea.OnShortcut(self, shortcut, source, ...)
 												end,
 											}),
@@ -116686,7 +118640,7 @@ PlaceObj('ModItemWeaponComponent', {
 																	local node= self:ResolveId("node")
 																	local is_craft = node.parent.context[1].operation~="RepairItems"
 																	if not is_craft then return end
-																	
+
 																	self.idText:SetVisible(is_craft)
 																	self.idText:SetText(T{641971138327, "<style InventoryItemsCountMax><amount></style>", amount = self.item.amount})
 																	self:SetRolloverTitle(T{412158497796, "<amount> x <name>",name = context.DisplayName,  amount = self.item.amount})
@@ -116725,14 +118679,14 @@ PlaceObj('ModItemWeaponComponent', {
 																			self:SetVisible(false)
 																			return
 																		end
-																		
+
 																		local max_condition = context:GetMaxCondition()
 																		local progress = MulDivRound( context.Condition, 100, max_condition)
 																		if progress<=0 or progress>=max_condition then
 																			self:SetVisible(false)
 																			return
 																		end
-																		
+
 																		if progress ~= 0 then
 																			self:SetProgress(progress)
 																			self:SetVisible(false)
@@ -116807,7 +118761,7 @@ PlaceObj('ModItemWeaponComponent', {
 						return "OperationMechanicalStatError", context
 					else
 						return self:CanPerformOperationBase(merc)
-					end	
+					end
 				end,
 				Complete = function (self, sector)
 					local mercs = GetOperationProfessionals(sector.Id, self.id)
@@ -116864,7 +118818,7 @@ PlaceObj('ModItemWeaponComponent', {
 						if sector.started_operations and sector.started_operations.RepairItems then
 							NetSyncEvent("InterruptSectorOperation", sector.Id,"RepairItems")				
 						end
-						
+
 						Msg("OperationCompleted", self, mercs, sector)
 					end
 				end,
@@ -116916,7 +118870,7 @@ PlaceObj('ModItemWeaponComponent', {
 					local item, data = SectorOperationItemToRepair(sector.Id, prediction)
 					if not item then return 0 end
 					local queue = SectorOperationItems_GetItemsQueue(sector.Id,"RepairItems")
-					
+
 					local max = 0
 					for _, data in ipairs(queue) do
 						local item = SectorOperationRepairItems_GetItemFromData(data)
@@ -116949,7 +118903,7 @@ PlaceObj('ModItemWeaponComponent', {
 					local sector = merc:GetSector()
 					local mercs = GetOperationProfessionals(sector.Id, self.id)
 					table.insert_unique(mercs, merc)
-					
+
 					local item, data = SectorOperationItemToRepair(sector.Id, prediction)
 					if not item then
 						return 0
@@ -116975,10 +118929,10 @@ PlaceObj('ModItemWeaponComponent', {
 						-- add all progress for the first 6(min_time) hours
 						ticks_left = min_time*4
 					end
-					
+
 					local mercs = GetOperationProfessionals(sector.Id, self.id)
 					table.insert_unique(mercs, merc)
-					
+
 					for i=1,ticks_left do
 						local item, data = SectorOperationItemToRepair(sector.Id)
 						if not item then
@@ -116991,15 +118945,15 @@ PlaceObj('ModItemWeaponComponent', {
 					if item.WeaponResource then
 					sum_stat = sum_stat * 3
 					end
-					
+
 						item.Condition = floatfloor(item.Condition,0)
-					
+
 						local prev_cond = item:GetCurrentResource() or item.Condition
 						local prev_progress = item.repair_progress
 						local max_condition = item:GetMaxResource() or item:GetMaxCondition()
 						local to_repair = max_condition - prev_cond
-					
-					
+
+
 												-- обновляем ресурс, а не Condition напрямую
 					if item.WeaponResource then
 					AddScaledProgress(item, "repair_progress", "WeaponResource", sum_stat, max_condition, item.RepairCost)
@@ -117012,14 +118966,14 @@ PlaceObj('ModItemWeaponComponent', {
 					else
 					AddScaledProgress(item, "repair_progress", "Condition", sum_stat, max_condition, item.RepairCost)
 					end
-					
-					
+
+
 					local repaired =  (item:GetCurrentResource() or item.Condition) - prev_cond
 					local repairability = item.Repairability or item.Reliability or 100
 					--local loss = MulDivRound(repaired, (100 - repairability) * (self:ResolveValue("stat_multiplier")*4 - sum_stat), 100 * 100)
 					--max_condition = max_condition - loss;
-					
-						
+
+
 					if item.ArmorResource then
 					item.ArmorResource = Clamp(item.ArmorResource, 0, max_condition)
 					item.ArmorResourceMax = max_condition;
@@ -117027,8 +118981,8 @@ PlaceObj('ModItemWeaponComponent', {
 					item.WeaponResource = Clamp(item.WeaponResource, 0, max_condition)
 					item.WeaponResourceMax = max_condition;
 					  end
-					
-					
+
+
 						if repaired > 0 then
 							-- JAZZ-WEAPONS-002: Parts debit on Condition % (0..100), not absolute
 							-- WeaponResource units. Keep resource progress; only rescale the Parts bill.
@@ -117080,7 +119034,7 @@ PlaceObj('ModItemWeaponComponent', {
 						                end
 						            end
 						        end
-							
+
 						        if parts then
 						            parts.Amount = parts.Amount - self:ResolveValue("parts_per_step")
 						            if parts.Amount <= 0 then
@@ -117698,13 +119652,13 @@ PlaceObj('ModItemWeaponComponent', {
 										child.header = true
 										return
 									end
-									
+
 									local action = XShortcutsTarget:ActionById(item)
 									child.action = action
-									
+
 									-- This is a special exception
 									local actionBindingFrom = false
-									
+
 									if item == "idPerks" or item == "actionOpenCharacterContextMenu"  then
 										actionBindingFrom = "actionOpenCharacter"
 									elseif item == "actionLevelUpViewContextMenu" then
@@ -117712,7 +119666,7 @@ PlaceObj('ModItemWeaponComponent', {
 									else
 										actionBindingFrom = item
 									end
-									
+
 									local actionBinding = XShortcutsTarget:ActionById(actionBindingFrom)
 									local shortcut = actionBinding.ActionShortcut
 									if GetUIStyleGamepad() then
@@ -117723,13 +119677,13 @@ PlaceObj('ModItemWeaponComponent', {
 										shortcut = ""
 									end
 									child.idBinding:SetText(shortcut)
-									
+
 									local actionName = action.ActionName
 									if item == "actionToggleSatellite" then
 										actionName = T(119774168141, "Tactical View")
 									end
 									child:SetText(actionName)
-									
+
 									local host = GetActionsHost(child, true)
 									local actionState = action:ActionState(host)
 									action:ActionState(host)
@@ -117745,7 +119699,7 @@ PlaceObj('ModItemWeaponComponent', {
 											local host = GetActionsHost(self, true)
 											if host then
 												host:OnAction(self.action, self)
-												
+
 												local cabinet = GetSatelliteDialog()
 												if cabinet then cabinet:RemoveContextMenu() end
 											end
@@ -117761,7 +119715,7 @@ PlaceObj('ModItemWeaponComponent', {
 									if g_SatelliteUI and g_SatelliteUI.selected_squad == item then
 										child:SetEnabled(false)
 									end
-									
+
 									child:SetText(T{843876025913, "Select <SquadName>", SquadName = Untranslated(item.Name)})
 								end,
 							}, {
@@ -117785,7 +119739,7 @@ PlaceObj('ModItemWeaponComponent', {
 											break
 										end
 									end
-									
+
 									parent:SetVisible(anyVisible)
 								end,
 							}),
@@ -117951,14 +119905,14 @@ PlaceObj('ModItemWeaponComponent', {
 									unit_id = context.unit_id
 								end
 								if not sector then return end
-								
+
 								parent.idSectorId:SetText(T{764093693143, "<SectorIdColored(id)>", id = sector.Id})
 								local color = GetSectorControlColor(sector.Side)			
 								parent.idSectorSquare:SetBackground(color)
 								parent.idTitle:SetText(sector.display_name)
-								
+
 								parent.idImage:SetImage(sector.image)
-								
+
 								local region = GetRegionForSector(sector.Id)
 								local has_region = region and region~="none"
 								local city_id = sector.City
@@ -117968,13 +119922,13 @@ PlaceObj('ModItemWeaponComponent', {
 									parent.idLoyalty:SetNameText(city.DisplayName)
 									parent.idLoyalty:SetValueText(T{911910307915, "<style PDASectorInfo_ValueDark>Loyalty</style> <percent(loyalty)>",loyalty = GetCityLoyalty(city_id)})
 								end
-								
+
 								parent.idRegion:SetVisible(not not has_region)
 								-- Full sector/region block (city loyalty, heat, region name/desc/loyalty/heat).
 								-- Must stay on SetText: city idLoyalty is hidden when has_region.
 								-- Translate=true required — GetRolloverHint returns TConcat of T lines.
 								parent.idRegion:SetText(has_region and region:GetRolloverHint(sector.Id) or "")
-								
+
 								local intel = sector.Intel and sector.intel_discovered
 								parent.idIntel:SetVisible(intel)
 								parent.idtxtIntel:SetText(intel and T(920666659822, "Intel Acquired") or T(595719599586, "Intel Unknown"))
@@ -118003,7 +119957,7 @@ PlaceObj('ModItemWeaponComponent', {
 						'func', function (self)
 							ZuluContextMenu.Open(self)
 							self:SetFocus()
-							
+
 							if not g_SatelliteUI then return end
 							g_SatelliteUI:ShowCursorHint(false)
 							ObjModified("satellite_context_menu")
@@ -118828,650 +120782,178 @@ PlaceObj('ModItemWeaponComponent', {
 		'name', "Weapon_FALModular",
 		'CodeFileName', "Code/Weapon_FALModular.lua",
 	}),
+	PlaceObj('ModItemCode', {'name', "Weapon_M14Modular", 'CodeFileName', "Code/Weapon_M14Modular.lua"}),
 	PlaceObj('ModItemCode', {
 		'name', "Weapon_AEKModular",
 		'CodeFileName', "Code/Weapon_AEKModular.lua",
 	}),
-	
-	
-	PlaceObj('ModItemWeaponComponent', {
-						DisplayName = T(375576659076, --[[ModItemWeaponComponent JAZZ_Handguard DisplayName]] "Цевьё"),
-						Icon = "UI/Icons/Upgrades/default_grenadelauncher",
-						Slot = "Handguard",
-						BlockSlots = { "Scope", "Under" },
-	Visuals = {
-	PlaceObj('WeaponComponentVisual', { ApplyTo = "VZ58", Entity = "JAZZ_VZ58_HandguardWood", Slot = "Handguard", param_bindings = false }),},
-						comment = "--Цевья",
-						group = "Underslung",
-						id = "JAZZ_VZ58_HandguardWood",
-					}),
-	PlaceObj('ModItemInventoryItemCompositeDef', {
-	'Id', "AEK971",
-	'Group', "JAZZ - Firearm - Rifles-AR",
-	'BurstShots', 5,
-	'comment', "Tier 3-2",
-	'object_class', "AssaultRifle",
-	'ScrapParts', 10,
-	'RepairCost', 10,
-	'Reliability', 90,
-	'Icon', "Mod/e6L4ECj/WeaponIcons/AEK971.png",
-	'DisplayName', T(890000000032101, "АЕК-971"),
-	'DisplayNamePlural', T(890000000032102, "АЕК-971"),
-	'Description', T(890000000032103, "Автомат со сбалансированной автоматикой. Комплект АЕК-973С меняет калибр с 5,45×39 на 7,62×39 мм. Штатный магазин на 30 патронов, складной приклад."),
-	'LargeItem', 1,
-	'UnitStat', "Marksmanship",
-	'Valuable', 1,
-	'Cost', 22000,
-	'CanAppearInShop', true,
-	'Tier', 4,
-	'MaxStock', 1,
-	'RestockWeight', 25,
-	'CategoryPair', "AssaultRifles",
-	'Caliber', "JAZZ_Caliber_545",
-	'Damage', 26,
-	'ObjDamageMod', 45,
-	'AimAccuracy', 12,
-	'CritChanceScaled', 20,
-	'MagazineSize', 30,
-	'WeaponRange', 50,
-	'OverwatchAngle', 1320,
-	'Noise', 49,
-	'HandSlot', "TwoHanded",
-	'Entity', "JAZZ_AEK971",
-	'fxClass', "AK74",
-	'ComponentSlots', {
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Barrel",
-			'AvailableComponents', {
-				"JAZZ_AEK_545",
-				"JAZZ_AEK_762",
-			},
-			'DefaultComponent', "JAZZ_AEK_545",
-		}),
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Magazine",
-			'AvailableComponents', {
-				"JAZZ_MagNormal",
-			},
-			'DefaultComponent', "JAZZ_MagNormal",
-		}),
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Stock",
-			'AvailableComponents', {
-				"JAZZ_StockLightUnFolded",
-				"JAZZ_StockLightFolded",
-			},
-			'DefaultComponent', "JAZZ_StockLightUnFolded",
-		}),
-			PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Scope",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Reflex_Closed",
-				"JAZZ_Reflex_Eotech",
-				"JAZZ_Reflex_M68",
-				"JAZZ_CombatScope_2x",
-				"JAZZ_CombatScope_ACOG",
-			},
-		}),
 
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Dovetail",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Dovetail_AK",
-			},
-		}),
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Rail",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Rail_NATO_AK",
-			},
-		}),
-},
-	'HolsterSlot', "Shoulder",
-	'AvailableAttacks', {
-		"BurstFire",
-		"AutoFire",
-		"SingleShot",
-		"JAZZ_ManeuverAR",
-		"JAZZ_ControllableBurst",
-		"JAZZ_LargeAutoFire",
-	},
-	'ShootAP', 5000,
-	'ReloadAP', 6000,
-	'Recoil', 13,
-	'AutoShots', 9,
-	'WeaponMass', 33,
-	'CyclicRPM', 900,
-	'CloseRange', 8,
-	'CloseRangeFactor', 85,
-	'BulletDropRange', 16,
-	'Grouping', 58,
-	'BaseJamChance', -50,
-	'WeaponResource', 8000,
-	}),
-PlaceObj('ModItemWeaponComponentEffect', { id="JAZZ_AEK_762Caliber", group="Caliber", CaliberChange="JAZZ_Caliber_762x39", Description=T(890000000032105, "Калибр 7,62×39 мм") }),
-PlaceObj('ModItemWeaponComponentEffect', { id="JAZZ_AEK_Damage", group="Stats", StatToModify="Damage", ModificationType="Add", Description=T(890000000032106, "Урон +4"), Parameters={PlaceObj('PresetParamNumber', {'Name',"AEKDelta",'Value',4,'Tag',"<AEKDelta>"})} }),
-PlaceObj('ModItemWeaponComponentEffect', { id="JAZZ_AEK_WeaponRange", group="Stats", StatToModify="WeaponRange", ModificationType="Add", Description=T(890000000032107, "Дальность −8"), Parameters={PlaceObj('PresetParamNumber', {'Name',"AEKDelta",'Value',-8,'Tag',"<AEKDelta>"})} }),
-PlaceObj('ModItemWeaponComponentEffect', { id="JAZZ_AEK_Recoil", group="Stats", StatToModify="Recoil", ModificationType="Add", Description=T(890000000032108, "Отдача +4"), Parameters={PlaceObj('PresetParamNumber', {'Name',"AEKDelta",'Value',4,'Tag',"<AEKDelta>"})} }),
-PlaceObj('ModItemWeaponComponentEffect', { id="JAZZ_AEK_AimAccuracy", group="Stats", StatToModify="AimAccuracy", ModificationType="Add", Description=T(890000000032109, "Точность прицеливания −1"), Parameters={PlaceObj('PresetParamNumber', {'Name',"AEKDelta",'Value',-1,'Tag',"<AEKDelta>"})} }),
-PlaceObj('ModItemWeaponComponent', {id="JAZZ_AEK_545",group="Barrel",Slot="Barrel",Cost=100,ModificationDifficulty=25,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000032101, "АЕК-971"),ModificationEffects={},Visuals={} }),
-PlaceObj('ModItemWeaponComponent', {id="JAZZ_AEK_762",group="Barrel",Slot="Barrel",Cost=100,ModificationDifficulty=25,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000032104, "АЕК-973С"),ModificationEffects={"JAZZ_AEK_762Caliber","JAZZ_AEK_Damage","JAZZ_AEK_WeaponRange","JAZZ_AEK_Recoil","JAZZ_AEK_AimAccuracy"},Visuals={} }),
-PlaceObj('ModItemInventoryItemCompositeDef', {
-'Id',"HK416",
-'Group',"JAZZ - Firearm - Rifles-AR",
-	'MaxStock', 1,
-	'comment', "Tier 3-1",
-	'object_class', "Carbine",
-	'ScrapParts', 10,
-	'RepairCost', 14,
-	'Reliability', 90,
-	'Icon', "Mod/e6L4ECj/WeaponIcons/HK416_Standard.png",
-	'DisplayName', T(890000000033101, "HK416"),
-	'DisplayNamePlural', T(890000000033101, "HK416"),
-	'Description', T(890000000033103, "Современный карабин под патрон 5,56×45 мм. Сменные стволы, приклады и прицелы; магазин STANAG на 30 патронов."),
-	'LargeItem', 1,
-	'UnitStat', "Marksmanship",
-	'Cost', 18000,
-	'CanAppearInShop', true,
-	'Tier', 4,
-	'RestockWeight', 30,
-	'CategoryPair', "AssaultRifles",
-	'Caliber', "JAZZ_Caliber_556",
-	'Damage', 23,
-	'ObjDamageMod', 50,
-	'AimAccuracy', 12,
-	'CritChanceScaled', 20,
-	'MagazineSize', 30,
-	'WeaponRange', 46,
-	'OverwatchAngle', 1560,
-	'Noise', 55,
-	'HandSlot', "TwoHanded",
-	'Entity', "JAZZ_HK416_Standard",
-	'ComponentSlots', {
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Barrel",
-			'AvailableComponents', {
-				"JAZZ_HK416_BarrelNormal",
-				"JAZZ_HK416_BarrelShort",
-				"JAZZ_HK416_BarrelLong",
-			},
-			'DefaultComponent', "JAZZ_HK416_BarrelNormal",
-		}),
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Stock",
-			'AvailableComponents', {
-				"JAZZ_HK416_Stock",
-				"JAZZ_HK416_StockCTR",
-			},
-			'DefaultComponent', "JAZZ_HK416_Stock",
-		}),
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Magazine",
-			'Modifiable', false,
-			'AvailableComponents', {
-				"JAZZ_MagNormal",
-			},
-			'DefaultComponent', "JAZZ_MagNormal",
-		}),
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Scope",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Reflex_Closed",
-				"JAZZ_Reflex_Eotech",
-				"JAZZ_Reflex_M68",
-				"JAZZ_CombatScope_2x",
-				"JAZZ_CombatScope_ACOG",
-			},
-		}),
-			PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Under",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_GrenadeLauncher",
-				"JAZZ_VerticalGrip",
-				"JAZZ_TacGrip",
-			},
-		}),
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Side",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Flashlight",
-				"JAZZ_FlashlightOff",
-				"JAZZ_FlashlightDot",
-				"JAZZ_LaserDot",
-				"JAZZ_UVDot",
-			},
-		}),
-},
-	'HolsterSlot', "Shoulder",
-	'AvailableAttacks', {
-		"BurstFire",
-		"SingleShot",
-		"AutoFire",
-		"RunAndGun_Carbine",
-		"JAZZ_TargetSweep",
-	},
-	'ShootAP', 5000,
-	'ReloadAP', 6000,
-	'Recoil', 17,
-	'BurstShots', 4,
-	'AutoShots', 9,
-	'WeaponMass', 35,
-	'CyclicRPM', 850,
-	'WeaponSizeClass', "Carbine",
-	'CloseRange', 5,
-	'CloseRangeFactor', 90,
-	'BulletDropRange', 15,
-	'Grouping', 57,
-	'BaseJamChance', -40,
-	'WeaponResource', 8000,
-}),
-PlaceObj('ModItemWeaponComponent', {
-						AdditionalCosts = {
-							PlaceObj('WeaponComponentCost', {
-								'Amount', 2,
-								'Type', "JAZZ_BarrelParts",
-							}),
-						},
-						ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_BarrelNormal.png",
-						DisplayName = T(620585440891, --[[ModItemWeaponComponent JAZZ_BarrelNormal DisplayName]] "Default Barrel"),
-						Icon = "Mod/e6L4ECj/WeaponComponents/Barrel/JAZZ_BarrelNormal.png",
-						ModificationDifficulty = 10,
-						Slot = "Barrel",
-						Visuals = {},
-						group = "Barrel",
-						id="JAZZ_HK416_BarrelNormal",
-					}),
-PlaceObj('ModItemWeaponComponent', {
-						AdditionalCosts = {
-							PlaceObj('WeaponComponentCost', {
-								'Amount', 1,
-								'Type', "JAZZ_BarrelParts",
-							}),
-						},
-						BlockSlots = {
-							"Side2",
-						},
-						DisplayName = T(245194528164, --[[ModItemWeaponComponent JAZZ_BarrelShort DisplayName]] "Short Barrel"),
-						Icon = "UI/Icons/Upgrades/galil_barrel_short",
-						ModificationDifficulty = 0,
-						ModificationEffects = {
-							"ReduceReliability",
-							"BarrelRangeReduce",
-							"BarrelBulletDropReduce",
-							"BarrelRecoilIncrease",
-							"BarrelGroupingReduce",
-							"CloseRangeDecrease",
-							"CloseRangeFactorIncrease",
-						},
-						Parameters = {
-							PlaceObj('PresetParamNumber', {
-								'Name', "BarrelRangeReduce",
-								'Value', 1,
-								'Tag', "<BarrelRangeReduce>",
-							}),
-							PlaceObj('PresetParamPercent', {
-								'Name', "BulletDropReduce",
-								'Value', 70,
-								'Tag', "<BulletDropReduce>%",
-							}),
-							PlaceObj('PresetParamNumber', {
-								'Name', "BarrelRecoilIncrease",
-								'Value', 2,
-								'Tag', "<BarrelRecoilIncrease>",
-							}),
-							PlaceObj('PresetParamNumber', {
-								'Name', "CloseRangeDecrease",
-								'Value', 3,
-								'Tag', "<CloseRangeDecrease>",
-							}),
-							PlaceObj('PresetParamNumber', {
-								'Name', "CloseRangeFactorIncrease",
-								'Value', 12,
-								'Tag', "<CloseRangeFactorIncrease>",
-							}),
-							PlaceObj('PresetParamNumber', {
-								'Name', "ReliabilityDecrease",
-								'Value', 10,
-								'Tag', "<ReliabilityDecrease>",
-							}),
-							PlaceObj('PresetParamPercent', {
-								'Name', "BarrelGroupingReduce",
-								'Value', 90,
-								'Tag', "<BarrelGroupingReduce>%",
-							}),
-						},
-						Slot = "Barrel",
-						Visuals = {},
-						group = "Barrel",
-						id="JAZZ_HK416_BarrelShort",
-					}),
-PlaceObj('ModItemWeaponComponent', {
-						AdditionalCosts = {
-							PlaceObj('WeaponComponentCost', {
-								'Amount', 3,
-								'Type', "JAZZ_BarrelParts",
-							}),
-						},
-						ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_BarrelLong.png",
-						DisplayName = T(798912434710, --[[ModItemWeaponComponent JAZZ_BarrelLong DisplayName]] "Extended Barrel"),
-						Icon = "UI/Icons/Upgrades/galil_barrel_long",
-						ModificationDifficulty = 0,
-						ModificationEffects = {
-							"BarrelRangeIncrease",
-							"BarrelBulletDropIncrease",
-							"BarrelRecoilRecude",
-							"BarrelGroupingIncrease",
-							"CloseRangeIncrease",
-							"CloseRangeFactorDecrease",
-						},
-						Parameters = {
-							PlaceObj('PresetParamNumber', {
-								'Name', "BarrelRangeIncrease",
-								'Value', 1,
-								'Tag', "<BarrelRangeIncrease>",
-							}),
-							PlaceObj('PresetParamPercent', {
-								'Name', "BulletDropIncrease",
-								'Value', 130,
-								'Tag', "<BulletDropIncrease>%",
-							}),
-							PlaceObj('PresetParamNumber', {
-								'Name', "BarrelRecoilRecude",
-								'Value', 2,
-								'Tag', "<BarrelRecoilRecude>",
-							}),
-							PlaceObj('PresetParamNumber', {
-								'Name', "CloseRangeIncrease",
-								'Value', 3,
-								'Tag', "<CloseRangeIncrease>",
-							}),
-							PlaceObj('PresetParamNumber', {
-								'Name', "CloseRangeFactorDecrease",
-								'Value', 8,
-								'Tag', "<CloseRangeFactorDecrease>",
-							}),
-							PlaceObj('PresetParamPercent', {
-								'Name', "SilencerGroupingReduce",
-								'Value', 110,
-								'Tag', "<SilencerGroupingReduce>%",
-							}),
-						},
-						Slot = "Barrel",
-						Visuals = {},
-						group = "Barrel",
-						id="JAZZ_HK416_BarrelLong",
-					}),
-PlaceObj('ModItemWeaponComponent', {
-						AdditionalCosts = {
-							PlaceObj('WeaponComponentCost', {
-								'Amount', 1,
-								'Type', "Parts",
-							}),
-						},
-						Cost = 25,
-						DisplayName = T(631032173069, --[[ModItemWeaponComponent JAZZ_StockNormal DisplayName]] "Default Stock"),
-						Icon = "UI/Icons/Upgrades/default_stock",
-						ModificationDifficulty = 0,
-						Slot = "Stock",
-						Visuals = {PlaceObj('WeaponComponentVisual', {ApplyTo="HK416",Slot="Stock",Entity="JAZZ_HK416_Stock",param_bindings=false})},
-						comment = "Stock Normal — full default stock, slightly above fold pair",
-						group = "Stock",
-						id="JAZZ_HK416_Stock",
-					}),
-PlaceObj('ModItemWeaponComponent', {
-						Cost = 40,
-						DisplayName=T(890000000033104, "Приклад Magpul CTR"),
-						Icon = "UI/Icons/Upgrades/ak74_stock_wooden",
-						ModificationDifficulty = 10,
-						ModificationEffects = {
-							"RecoilDecrease",
-							"IncreaseAimAccuracy15Percent",
-						},
-						Parameters = {
-							PlaceObj('PresetParamNumber', {
-								'Name', "Recoil",
-								'Value', 5,
-								'Tag', "<Recoil>",
-							}),
-							PlaceObj('PresetParamPercent', {
-								'Name', "AimAccuracyPercent",
-								'Value', 115,
-								'Tag', "<AimAccuracyPercent>%",
-							}),
-						},
-						Slot = "Stock",
-						Visuals = {PlaceObj('WeaponComponentVisual', {ApplyTo="HK416",Slot="Stock",Entity="JAZZ_HK416_StockCTR",param_bindings=false})},
-						group = "Stock",
-						id="JAZZ_HK416_StockCTR",
-					}),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 PlaceObj('ModItemCode', {'name',"Weapon_HK416Modular",'CodeFileName',"Code/Weapon_HK416Modular.lua"}),
-PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_Caliber762",group="Caliber",CaliberChange="JAZZ_Caliber_762x51",Description=T(890000000034101, "Калибр 7,62×51 мм")}),
-PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_H_Damage",group="Stats",StatToModify="Damage",ModificationType="Add",Description=T(890000000034102, "SCAR: Damage +9"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',9,'Tag',"<SCARValue>"})}}),
-PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_H_WeaponRange",group="Stats",StatToModify="WeaponRange",ModificationType="Add",Description=T(890000000034103, "SCAR: WeaponRange +8"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',8,'Tag',"<SCARValue>"})}}),
-PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_H_Recoil",group="Stats",StatToModify="Recoil",ModificationType="Add",Description=T(890000000034104, "SCAR: Recoil +11"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',11,'Tag',"<SCARValue>"})}}),
-PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_H_Grouping",group="Stats",StatToModify="Grouping",ModificationType="Add",Description=T(890000000034105, "SCAR: Grouping -3"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',-3,'Tag',"<SCARValue>"})}}),
-PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_H_CyclicRPM",group="Stats",StatToModify="CyclicRPM",ModificationType="Add",Description=T(890000000034106, "SCAR: CyclicRPM -50"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',-50,'Tag',"<SCARValue>"})}}),
-PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_H_MagazineSize",group="Stats",StatToModify="MagazineSize",ModificationType="Set",Description=T(890000000034107, "SCAR: MagazineSize +20"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',20,'Tag',"<SCARValue>"})}}),
-PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_H_ShootAP",group="Stats",StatToModify="ShootAP",ModificationType="Add",Description=T(890000000034108, "SCAR: ShootAP +1000"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',1000,'Tag',"<SCARValue>"})}}),
-PlaceObj('ModItemWeaponComponent', {id="JAZZ_SCAR_L",group="Conversion",Slot="Conversion",Cost=100,ModificationDifficulty=25,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000034109, "SCAR-L"),ModificationEffects={},Visuals={},}),
-PlaceObj('ModItemWeaponComponent', {id="JAZZ_SCAR_H",group="Conversion",Slot="Conversion",Cost=100,ModificationDifficulty=25,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000034110, "SCAR-H"),ModificationEffects={"JAZZ_SCAR_Caliber762","JAZZ_SCAR_H_Damage","JAZZ_SCAR_H_WeaponRange","JAZZ_SCAR_H_Recoil","JAZZ_SCAR_H_Grouping","JAZZ_SCAR_H_CyclicRPM","JAZZ_SCAR_H_MagazineSize","JAZZ_SCAR_H_ShootAP"},Visuals={},}),
-PlaceObj('ModItemWeaponComponent', {id="JAZZ_SCAR_SSR",group="Conversion",Slot="Conversion",Cost=100,ModificationDifficulty=25,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000034111, "SCAR SSR"),ModificationEffects={"JAZZ_SCAR_Caliber762","JAZZ_SCAR_H_Damage","JAZZ_SCAR_H_WeaponRange","JAZZ_SCAR_H_Recoil","JAZZ_SCAR_H_Grouping","JAZZ_SCAR_H_CyclicRPM","JAZZ_SCAR_H_MagazineSize","JAZZ_SCAR_H_ShootAP"},Visuals={},BlockSlots={"Barrel","Stock"},}),
-PlaceObj('ModItemWeaponComponent', {id="JAZZ_SCAR_BarrelNormal",group="Barrel",Slot="Barrel",Cost=100,ModificationDifficulty=25,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000034112, "Штатный ствол SCAR"),ModificationEffects={},Visuals={},}),
-PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_Short_Damage",group="Stats",StatToModify="Damage",ModificationType="Add",Description=T(890000000034113, "SCAR: Damage -1"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',-1,'Tag',"<SCARValue>"})}}),
-PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_Short_WeaponRange",group="Stats",StatToModify="WeaponRange",ModificationType="Add",Description=T(890000000034114, "SCAR: WeaponRange -8"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',-8,'Tag',"<SCARValue>"})}}),
-PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_Short_Recoil",group="Stats",StatToModify="Recoil",ModificationType="Add",Description=T(890000000034115, "SCAR: Recoil +2"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',2,'Tag',"<SCARValue>"})}}),
-PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_Short_Grouping",group="Stats",StatToModify="Grouping",ModificationType="Add",Description=T(890000000034105, "SCAR: Grouping -3"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',-3,'Tag',"<SCARValue>"})}}),
-PlaceObj('ModItemWeaponComponent', {id="JAZZ_SCAR_BarrelShort",group="Barrel",Slot="Barrel",Cost=100,ModificationDifficulty=25,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000034116, "Короткий ствол SCAR"),ModificationEffects={"JAZZ_SCAR_Short_Damage","JAZZ_SCAR_Short_WeaponRange","JAZZ_SCAR_Short_Recoil","JAZZ_SCAR_Short_Grouping"},Visuals={},}),
-PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_Long_WeaponRange",group="Stats",StatToModify="WeaponRange",ModificationType="Add",Description=T(890000000034103, "SCAR: WeaponRange +8"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',8,'Tag',"<SCARValue>"})}}),
-PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_Long_Grouping",group="Stats",StatToModify="Grouping",ModificationType="Add",Description=T(890000000034117, "SCAR: Grouping +3"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',3,'Tag',"<SCARValue>"})}}),
-PlaceObj('ModItemWeaponComponentEffect', {id="JAZZ_SCAR_Long_AimAccuracy",group="Stats",StatToModify="AimAccuracy",ModificationType="Add",Description=T(890000000034118, "SCAR: AimAccuracy +1"),Parameters={PlaceObj('PresetParamNumber', {'Name',"SCARValue",'Value',1,'Tag',"<SCARValue>"})}}),
-PlaceObj('ModItemWeaponComponent', {id="JAZZ_SCAR_BarrelLong",group="Barrel",Slot="Barrel",Cost=100,ModificationDifficulty=25,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000034119, "Длинный ствол SCAR"),ModificationEffects={"JAZZ_SCAR_Long_WeaponRange","JAZZ_SCAR_Long_Grouping","JAZZ_SCAR_Long_AimAccuracy"},Visuals={},}),
-PlaceObj('ModItemWeaponComponent', {id="JAZZ_SCAR_Muzzle",group="Muzzle",Slot="Muzzle",Cost=100,ModificationDifficulty=25,Icon="UI/Icons/Upgrades/default_barrel",DisplayName=T(890000000034120, "Штатный пламегаситель SCAR"),ModificationEffects={},Visuals={PlaceObj('WeaponComponentVisual', {ApplyTo="SCAR",Slot="Muzzle",Entity="JAZZ_SCAR_L_Muzzle",param_bindings=false}),},}),
-PlaceObj('ModItemWeaponComponent', {
-						ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_StockLightUnFolded.png",
-						Cost = 20,
-						DisplayName = T(158002281979, --[[ModItemWeaponComponent JAZZ_StockLightUnFolded DisplayName]] "Рамочный приклад (Разложенный)"),
-						Icon = "UI/Icons/Upgrades/MP5_stock_light",
-						ModificationDifficulty = 0,
-						ModificationEffects = {
 
-							"zzStockEquipped",
-						},
-						Parameters = {
-							PlaceObj('PresetParamNumber', {
-								'Name', "Recoil",
-								'Value', 2,
-								'Tag', "<Recoil>",
-							}),
-						},
-						Slot = "Stock",
-						Visuals = {PlaceObj('WeaponComponentVisual', {ApplyTo="SCAR",Slot="Stock",Entity="JAZZ_SCAR_Stock",param_bindings=false}),},
-						group = "Stock",
-						id="JAZZ_SCAR_Stock",
-						zzFoldingPair = {"JAZZ_SCAR_StockFolded"},
-					}),
-PlaceObj('ModItemWeaponComponent', {
-						AdditionalCosts = {
-							PlaceObj('WeaponComponentCost', {
-								'Amount', 1,
-								'Type', "Parts",
-							}),
-						},
-						ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_StockLightFolded.png",
-						Cost = 20,
-						DisplayName = T(624748134446, --[[ModItemWeaponComponent JAZZ_StockLightFolded DisplayName]] "Складной приклад (Сложенный)"),
-						Icon = "UI/Icons/Upgrades/MP5_stock_light",
-						ModificationDifficulty = 0,
-						ModificationEffects = {
-							"ReduceShootAP",
-							"RecoilIncrease",
-							"ReduceAimAccuracy15Percent",
-							"ExtraOverwatchShots",
-							"DecreaseMaxAimActions",
-							"zzStockEquipped",
-						},
-						Parameters = {
-							PlaceObj('PresetParamNumber', {
-								'Name', "ShootAPDecrease",
-								'Value', 1,
-								'Tag', "<ShootAPDecrease>",
-							}),
-							PlaceObj('PresetParamNumber', {
-								'Name', "Recoil",
-								'Value', 5,
-								'Tag', "<Recoil>",
-							}),
-							PlaceObj('PresetParamPercent', {
-								'Name', "AimAccuracyPercent",
-								'Value', 85,
-								'Tag', "<AimAccuracyPercent>%",
-							}),
-							PlaceObj('PresetParamNumber', {
-								'Name', "extra_attacks",
-								'Value', 2,
-								'Tag', "<extra_attacks>",
-							}),
-							PlaceObj('PresetParamNumber', {
-								'Name', "MaxAimActionsDecrease",
-								'Value', 1,
-								'Tag', "<MaxAimActionsDecrease>",
-							}),
-						},
-						Slot = "Stock",
-						Visuals = {PlaceObj('WeaponComponentVisual', {ApplyTo="SCAR",Slot="Stock",Entity="JAZZ_SCAR_StockFolded",param_bindings=false}),},
-						group = "Stock",
-						id="JAZZ_SCAR_StockFolded",
-						zzFoldingPair = {"JAZZ_SCAR_Stock"},
-					}),
-PlaceObj('ModItemInventoryItemCompositeDef', {'Id',"SCAR",'Group',"JAZZ - Firearm - Rifles-AR",
-	'MaxStock', 1,
-	'comment', "Tier 3-2",
-	'object_class', "AssaultRifle",
-	'ScrapParts', 10,
-	'RepairCost', 14,
-	'Reliability', 90,
-	'Icon', "Mod/e6L4ECj/WeaponIcons/SCAR_L_Standard.png",
-	'DisplayName', T(890000000034109, "SCAR-L"),
-	'DisplayNamePlural', T(890000000034109, "SCAR-L"),
-	'Description', T(890000000034121, "Модульная винтовка FN SCAR. Комплекты L/H меняют калибр, стволы — длину и характеристики. SSR — боевая винтовка под 7,62×51 мм с одиночным огнём."),
-	'LargeItem', 1,
-	'UnitStat', "Marksmanship",
-	'Cost', 22000,
-	'CanAppearInShop', true,
-	'Tier', 4,
-	'RestockWeight', 25,
-	'CategoryPair', "AssaultRifles",
-	'Caliber', "JAZZ_Caliber_556",
-	'Damage', 24,
-	'ObjDamageMod', 50,
-	'AimAccuracy', 13,
-	'CritChanceScaled', 20,
-	'MagazineSize', 30,
-	'WeaponRange', 48,
-	'OverwatchAngle', 1560,
-	'Noise', 55,
-	'HandSlot', "TwoHanded",
-	'Entity', "JAZZ_SCAR_L_Standard",
-	'ComponentSlots', {
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Conversion",
-			'AvailableComponents', {
-				"JAZZ_SCAR_L",
-				"JAZZ_SCAR_H",
-				"JAZZ_SCAR_SSR",
-			},
-			'DefaultComponent', "JAZZ_SCAR_L",
-		}),
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Barrel",
-			'AvailableComponents', {
-				"JAZZ_SCAR_BarrelNormal",
-				"JAZZ_SCAR_BarrelShort",
-				"JAZZ_SCAR_BarrelLong",
-			},
-			'DefaultComponent', "JAZZ_SCAR_BarrelNormal",
-		}),
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Stock",
-			'AvailableComponents', {
-				"JAZZ_SCAR_Stock",
-				"JAZZ_SCAR_StockFolded",
-			},
-			'DefaultComponent', "JAZZ_SCAR_Stock",
-		}),
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Magazine",
-			'Modifiable', false,
-			'AvailableComponents', {
-				"JAZZ_MagNormal",
-			},
-			'DefaultComponent', "JAZZ_MagNormal",
-		}),
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Muzzle",
-			'AvailableComponents', {
-				"JAZZ_SCAR_Muzzle",
-				"JAZZ_Compensator",
-				"JAZZ_Suppressor",
-			},
-			'DefaultComponent', "JAZZ_SCAR_Muzzle",
-		}),
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Scope",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Reflex_Closed",
-				"JAZZ_Reflex_Eotech",
-				"JAZZ_Reflex_M68",
-				"JAZZ_CombatScope_2x",
-				"JAZZ_CombatScope_ACOG",
-				"JAZZ_Scope_6x",
-				"JAZZ_NightScope",
-			},
-		}),
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Under",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_VerticalGrip",
-				"JAZZ_TacGrip",
-				"JAZZ_Bipod_Under",
-			},
-		}),
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Side",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Flashlight",
-				"JAZZ_FlashlightOff",
-				"JAZZ_FlashlightDot",
-				"JAZZ_LaserDot",
-				"JAZZ_UVDot",
-			},
-		}),
-	},
-	'HolsterSlot', "Shoulder",
-	'AvailableAttacks', {"SingleShot","BurstFire","AutoFire","JAZZ_TargetSweep"},
-	'ShootAP', 5000,
-	'ReloadAP', 6000,
-	'Recoil', 16,
-	'BurstShots', 4,
-	'AutoShots', 9,
-	'WeaponMass', 35,
-	'CyclicRPM', 650,
-	'WeaponSizeClass', "Long",
-	'CloseRange', 5,
-	'CloseRangeFactor', 90,
-	'BulletDropRange', 15,
-	'Grouping', 63,
-	'BaseJamChance', -40,
-	'WeaponResource', 10000,
-}),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 PlaceObj('ModItemCode', {'name',"Weapon_SCARModular",'CodeFileName',"Code/Weapon_SCARModular.lua"}),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+PlaceObj('ModItemCode',{'name',"Weapon_G36Modular",'CodeFileName',"Code/Weapon_G36Modular.lua"}),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+PlaceObj('ModItemCode',{'name',"Weapon_G3Modular",'CodeFileName',"Code/Weapon_G3Modular.lua"}),
+
+
+
+PlaceObj('ModItemCode',{'name',"Weapon_F2000",'CodeFileName',"Code/Weapon_F2000.lua"}),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+PlaceObj('ModItemCode',{'name',"Weapon_MP5Modular",'CodeFileName',"Code/Weapon_MP5Modular.lua"}),
+PlaceObj('ModItemCode',{'name',"Weapon_SIGModular",'CodeFileName',"Code/Weapon_SIGModular.lua"}),
+PlaceObj('ModItemCode',{'name',"Weapon_BerylModular",'CodeFileName',"Code/Weapon_BerylModular.lua"}),
+PlaceObj('ModItemCode',{'name','Weapon_MGFour', 'CodeFileName',"Code/Weapon_MGFour.lua"}),
+PlaceObj('ModItemCode',{'name','Weapon_K98Modular','CodeFileName',"Code/Weapon_K98Modular.lua"}),
+PlaceObj('ModItemCode',{'name','Weapon_ImportedLaunchers','CodeFileName',"Code/Weapon_ImportedLaunchers.lua"}),
+PlaceObj('ModItemCode',{'name','Weapon_ShotgunsModular','CodeFileName',"Code/Weapon_ShotgunsModular.lua"}),
+PlaceObj("ModItemFolder",{"name","Launcher ammo colors"},{PlaceObj("ModItemTextStyle",{id="JAZZ_Ammo_HE",group="Zulu Ammo",TextColor=4278226175,TextFont=T(158052641318,"HMGothic Rough A, 16"),ShadowColor=4278978568,ShadowSize=2}),PlaceObj("ModItemTextStyle",{id="JAZZ_Ammo_Strong",group="Zulu Ammo",TextColor=4280492996,TextFont=T(158052641318,"HMGothic Rough A, 16"),ShadowColor=4278978568,ShadowSize=2}),PlaceObj("ModItemTextStyle",{id="JAZZ_Ammo_Gas",group="Zulu Ammo",TextColor=4288533155,TextFont=T(158052641318,"HMGothic Rough A, 16"),ShadowColor=4278978568,ShadowSize=2}),PlaceObj("ModItemTextStyle",{id="JAZZ_Ammo_Smoke",group="Zulu Ammo",TextColor=4289374890,TextFont=T(158052641318,"HMGothic Rough A, 16"),ShadowColor=4278978568,ShadowSize=2}),PlaceObj("ModItemTextStyle",{id="JAZZ_Ammo_HEAT",group="Zulu Ammo",TextColor=4290032705,TextFont=T(158052641318,"HMGothic Rough A, 16"),ShadowColor=4278978568,ShadowSize=2}),PlaceObj("ModItemTextStyle",{id="JAZZ_Ammo_Buck",group="Zulu Ammo",TextColor=4286227649,TextFont=T(158052641318,"HMGothic Rough A, 16"),ShadowColor=4278978568,ShadowSize=2}),PlaceObj("ModItemTextStyle",{id="JAZZ_Ammo_Flare",group="Zulu Ammo",TextColor=4291163391,TextFont=T(158052641318,"HMGothic Rough A, 16"),ShadowColor=4278978568,ShadowSize=2}),PlaceObj("ModItemTextStyle",{id="JAZZ_Ammo_HEATPlus",group="Zulu Ammo",TextColor=4287736831,TextFont=T(158052641318,"HMGothic Rough A, 16"),ShadowColor=4278978568,ShadowSize=2})}),
+PlaceObj('ModItemCode',{'name','LauncherAmmo','CodeFileName',"Code/LauncherAmmo.lua"}),
 }

@@ -10,6 +10,12 @@ local function Color(r, g, b)
 end
 
 local armor_entities = {
+	JazzArmor_SpectraFull = { Male = "JAZZ_SpectraFull_Male" },
+	JazzArmor_Spectra = { Male = "JAZZ_Spectra_Male" },
+	JazzArmor_UHMWPEFull = { Male = "JAZZ_UHMWPEFull_Male" },
+	JazzArmor_UHMWPE = { Male = "JAZZ_UHMWPE_Male" },
+	JazzArmor_SWAT = { Male = "JAZZ_SWAT_Male" },
+	JazzArmor_PoliceVest = { Male = "JAZZ_PoliceVest_Male" },
 	JazzArmor_LeatherArmor = { Male = "JAZZ_LeatherArmor_Male" },
 	JazzArmor_6B3 = { Male = "JAZZ_6B3_Male" },
 	JazzArmor_6B13 = { Male = "JAZZ_6B13_Male" },
@@ -27,20 +33,11 @@ local armor_entities = {
 	JazzArmor_ImprovisedCuirass = { Male = "JAZZ_ImprovisedCuirass_Male" },
 	JazzArmor_TireBrigantine = { Male = "JAZZ_TireBrigantine_Male" },
 	JazzArmor_TireArmor = { Male = "JAZZ_TireArmor_Male" },
-	JazzArmor_FlakM1955 = { Male = "EquipmentMale_FlackVest", colors = { Color(61, 74, 46) } },
-	JazzArmor_FlakM69 = { Male = "EquipmentMale_FlackVest", colors = { Color(78, 88, 52) } },
-	JazzArmor_IBALight = {
-		Male = "EquipmentMale_InterceptorVest_01",
-		colors = { Color(52, 58, 48), Color(120, 120, 110), Color(0, 0, 0) },
-	},
-	JazzArmor_IBA = {
-		Male = "EquipmentMale_InterceptorVest_02",
-		colors = { Color(58, 72, 38), Color(40, 52, 28), Color(120, 120, 110) },
-	},
-	JazzArmor_IBAFull = {
-		Male = "EquipmentMale_InterceptorVest_02",
-		colors = { Color(42, 54, 30), Color(28, 38, 22), Color(120, 120, 110) },
-	},
+	JazzArmor_FlakM1955 = { Male = "JAZZ_FlakM1955_Male" },
+	JazzArmor_FlakM69 = { Male = "JAZZ_FlakM69_Male" },
+	JazzArmor_IBALight = { Male = "JAZZ_IBALight_Male" },
+	JazzArmor_IBA = { Male = "JAZZ_IBA_Male" },
+	JazzArmor_IBAFull = { Male = "JAZZ_IBAFull_Male" },
 }
 
 local body_entities = {
@@ -75,8 +72,7 @@ local hat_entities = {
 		colors = { Color(72, 78, 62), Color(48, 52, 42), Color(48, 52, 42) },
 	},
 	JazzArmor_PASGTHelm = {
-		Male = "FactionMale_Hat_08", hide_hair = true,
-		colors = { Color(61, 74, 46), Color(0, 0, 0), Color(61, 74, 46) },
+		Male = "JazzHat_PASGT", hide_hair = true,
 	},
 	JazzArmor_6b7Helm = {
 		Male = "JazzHat_6B7", hide_hair = true,
