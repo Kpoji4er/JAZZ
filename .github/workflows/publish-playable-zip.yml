@@ -1,11 +1,9 @@
-# Player-ready ZIP with Git LFS objects materialized.
-# GitHub Code → Download ZIP / archive/refs/heads/*.zip omit LFS blobs.
+# Player-ready ZIPs with Git LFS objects materialized.
 name: Publish playable zip
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -14,7 +12,7 @@ on:
         required: true
         type: string
       artifact_name:
-        description: Release asset filename
+        description: Base release asset filename (with .zip extension)
         required: true
         type: string
       verify_file:
@@ -33,114 +31,132 @@ permissions:
 
 concurrency:
   group: playable-zip-${{ github.repository }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   pack:
-    name: Pack and publish playable ZIP
+    name: Pack and publish playable ZIPs
     runs-on: ubuntu-latest
     steps:
       - name: Resolve package inputs
         id: meta
+        env:
+          INPUT_PACKAGE: ${{ inputs.package_dirname }}
+          INPUT_ARTIFACT: ${{ inputs.artifact_name }}
+          INPUT_VERIFY_FILE: ${{ inputs.verify_file }}
+          INPUT_VERIFY_MIN: ${{ inputs.verify_min_bytes }}
         run: |
           set -euo pipefail
-          pkg="${{ inputs.package_dirname }}"
-          art="${{ inputs.artifact_name }}"
-          vfile="${{ inputs.verify_file }}"
-          vmin="${{ inputs.verify_min_bytes }}"
-          if [ -z "$pkg" ]; then pkg="jazz"; fi
-          if [ -z "$art" ]; then art="jazz-playable.zip"; fi
-          if [ -z "$vmin" ]; then vmin="0"; fi
+          pkg="${INPUT_PACKAGE:-jazz}"
+          art="${INPUT_ARTIFACT:-jazz-playable.zip}"
+          vmin="${INPUT_VERIFY_MIN:-0}"
+          [[ "$pkg" =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ && "$art" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*[.]zip$ && "$vmin" =~ ^[0-9]+$ ]]
           echo "package_dirname=$pkg" >> "$GITHUB_OUTPUT"
           echo "artifact_name=$art" >> "$GITHUB_OUTPUT"
-          echo "verify_file=$vfile" >> "$GITHUB_OUTPUT"
+          echo "verify_file=$INPUT_VERIFY_FILE" >> "$GITHUB_OUTPUT"
           echo "verify_min_bytes=$vmin" >> "$GITHUB_OUTPUT"
 
-      - name: Checkout with LFS
+      - name: Checkout package with LFS
         uses: actions/checkout@v4
         with:
           lfs: true
+          path: source
+
+      - name: Checkout central ZIP helper for companion packages
+        if: ${{ github.repository != 'Kpoji4er/JAZZ' }}
+        uses: actions/checkout@v4
+        with:
+          repository: Kpoji4er/JAZZ
+          ref: main
+          path: packaging
+          persist-credentials: false
+          sparse-checkout: .github/scripts
 
       - name: Verify optional critical file
         if: ${{ steps.meta.outputs.verify_file != '' }}
+        working-directory: source
+        env:
+          VERIFY_FILE: ${{ steps.meta.outputs.verify_file }}
+          VERIFY_MIN: ${{ steps.meta.outputs.verify_min_bytes }}
         run: |
           set -euo pipefail
-          f="${{ steps.meta.outputs.verify_file }}"
-          min="${{ steps.meta.outputs.verify_min_bytes }}"
+          f="$VERIFY_FILE"
           if [ ! -f "$f" ]; then
             echo "::error::Missing $f"
             exit 1
           fi
           sz=$(wc -c < "$f")
-          echo "$f size=$sz (min=$min)"
-          head_txt=$(head -c 64 "$f" || true)
-          if printf '%s' "$head_txt" | grep -q 'git-lfs.github.com/spec/v1'; then
+          echo "$f size=$sz (min=$VERIFY_MIN)"
+          if head -c 64 -- "$f" | grep -aq 'git-lfs.github.com/spec/v1'; then
             echo "::error::$f is still a Git LFS pointer"
             exit 1
           fi
-          if [ "$min" -gt 0 ] && [ "$sz" -lt "$min" ]; then
-            echo "::error::$f too small ($sz < $min)"
+          if [ "$sz" -lt "$VERIFY_MIN" ]; then
+            echo "::error::$f too small ($sz < $VERIFY_MIN)"
             exit 1
           fi
 
-      - name: Build ZIP
+      - name: Build and verify size-limited ZIP assets
+        env:
+          PACKAGE_NAME: ${{ steps.meta.outputs.package_dirname }}
+          ARTIFACT_NAME: ${{ steps.meta.outputs.artifact_name }}
         run: |
           set -euo pipefail
-          pkg="${{ steps.meta.outputs.package_dirname }}"
-          art="${{ steps.meta.outputs.artifact_name }}"
-          stage="${RUNNER_TEMP}/${pkg}"
-          out="${RUNNER_TEMP}/${art}"
-          rm -rf "$stage"
-          mkdir -p "$stage"
+          base=$(mktemp -d "$RUNNER_TEMP/playable-XXXXXXXX")
+          mkdir -p "$base/stage/$PACKAGE_NAME"
           if command -v rsync >/dev/null 2>&1; then
-            rsync -a \
-              --exclude '.git/' \
-              --exclude '.github/' \
-              --exclude '.gitignore' \
-              --exclude '.gitattributes' \
-              ./ "$stage/"
+            rsync -a --exclude '.git/' --exclude '.github/' --exclude '.gitignore' --exclude '.gitattributes' \
+              source/ "$base/stage/$PACKAGE_NAME/"
           else
-            tar --exclude='.git' --exclude='.github' --exclude='.gitignore' --exclude='.gitattributes' \
-              -cf - . | (cd "$stage" && tar -xf -)
+            (cd source && tar --exclude='.git' --exclude='.github' --exclude='.gitignore' --exclude='.gitattributes' -cf - .) \
+              | (cd "$base/stage/$PACKAGE_NAME" && tar -xf -)
           fi
-          (cd "${RUNNER_TEMP}" && zip -r -q "$out" "$pkg")
-          echo "ZIP_PATH=$out" >> "$GITHUB_ENV"
-          echo "ARTIFACT_NAME=$art" >> "$GITHUB_ENV"
-          ls -lh "$out"
+          (cd "$base/stage" && zip -r -q "$base/$ARTIFACT_NAME" "$PACKAGE_NAME")
+          helpers=source/.github/scripts
+          if [ -d packaging ]; then helpers=packaging/.github/scripts; fi
+          python3 "$helpers/pack-playable-zip.test.py"
+          python3 "$helpers/pack-playable-zip.py" "$base/$ARTIFACT_NAME" "$base/assets"
+          echo "ASSET_DIR=$base/assets" >> "$GITHUB_ENV"
 
       - name: Publish rolling release playable
+        working-directory: source
         env:
           GH_TOKEN: ${{ github.token }}
+          PACKAGE_NAME: ${{ steps.meta.outputs.package_dirname }}
+          ARTIFACT_NAME: ${{ steps.meta.outputs.artifact_name }}
         run: |
           set -euo pipefail
-          repo="${{ github.repository }}"
-          sha="${{ github.sha }}"
-          notes=$(cat <<EOF
-          Player-ready package (**${{ steps.meta.outputs.package_dirname }}**) — unpack into \`Mods/\`.
-
-          Do **not** use GitHub **Code → Download ZIP** / \`archive/refs/heads/main.zip\` (LFS map/art may be missing → black satellite map on maps).
-
-          Direct download:
-          https://github.com/${repo}/releases/download/playable/${{ steps.meta.outputs.artifact_name }}
-
-          Suite release (all four packages):
-          https://github.com/Kpoji4er/JAZZ/releases/latest
-
-          Built from \`${sha}\`.
-          EOF
-          )
-          # `gh release edit --target` does not move the git tag. A stale `playable`
-          # tag vs a newer release target breaks the Releases page (Assets/Compare
-          # fail to load, so the download buttons look dead).
-          git tag -f playable "$sha"
-          git push --force origin "refs/tags/playable"
+          shopt -s nullglob
+          assets=("$ASSET_DIR"/*.zip)
+          (( ${#assets[@]} > 0 ))
+          notes=$(mktemp)
+          {
+            printf 'Player-ready package (**%s**). Unpack into Mods/.\n\n' "$PACKAGE_NAME"
+            if [[ ! -f "$ASSET_DIR/$ARTIFACT_NAME" ]]; then
+              printf 'Download **every ZIP part below** and extract all of them into the **same Mods/ directory**. These are ordinary ZIP files; do not join them. Allow the folders to merge.\n\n'
+            fi
+            printf 'Do **not** use **Code → Download ZIP**: Git LFS map/art can be missing.\n\n'
+            for asset in "${assets[@]}"; do
+              name="${asset##*/}"
+              printf -- '- [%s](https://github.com/%s/releases/download/playable/%s)\n' "$name" "$GITHUB_REPOSITORY" "$name"
+            done
+            printf '\n[Suite release](https://github.com/Kpoji4er/JAZZ/releases/latest)\n\nBuilt from \x60%s\x60.\n' "$GITHUB_SHA"
+          } > "$notes"
+          # Editing the release target alone does not update an existing git tag.
+          git tag -f playable "$GITHUB_SHA"
+          git push --force origin refs/tags/playable
           if gh release view playable >/dev/null 2>&1; then
-            gh release upload playable "$ZIP_PATH" --clobber
-            gh release edit playable --notes "$notes" --target "$sha"
+            gh release upload playable "${assets[@]}" --clobber
+            gh release edit playable --notes-file "$notes" --target "$GITHUB_SHA"
           else
-            gh release create playable "$ZIP_PATH" \
-              --title "${{ steps.meta.outputs.package_dirname }} (playable download)" \
-              --notes "$notes" \
-              --target "$sha" \
-              --latest=false
+            gh release create playable "${assets[@]}" \
+              --title "$PACKAGE_NAME (playable download)" --notes-file "$notes" --target "$GITHUB_SHA" --latest=false
           fi
+          # After successful upload, remove only this package's superseded single/part ZIPs.
+          stem="${ARTIFACT_NAME%.zip}"
+          gh release view playable --json assets --jq '.assets[].name' | while IFS= read -r name; do
+            suffix="${name#"$stem"-part}"
+            if [[ "$name" == "$ARTIFACT_NAME" || ( "$suffix" != "$name" && "$suffix" =~ ^[0-9]{2,}[.]zip$ ) ]]; then
+              if [[ ! -f "$ASSET_DIR/$name" ]]; then gh release delete-asset playable "$name" --yes; fi
+            fi
+          done

@@ -62,10 +62,12 @@ GitHub playable ZIP — запасной путь для установки вр
 
 С российских провайдеров сам файл часто **не качается без VPN**: страница GitHub открывается, а ZIP уходит на `release-assets.githubusercontent.com`. Это блок CDN, не мёртвая ссылка.
 
+Если в релизе несколько ZIP с суффиксами part01, part02 и т. д., скачайте все части и распакуйте их в одну папку Mods. Склеивать архивы не нужно.
+
 | Пакет | GitHub ZIP (часто нужен VPN) |
 | --- | --- |
-| jazz | https://github.com/Kpoji4er/JAZZ/releases/download/playable/jazz-playable.zip |
-| jazz_assets | https://github.com/Kpoji4er/JAZZ-assets/releases/download/playable/jazz_assets-playable.zip |
+| jazz | https://github.com/Kpoji4er/JAZZ/releases/tag/playable |
+| jazz_assets | https://github.com/Kpoji4er/JAZZ-assets/releases/tag/playable |
 | jazz-maps | https://github.com/Kpoji4er/JAZZ-maps/releases/download/playable/jazz-maps-playable.zip |
 | jazz-units | https://github.com/Kpoji4er/JAZZ-units/releases/download/playable/jazz-units-playable.zip |
 | jazz-nomaps (вместо maps; в Steam нет) | https://github.com/Kpoji4er/JAZZ-nomaps/releases/download/playable/jazz-nomaps-playable.zip |
