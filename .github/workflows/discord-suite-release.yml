@@ -19,6 +19,7 @@ jobs:
     steps:
       - name: Verify public packages and post to configured Discord channel
         env:
+          GH_TOKEN: ${{ github.token }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
           node --input-type=module <<'JS'
@@ -27,7 +28,7 @@ jobs:
           const lines=[];
           for(const [name,sha,count] of g){
           const root="https://api.github.com/repos/Kpoji4er/"+name;
-          const out=await Promise.all(["/releases/tags/playable","/git/ref/tags/playable","/commits/main"].map(async p=>{const r=await fetch(root+p,{headers:{"User-Agent":"jazz-playable-verify"}});if(!r.ok)throw Error(name+" HTTP "+r.status);return r.json()}));
+          const out=await Promise.all(["/releases/tags/playable","/git/ref/tags/playable","/commits/main"].map(async p=>{const r=await fetch(root+p,{headers:{"User-Agent":"jazz-playable-verify","Authorization":"Bearer "+process.env.GH_TOKEN}});if(!r.ok)throw Error(name+" HTTP "+r.status);return r.json()}));
           const [rel,tag,main]=out;
           const assets=rel.assets.filter(a=>a.name.endsWith(".zip"));
           if(rel.draft || tag.object.sha!==sha || main.sha!==sha || !rel.body.includes(sha) || assets.length!==count || assets.some(a=>a.state!=="uploaded"||a.size<=0||!a.browser_download_url.startsWith("https://github.com/Kpoji4er/"+name+"/releases/download/playable/")))throw Error("Unexpected release: "+name);
