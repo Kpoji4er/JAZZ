@@ -733,6 +733,9 @@
     }
   },
   "JAZZ_Legion_FrontT3_Veteran": {
+    "named_loot": [
+      {"weapon_id": "Beryl", "loot_def": "JAZZ_NewGear_Beryl", "unlock": 31, "weight": 12000}
+    ],
     "inventory": "Veteran_Inventory",
     "firearm": "Veteran_Firearm",
     "class_tier": 3,
@@ -1261,6 +1264,11 @@
     }
   },
   "JAZZ_Legion_GunnerT3_VeteranGunner": {
+    "named_loot": [
+      {"weapon_id": "MG3", "loot_def": "JAZZ_NewGear_MG3", "unlock": 31, "weight": 10000},
+      {"weapon_id": "MG4", "loot_def": "JAZZ_NewGear_MG4", "unlock": 31, "weight": 9000},
+      {"weapon_id": "Negev", "loot_def": "JAZZ_NewGear_Negev", "unlock": 32, "weight": 8000}
+    ],
     "inventory": "VeteranGunner_Inventory",
     "firearm": "VeteranGunner_Firearm",
     "class_tier": 3,

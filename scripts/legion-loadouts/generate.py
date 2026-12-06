@@ -619,6 +619,8 @@ def collect_firearm_plan(
     entries_meta = []
     combos: dict[str, str] = {}
     weapons_by_id = {w["id"]: w for w in weapons}
+    named_loot = recipe.get("named_loot") or []
+    named_weapon_ids = {entry["weapon_id"] for entry in named_loot}
 
     def append_entry(w: dict, arch: int, amin: int, weight: int) -> None:
         pkg_name = (recipe.get("packages_by_arch") or ["m0", "m0", "m0"])[arch - 1]
@@ -647,7 +649,7 @@ def collect_firearm_plan(
 
     for arch in (1, 2, 3):
         tags = tags_for_recipe(recipe, arch)
-        candidates = [w for w in weapons if w["tags"] & tags]
+        candidates = [w for w in weapons if w["tags"] & tags and w["id"] not in named_weapon_ids]
         for w in candidates:
             gate = weapon_weight(w, arch, recipe)
             if not gate:
@@ -663,6 +665,8 @@ def collect_firearm_plan(
         pkg_arch = 1
         early_recipe = {**recipe, "exclude_tags": []}
         for wid, unlock in early.items():
+            if wid in named_weapon_ids:
+                continue
             w = weapons_by_id.get(wid)
             if not w or weapon_excluded_by_recipe(w, early_recipe):
                 continue
@@ -675,6 +679,8 @@ def collect_firearm_plan(
 
     # UNITS-008: authored + auto-borrow module variants (niche tags, optional earlier unlock).
     for wid, variants in (early_variants or {}).items():
+        if wid in named_weapon_ids:
+            continue
         w = weapons_by_id.get(wid)
         if not w:
             continue
@@ -723,6 +729,14 @@ def collect_firearm_plan(
             else:
                 entries_meta.append((cid, amin, upper, weight))
 
+    # Keep late named choices after the standard entries used as the ungated fallback.
+    if entries_meta:
+        for entry in named_loot:
+            unlock, weight = entry["unlock"], entry["weight"]
+            assert unlock >= 30 and weight > 0 and entry["loot_def"].startswith("JAZZ_NewGear_"), entry
+            entries_meta.append((entry["loot_def"], unlock, None, weight))
+    elif named_loot:
+        raise ValueError("Named loot requires a standard pool and fallback")
     return entries_meta, combos
 
 

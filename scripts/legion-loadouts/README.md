@@ -44,3 +44,5 @@ Markers in `items.lua`:
 ## Mod Editor
 
 After hand-edit or regenerate: reload mod from disk; do not save an open editor that still holds pre-generator Legion loot. Prefer re-running `generate.py` over hand-editing marked / generated class blocks.
+
+Class recipe named_loot retains late, low-weight links to manually maintained JAZZ_NewGear_* bundles. This never replaces the standard fallback.
