@@ -522,7 +522,7 @@ local function lSyncSharedOutpostResources(root, region, source)
 	local diamond = source.diamond_stock or 0
 	for _, sector_id in ipairs(region.ManagedOutposts or empty_table) do
 		local outpost = root.outposts[sector_id]
-		if outpost then
+		if outpost and outpost.enabled ~= false then
 			outpost.money = money
 			outpost.manpower = manpower
 			outpost.diamond_stock = diamond
@@ -908,7 +908,7 @@ function JAZZ_LegionAIEnsureState()
 		if outpost.manpower == false or outpost.manpower == nil then
 			outpost.manpower = lConfig(region, "StartingManpower", 20)
 		end
-		outpost.manpower = Clamp(outpost.manpower or 0, 0, lConfig(region, "ManpowerCapacity", 32))
+		outpost.manpower = Clamp(outpost.manpower or 0, 0, lConfig(region, "ManpowerCapacity", 40))
 		if not outpost.owner_faction then
 			local sector = gv_Sectors and gv_Sectors[outpost.sector_id]
 			if sector and lIsPlayerSide(sector.Side) then
@@ -1273,7 +1273,7 @@ end
 local function lLegionMajorTier()
 	local tier = (JAZZ_GetLegionTier and JAZZ_GetLegionTier()) or 11
 	tier = tonumber(tier) or 11
-	return Max(1, DivRound(tier, 10))
+	return Max(1, math.floor(tier / 10))
 end
 
 local function lGlobalSpawnSlotCap()
@@ -2161,11 +2161,11 @@ local function lPurgeDeadAndHealSquad(squad)
 	end
 end
 
-local function lSquadNeedsWoundedRetreat(squad, role)
+local function lSquadNeedsWoundedRetreat(squad, role, growth)
 	if not squad or not JAZZ_GetLegionRoleMinSize then
 		return false
 	end
-	local min_size = JAZZ_GetLegionRoleMinSize(role) or 1
+	local min_size = JAZZ_GetLegionRoleMinSize(role, growth) or 1
 	local living, wounded = lSquadLivingUnitInfos(squad)
 	if living <= 0 then
 		return true
@@ -2283,7 +2283,10 @@ local function lTryTopUpSquad(root, region, outpost, squad, squad_state)
 		return false
 	end
 	local living, _, templates = lSquadLivingUnitInfos(squad)
-	local optimal = JAZZ_GetLegionRoleOptimalSize(squad_state.role) or living
+	local growth = JAZZ_GetLegionSquadGrowthProgress and JAZZ_GetLegionSquadGrowthProgress(
+		root.regions[squad_state.region_id] and root.regions[squad_state.region_id].heat
+	) or 0
+	local optimal = JAZZ_GetLegionRoleOptimalSize(squad_state.role, growth) or living
 	if living >= optimal then
 		return false
 	end
@@ -2293,9 +2296,7 @@ local function lTryTopUpSquad(root, region, outpost, squad, squad_state)
 		outpost.money or 0,
 		outpost.manpower,
 		squad_state.role .. "_refit_" .. tostring(squad.UniqueId) .. "_" .. tostring(root.spawn_serial),
-		JAZZ_GetLegionSquadGrowthProgress and JAZZ_GetLegionSquadGrowthProgress(
-			root.regions[squad_state.region_id] and root.regions[squad_state.region_id].heat
-		) or 0,
+		growth,
 		squad_state.support_archetype
 	)
 	if not topup or #(topup.units or empty_table) == 0 then
@@ -2829,7 +2830,7 @@ local function lOnSquadArrived(root, squad, squad_state)
 			end
 		elseif task.task_type == "recruiter_return" and squad.CurrentSector == squad_state.home_sector then
 			if outpost then
-				local capacity = lConfig(region, "ManpowerCapacity", 32)
+				local capacity = lConfig(region, "ManpowerCapacity", 40)
 				local room = Max(0, capacity - (outpost.manpower or 0))
 				local recruit_template = lRecruitUnitTemplate(region)
 				local recruited = lGatherRecruitCargoIds(
@@ -2899,7 +2900,7 @@ local function lOnSquadArrived(root, squad, squad_state)
 				and outpost_sector
 				and JAZZ_IsLegionSide(outpost_sector.Side)
 			if delivered_ok then
-				local capacity = lConfig(region, "ManpowerCapacity", 32)
+				local capacity = lConfig(region, "ManpowerCapacity", 40)
 				local room = Max(0, capacity - (outpost.manpower or 0))
 				local recruited = lGatherRecruitCargoIds(
 					squad,
@@ -3430,6 +3431,8 @@ local function lTryDiamondShipment(root, region, region_state, outpost)
 		squad_state.state = "en_route"
 		local routed = lSetRoute(squad, hq_sector)
 		if not routed then
+			lClearTaggedMoneyCargo(squad)
+			squad_state.payload.money = 0
 			squad_state.task = false
 			squad_state.state = "ready_for_orders"
 			return false
@@ -4163,11 +4166,15 @@ local function lParalyzeOutpost(root, outpost)
 	local region = lGetRegionPreset(outpost.region_id)
 	local sibling_id, sibling = lFindEnabledSiblingOutpost(root, outpost.region_id, outpost.sector_id)
 	if sibling then
-		-- Merge treasury into surviving outpost, then rehome regular squads.
-		local cap = lOutpostMoneyCapacity(region)
-		sibling.money = Min((sibling.money or 0) + (outpost.money or 0), cap)
-		sibling.manpower = (sibling.manpower or 0) + (outpost.manpower or 0)
-		sibling.diamond_stock = (sibling.diamond_stock or 0) + (outpost.diamond_stock or 0)
+		outpost.enabled = false
+		-- In shared-treasury regions, sibling already holds the mirrored shared pool;
+		-- summing would double money/manpower/diamond_stock on every capture.
+		if not lRegionHasSharedOutposts(region) then
+			local cap = lOutpostMoneyCapacity(region)
+			sibling.money = Min((sibling.money or 0) + (outpost.money or 0), cap)
+			sibling.manpower = (sibling.manpower or 0) + (outpost.manpower or 0)
+			sibling.diamond_stock = (sibling.diamond_stock or 0) + (outpost.diamond_stock or 0)
+		end
 		outpost.money = 0
 		outpost.manpower = 0
 		outpost.diamond_stock = 0
@@ -4189,7 +4196,6 @@ local function lParalyzeOutpost(root, outpost)
 				end
 			end
 		end
-		outpost.enabled = false
 		return
 	end
 	outpost.enabled = false
@@ -4686,8 +4692,11 @@ local function lTickWoundedRetreats(root)
 				and not IsConflictMode(squad.CurrentSector)
 			then
 				local living = lSquadLivingUnitInfos(squad)
+				local growth = JAZZ_GetLegionSquadGrowthProgress and JAZZ_GetLegionSquadGrowthProgress(
+					root.regions[squad_state.region_id] and root.regions[squad_state.region_id].heat
+				) or 0
 				local weak_garrison = squad_state.role == "garrison" and living > 0 and living <= 10
-				if weak_garrison or lSquadNeedsWoundedRetreat(squad, squad_state.role) then
+				if weak_garrison or lSquadNeedsWoundedRetreat(squad, squad_state.role, growth) then
 					lBeginReturn(root, squad, squad_state, weak_garrison and "rest" or "wounded")
 				end
 			end
@@ -4872,7 +4881,7 @@ function JAZZ_LegionAIGetDiagnostics()
 				next_command_time = outpost.next_command_time,
 				reboot_until = outpost.reboot_until,
 				money_capacity = lOutpostMoneyCapacity(region),
-				manpower_capacity = lConfig(region, "ManpowerCapacity", 32),
+				manpower_capacity = lConfig(region, "ManpowerCapacity", 40),
 			} or false
 		end
 		for squad_id, squad_state in sorted_pairs(root.squads) do
@@ -4942,7 +4951,7 @@ function JAZZ_LegionAIGetEconomy()
 					money = outpost.money or 0,
 					money_capacity = lOutpostMoneyCapacity(region),
 					manpower = outpost.manpower or 0,
-					manpower_capacity = lConfig(region, "ManpowerCapacity", 32),
+					manpower_capacity = lConfig(region, "ManpowerCapacity", 40),
 					outbound_manpower = outpost.outbound_manpower or 0,
 					diamond_stock = outpost.diamond_stock or 0,
 				}

@@ -29,15 +29,15 @@ function JAZZ_GetLegionUnitClassBucket(unit_id)
 	if string.find(unit_id, "Sniper", 1, true) or string.find(unit_id, "Marksman", 1, true) then
 		return "sniper"
 	end
-	if string.find(unit_id, "Heavy", 1, true) then
-		return "heavy"
-	end
 	if string.find(unit_id, "Grenadier", 1, true)
 		or string.find(unit_id, "Pyro", 1, true)
 		or string.find(unit_id, "Rocketeer", 1, true)
 		or string.find(unit_id, "Mortar", 1, true)
 	then
 		return "specialist"
+	end
+	if string.find(unit_id, "Heavy", 1, true) then
+		return "heavy"
 	end
 	return "line"
 end
@@ -138,6 +138,9 @@ local function lWouldBreakSoftCap(units, candidate, target_size, role)
 	local cap = caps[bucket]
 	if not cap then
 		return false
+	end
+	if role == "support" and bucket == "specialist" then
+		cap = Max(1, cap)
 	end
 	return lCountBucket(units, bucket) >= cap
 end

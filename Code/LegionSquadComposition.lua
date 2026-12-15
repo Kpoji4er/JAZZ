@@ -419,14 +419,15 @@ function JAZZ_GetLegionSquadGrowthProgress(region_heat)
 		or (24 * ((const and const.Scale and const.Scale.h) or 1))
 	local days = 0
 	if Game and Game.CampaignTime and day_scale > 0 then
-		days = Game.CampaignTime / day_scale
+		local start_time = Game.CampaignTimeStart or 0
+		days = Max(0, Game.CampaignTime - start_time) / day_scale
 	end
 	local cfg = JAZZ_LegionSquadGrowth
 	local p_time = Clamp(DivRound(days * 1000, cfg.DaysToMature), 0, 1000)
 	local p_heat = Clamp(DivRound((tonumber(region_heat) or 0) * 1000, cfg.HeatToMature), 0, 1000)
 	local tier = (JAZZ_GetLegionTier and JAZZ_GetLegionTier()) or 11
 	tier = tonumber(tier) or 11
-	local major = Max(1, DivRound(tier, 10)) -- 11→1, 21→2, 31→3
+	local major = Max(1, math.floor(tier / 10)) -- 11..19→1, 21..29→2, 31..39→3
 	local p_tier = 0
 	if major >= 3 then
 		p_tier = 1000

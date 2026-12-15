@@ -119,7 +119,7 @@ function AIActionThrowFlare:PrecalcAction(context, action_state)
 		end
 	end
 	for _, src in ipairs(g_NoiseSources or empty_table) do
-		if src.Actor and src.Actor:IsOnEnemySide(unit) then
+		if src.actor and IsKindOf(src.actor, "Unit") and src.actor:IsOnEnemySide(unit) then
 			target_pts = target_pts or {}
 			target_pts[#target_pts + 1] = src.pos
 		end

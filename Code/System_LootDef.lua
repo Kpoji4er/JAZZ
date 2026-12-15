@@ -52,7 +52,7 @@ function LootEntryInventoryItem:GenerateLoot(looter, looted, seed, items)
         roll, seed = BraidRandom(seed, 100)
         local value = GameDifficulties[Game.game_difficulty]:ResolveValue(
                           "chanceToHalveDoubleLoot") or 0
-        if roll < value then amount = amount / 2 end
+        if roll < value then amount = Max(1, amount / 2) end
     end
 
     local chance = self:GetDropChance()
@@ -75,8 +75,10 @@ function LootEntryInventoryItem:GenerateLoot(looter, looted, seed, items)
                 local rnd
                 rnd, seed = BraidRandom(seed, 2 * lootConditionRandomization)
                 local diffRnd = 0
-                diffRnd, seed =
-                    -(BraidRandom(seed, maxPossibleWeaponCondPenalty))
+                if maxPossibleWeaponCondPenalty > 0 then
+                    diffRnd, seed = BraidRandom(seed, maxPossibleWeaponCondPenalty)
+                    diffRnd = -diffRnd
+                end
                 condition = Clamp(
                                 condition - lootConditionRandomization + rnd +
                                     diffRnd, 1, 100)
@@ -88,15 +90,15 @@ function LootEntryInventoryItem:GenerateLoot(looter, looted, seed, items)
 
                 if self.Deterioration and self.Deterioration > 0 then
                     local deterioration = self.Deterioration
-                    local maxResource = MulDivRound(item:GetMaxResource(),
-                                                    100-deterioration, 100)
+                    local maxResource = Max(1, MulDivRound(item:GetMaxResource(),
+                                                    100 - deterioration, 100))
                     item.WeaponResourceMax = maxResource
                 end
 
-                local resource = MulDivRound(item.WeaponResourceMax, condition,
-                                             100)
+                local maxRes = Max(1, item.WeaponResourceMax or 1)
+                local resource = MulDivRound(maxRes, condition, 100)
                 item.WeaponResource = resource
-                condition = MulDivRound(100, item.WeaponResource, item.WeaponResourceMax)
+                condition = MulDivRound(100, item.WeaponResource, maxRes)
 
                 
             elseif IsKindOf(item, "Armor") then
@@ -105,15 +107,15 @@ function LootEntryInventoryItem:GenerateLoot(looter, looted, seed, items)
 
                 if self.Deterioration and self.Deterioration > 0 then
                     local deterioration = self.Deterioration
-                    local maxResource = MulDivRound(item:GetMaxResource(),
-                    100-deterioration, 100)
+                    local maxResource = Max(1, MulDivRound(item:GetMaxResource(),
+                                                    100 - deterioration, 100))
                     item.ArmorResourceMax = maxResource
                 end
 
-                local resource = MulDivRound(item.ArmorResourceMax, condition,
-                                             100)
+                local maxRes = Max(1, item.ArmorResourceMax or 1)
+                local resource = MulDivRound(maxRes, condition, 100)
                 item.ArmorResource = resource
-                condition = MulDivRound(100, item.ArmorResource, item.ArmorResourceMax)
+                condition = MulDivRound(100, item.ArmorResource, maxRes)
                 
             end
             item.Condition = condition

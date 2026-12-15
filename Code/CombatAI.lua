@@ -489,6 +489,7 @@ function PickBestAttack(unit, enemy, basic_attacks, dest_ap, preferred_mode)
 		end
 
 		local ap_cost = action:GetAPCost(unit)
+		if not ap_cost or ap_cost <= 0 or ap_cost > AP then goto continue end
 		local aim_levels = GetCTHByAimLevels(unit, enemy, action, weapon.MaxAimActions or 3)
 		if not aim_levels then goto continue end
 
@@ -715,7 +716,7 @@ function AICreateContext(unit, context)
 	-- Sniper/Marksman: stretch preferred band by optics (OpticReach / min_range / mag).
 	JazzAI_ApplySniperOpticRangeToContext(context, weapon)
 	context.enemies = enemies
-	context.attack_target = {}
+	context.attack_target = false
 	context.enemy_visible = {}
 	context.enemy_visible_by_team = {}
 	context.enemy_pos = {}
@@ -927,6 +928,9 @@ function AISelectAction(context, actions, base_weight)
 					return action
 				end
 				local action_weight = MulDivRound(action.Weight, weight_mod, 100)
+				if action_state.jazz_weight_scale then
+					action_weight = MulDivRound(action_weight, action_state.jazz_weight_scale, 100)
+				end
 				available = available or {}
 				available[#available + 1] = action
 				available[action] = action_weight
@@ -945,6 +949,9 @@ function AISelectAction(context, actions, base_weight)
 				return action
 			end
 			roll = roll - w
+		end
+		if (base_weight or 0) > 0 then
+			return nil
 		end
 	end
 	return available[#available]
@@ -1103,6 +1110,9 @@ function AIFindDestinations(unit, context)
     return JazzAI_VanillaFindDestinations(unit, context)
   end
   PauseInfiniteLoopDetection("AiCalc")
+  context.damage_score_precalced = nil
+  if context.dest_target_score then table.clear(context.dest_target_score) end
+  if context.dest_target then table.clear(context.dest_target) end
   local pos = GetPassSlab(unit) or unit:GetPos()
 
   -- 0) безопасная видимость
@@ -1116,7 +1126,7 @@ function AIFindDestinations(unit, context)
   local ap = unit.ActionPoints
   local half = MulDivRound(ap, 50, 100)
   local attack_cost = context.attack_AP_reserved or context.default_attack_cost or half
-  local min_move_ap = context.min_move_ap or 0
+  local min_move_ap = context.min_move_ap or (not visible and (4 * const.Scale.AP) or 0)
   local safe_stride  = context.safe_stride_ap or 8 * const.Scale.AP
   local disengage_reserve = 2 * const.Scale.AP -- SoftDisengageTiles = 2
   context.visible = visible
@@ -1135,11 +1145,17 @@ function AIFindDestinations(unit, context)
   if reserved_AP > 0 then
     unit.ActionPoints = Max(0, original_AP - reserved_AP)
   end
+  local ap_delta = original_AP - unit.ActionPoints
 
   local destinations, paths, dest_ap, dest_path, voxel_to_dest, closest_free_pos =
     AIBuildArchetypePaths(unit, pos, context)
 
   unit.ActionPoints = original_AP -- ОБЯЗАТЕЛЬНО восстановить
+  if ap_delta > 0 and dest_ap then
+    for d, rem in pairs(dest_ap) do
+      dest_ap[d] = rem + ap_delta
+    end
+  end
 
   -- 3) cover-only фильтр при разведке + автоприсед/прон
   if not visible and destinations and #destinations > 0 then
@@ -1761,10 +1777,8 @@ function AIUpdateDestLosCache(unit, context)
 			if near_enemy then
 				if not dests then dests = {} end
 				dests[#dests + 1] = dest
-				los_cache[dest] = false
 			else
-				-- Farther than sight from every enemy: no LOS possible at CheckLOS sight.
-				los_cache[dest] = false
+				-- Farther than this unit's sight: leave nil so better-sighted allies / team-spotted shots are not poisoned.
 				skipped_far = skipped_far + 1
 			end
 		end
@@ -1774,6 +1788,9 @@ function AIUpdateDestLosCache(unit, context)
 	if dests then
 		local cap = JAZZ_AI_PERF_DESTLOS_CAP or 200
 		dests, capped_out = JAZZ_AICapDestLosCandidates(unit, context, dests, cap)
+		for i = 1, #dests do
+			los_cache[dests[i]] = false
+		end
 	end
 
 	local check_dest_count = dests and #dests or 0
@@ -3014,6 +3031,7 @@ function ApplyDamagePrediction(attacker, action, args, actionResult)
 	
 	s_PredictedTrapExplosions = newExplosionMeshes
 	lClearPredictedExplosions(trapExplosions)
+	ResumeInfiniteLoopDetection("AiCalc")
 end
 
 
@@ -3023,6 +3041,7 @@ function ApproachInteractableAI:Think(unit, debug_data)
 	local interactable = unit.ai_context and unit.ai_context.target_interactable
 	if not interactable then
 		assert(false, "ApproachInteractableAI doesn't have a target_interactable set")
+		ResumeInfiniteLoopDetection("AiCalc")
 		return
 	end
 	
@@ -4254,6 +4273,14 @@ local function JazzAI_InstallAIScoreReachableVoxelsWrap()
 		local base_fn = rawget(_G, "g_JAZZ_AIScoreReachableVoxelsBase")
 		if type(JazzAI_ContextUsesJazzCombatAI) == "function" and not JazzAI_ContextUsesJazzCombatAI(context) then
 			return JazzAI_BeastScoreNearestEnemyDest(context)
+		end
+		-- Ensure dest_target_score is populated for PositioningAI (:Score and :Think)
+		-- and custom StandardAI:Score before evaluating AIPolicyDealDamage / SniperHold / StayIfShot.
+		if context and not context.damage_score_precalced
+			and context.destinations and #context.destinations > 0
+			and type(AIPrecalcDamageScore) == "function"
+		then
+			AIPrecalcDamageScore(context)
 		end
 		-- Bias from prior turns before scoring (EndTurn policies include HighGround).
 		JazzAI_ApplySniperUselessBiasToContext(context)

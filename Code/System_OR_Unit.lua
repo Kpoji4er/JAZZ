@@ -480,29 +480,52 @@ function UnitProperties:EquipStartingGear(items)
 		end
 	end
 	
+	-- Place remaining unequipped items (including Ordnance / spare Ammo) into Inventory
+	-- BEFORE reloading equipped weapons so HeavyWeapons & Firearms pick their real loadout ammo.
+	for i, item in ipairs(items) do
+		if not equipped[i] then
+			if IsKindOf(item, "InventoryStack") and (item.Amount or 0) <= 0 then
+				DoneObject(item)
+			else
+				local pos, reason = self:AddItem("Inventory", item)
+				if not pos then
+					print("Couldn't add starting item \'", item.class, "\' to unit", self.class, "because", reason, "max slots", self:GetMaxTilesInSlot("Inventory"))
+				end
+			end
+		end
+	end
+
 	-- Load magazines from a disposable clone — never drain inventory spare stacks
 	-- (MagSize-sized packs otherwise become 0/MaxStacks ghosts in AmmoInventory).
 	local function reload_weapon(weapon)
-		if weapon.ammo and weapon.ammo.Amount and weapon.ammo.Amount > 0 then
+		if not weapon then
 			return
 		end
-		local available = self:GetAvailableAmmos(weapon)
-		local class = available and available[1] and available[1].class
-		if not class then
-			local ammoDef = GetAmmosWithCaliber(weapon.Caliber, "sort")
-			ammoDef = ammoDef and ammoDef[1]
-			class = ammoDef and ammoDef.id
+		if weapon.CanBeReloaded ~= false and weapon.Caliber and (weapon.MagazineSize or 0) > 0
+			and not (weapon.ammo and weapon.ammo.Amount and weapon.ammo.Amount > 0) then
+			local available = self:GetAvailableAmmos(weapon)
+			local class = available and available[1] and available[1].class
+			if not class then
+				local ammoDef = GetAmmosWithCaliber(weapon.Caliber, "sort")
+				ammoDef = ammoDef and ammoDef[1]
+				class = ammoDef and ammoDef.id
+			end
+			if class then
+				local tempAmmo = PlaceInventoryItem(class)
+				if tempAmmo then
+					tempAmmo.Amount = weapon.MagazineSize or tempAmmo.Amount or 1
+					weapon:Reload(tempAmmo, "suspend_fx")
+					DoneObject(tempAmmo)
+				end
+			end
 		end
-		if not class then
-			return
+		if weapon.subweapons then
+			for _, sub in pairs(weapon.subweapons) do
+				if IsKindOf(sub, "Firearm") then
+					reload_weapon(sub)
+				end
+			end
 		end
-		local tempAmmo = PlaceInventoryItem(class)
-		if not tempAmmo then
-			return
-		end
-		tempAmmo.Amount = weapon.MagazineSize or tempAmmo.Amount or 1
-		weapon:Reload(tempAmmo, "suspend_fx")
-		DoneObject(tempAmmo)
 	end
 	self:ForEachItemInSlot("Handheld A", "Firearm", reload_weapon)
 	self:ForEachItemInSlot("Handheld B", "Firearm", reload_weapon)
@@ -517,20 +540,6 @@ function UnitProperties:EquipStartingGear(items)
 	for _, entry in ipairs(empty_stacks) do
 		self:RemoveItem(entry.slot, entry.item)
 		DoneObject(entry.item)
-	end
-	
-	-- place the rest in Inventory slot
-	for i, item in ipairs(items) do
-		if not equipped[i] then
-			if IsKindOf(item, "InventoryStack") and (item.Amount or 0) <= 0 then
-				DoneObject(item)
-			else
-				local pos, reason = self:AddItem("Inventory", item)
-				if not pos then
-					print("Couldn't add starting item \'", item.class, "\' to unit", self.class, "because", reason, "max slots", self:GetMaxTilesInSlot("Inventory"))
-				end
-			end
-		end
 	end
 end
 
@@ -2413,8 +2422,11 @@ function UnitData:RandomizeStats(seed)
 		-- clamp it to 0 if it was already 0 or 1 if it wasn't.
 		local unitStat = self[stat]
 		local modValue = rand - constRandomizationStats
-		if unitStat - modValue <= 0 then
-			modValue = unitStat == 0 and 0 or -(self[stat] - 1)
+		if unitStat + modValue <= 0 then
+			modValue = unitStat == 0 and 0 or -(unitStat - 1)
+		end
+		if stat == "Medical" and unitStat >= 30 and unitStat + modValue < 30 then
+			modValue = 30 - unitStat
 		end
 		
 		self:AddModifier("randstat", stat, false, modValue)
