@@ -92,10 +92,12 @@ function Guardpost:AttackWithEnemySquad(targetSectorId, promoteToStrong)
 		if squadList and #squadList > 0 then
 			local squadPresetId = table.interaction_rand(squadList, "GuardpostPromote")
 			local squad_id = GenerateEnemySquad(squadPresetId, sectorId, "Guardpost")
-
-			procall(RemoveSquad, squadObj)
-			squadObj = gv_Squads[squad_id]
-			so.primed_squad = squad_id
+			if squad_id and gv_Squads[squad_id] then
+				procall(RemoveSquad, squadObj)
+				squadObj = gv_Squads[squad_id]
+				so.primed_squad = squad_id
+				primedSquad = squad_id
+			end
 		end
 	end
 
@@ -485,7 +487,10 @@ function CampaignInitSpawnInitialSquads()
 	end
 end
 
+-- Vanilla Guardpost.lua already registers OnMsg.InitSessionCampaignObjects; re-registering appends a duplicate handler.
+--[[
 OnMsg.InitSessionCampaignObjects = CampaignInitSpawnInitialSquads
+]]
 
 ---
 --- Generates a list of units from the specified unit templates.
@@ -600,6 +605,9 @@ function GameRuleBodyCountModifier(generated_unit_ids, generated_unit_names, gen
 			end
 			total = total + 1
 		end
+	end
+	if #count == 0 or total <= 0 then
+		return generated_unit_ids, generated_unit_names, generated_sources, generated_appearances
 	end
 	table.sortby_field_descending(count,"count")
 	local ntotal = new_units_count
@@ -754,6 +762,9 @@ end
 
 DefineConstInt("Satellite", "GuardpostSquadWaitTimeOnWin", 86400, false, "How much time guardpost enemies wait in a sector after winning a conflict there (randomized by +/-25%)")
 
+-- Vanilla Guardpost.lua already registers identical ConflictEnd & SquadFinishedTraveling OnMsg handlers;
+-- re-registering here appends duplicate listeners (double wait_on_win roll / double quest var set).
+--[[
 function OnMsg.ConflictEnd(sector)
 	if sector.Side == "enemy1" or sector.Side == "enemy2" then
 		local sector_id = sector.Id
@@ -778,6 +789,7 @@ function OnMsg.SquadFinishedTraveling(squad)
 		end
 	end
 end
+]]
 
 ---
 --- Retrieves the rollover description for a guardpost sector.
@@ -1056,6 +1068,9 @@ function EvalGuardpostObjectiveCompletions()
 	end
 end
 
+-- Vanilla Guardpost.lua already registers these identical OnMsg handlers;
+-- re-registering appends duplicate listeners on every event.
+--[[
 OnMsg.GuardpostStrengthChangedIn = lUpdateSatelliteUIGuardpostShields
 
 function OnMsg.GuardpostAttackPrepared(guardpostObj)
@@ -1103,6 +1118,7 @@ function OnMsg.SectorSideChanged(sector_id)
 	sessionObj.next_spawn_time = false
 	sessionObj.next_spawn_time_duration = false
 end
+]]
 
 ---
 --- Gets the strength of a guardpost in a given sector.
@@ -1209,6 +1225,9 @@ function PatrollingSquadSetDestination(squadId)
 	end
 end
 
+-- Vanilla Guardpost.lua already registers OnMsg.SquadSpawned & OnMsg.SquadFinishedTraveling
+-- calling global PatrollingSquadSetDestination (which resolves to our override above).
+--[[
 function OnMsg.SquadSpawned(id, sectorId)
 	PatrollingSquadSetDestination(id)
 end
@@ -1216,6 +1235,7 @@ end
 function OnMsg.SquadFinishedTraveling(squad)
 	PatrollingSquadSetDestination(squad.UniqueId)
 end
+]]
 
 DefineConstInt("Satellite", "AggroPerTick", 200, false, "How much aggro is generated in the satellite view per tick.")
 DefineConstInt("Satellite", "MaxAggroPerTick", 300, false, "The maximum aggro that can be added in one tick.")
@@ -1379,6 +1399,9 @@ function SatelliteAggroInitiateAttack(dryRun)
 	end
 end
 
+-- Vanilla Guardpost.lua already registers identical OnMsg.NewDay & OnMsg.NewHour handlers;
+-- re-registering here doubled gv_SatelliteAggro gain and halved gv_SatelliteAttacksHaltedFor.
+--[[
 function OnMsg.NewDay()
 	if gv_SatelliteAttacksHaltedFor and type(gv_SatelliteAttacksHaltedFor) == "number" then
 		gv_SatelliteAttacksHaltedFor = gv_SatelliteAttacksHaltedFor - 1
@@ -1430,3 +1453,4 @@ function OnMsg.NewHour()
 		gv_SatelliteAggro = 0
 	end
 end
+]]

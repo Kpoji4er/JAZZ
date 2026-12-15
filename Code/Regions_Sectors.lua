@@ -65,7 +65,7 @@ DefineClass.Region = {
       { category = "Legion AI/Economy", id = "TaxCargoMax", name = "Tax collector cargo max ($)", editor = "number", default = 12000, min = 1, help = "Runtime × economy scale." },
       { category = "Legion AI/Economy", id = "TaxCooldown", name = "Tax collector cooldown (hours)", editor = "number", default = 48 * const.Scale.h, scale = const.Scale.h, min = 0, max = 168 * const.Scale.h },
       { category = "Legion AI/Manpower", id = "StartingManpower", name = "Outpost starting manpower", editor = "number", default = 20, min = 0, help = "Runtime × economy scale; floor 8." },
-      { category = "Legion AI/Manpower", id = "ManpowerCapacity", name = "Outpost manpower capacity", editor = "number", default = 32, min = 1 },
+      { category = "Legion AI/Manpower", id = "ManpowerCapacity", name = "Outpost manpower capacity", editor = "number", default = 40, min = 1 },
       { category = "Legion AI/Manpower", id = "MajorStartingManpower", name = "Major starting manpower", editor = "number", default = 80, min = 0, help = "Runtime × economy scale; floor 16." },
       { category = "Legion AI/Manpower", id = "MajorManpowerCapacity", name = "Major manpower capacity", editor = "number", default = 600, min = 1 },
       { category = "Legion AI/Manpower", id = "FarmRecruitsPerDay", name = "Farm recruits per POI pulse", editor = "number", default = 2, min = 0, help = "Runtime × economy scale." },
