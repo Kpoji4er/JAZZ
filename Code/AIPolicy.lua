@@ -41,7 +41,7 @@ function AIActionBasicAttack:PrecalcAction(context, action_state)
 
 	if not attack then
 		context.default_attack = context.default_attack_old or context.default_attack
-		context.default_attack_cost = context.default_attack_cost_old or context.default_attack_cost
+		context.default_attack_cost = context.default_attack_old_cost or context.default_attack_cost_old or context.default_attack_cost
 		attack = context.default_attack
 	end
 
@@ -195,7 +195,7 @@ function AIPolicyTakeCover:EvalDest(context, dest, grid_voxel)
 		local coverstd = GetCoverFrom(dest, epos)
 		local base = self.CoverScores[coverstd] or 0
 
-		local ex, ey, ez = point_unpack(epos)
+		local ex, ey, ez = stance_pos_unpack(epos)
 		local enemy_pt = point(ex, ey, ez)
 		if enemy_pt:IsValidZ() then
 			local dist = Max(1, DivRound(cand[i].dist, const.SlabSizeX))
@@ -203,7 +203,7 @@ function AIPolicyTakeCover:EvalDest(context, dest, grid_voxel)
 				any_in_range = true
 			end
 
-			local _, any, coverage = GetCoverPercentage(dest_pt, enemy_pt, stance or "Crouch")
+			local _, any, coverage = GetCoverPercentage(dest_pt, enemy_pt, StancesList[stance] or "Crouch")
 			coverage = coverage or 0
 
 			local local_cover
@@ -283,13 +283,13 @@ function AIPolicyFlanking:EvalDest(context, dest, grid_voxel)
 	local delta = 0
 	for _, enemy in ipairs(context.enemies) do
 		if IsValid(enemy) and not enemy:IsDead() then
-			local before = enemy:GetFlankThreat(context.enemy_surrounded, context)
+			local before = enemy:GetFlankThreat(nil, context)
 			local after  = enemy:GetFlankThreat(context.position_override, context)
 			delta = delta + (after - before)
 		end
 	end
     
-    return delta * 100
+    return delta
 end
 
 
@@ -305,8 +305,9 @@ function Unit:IsSurrounded(unitReplace, context)
 		return
 	end
 
-	if context and context.surrounded_cache and context.surrounded_cache[self] ~= nil then
-		return context.surrounded_cache[self]
+	local use_cache = not unitReplace and context and context.surrounded_cache
+	if use_cache and use_cache[self] ~= nil then
+		return use_cache[self]
 	end
 	
 	local pos = unitReplace and unitReplace[self] or self:GetPos()
@@ -324,17 +325,17 @@ function Unit:IsSurrounded(unitReplace, context)
 		end
 	end
 	if #enemy_pos < 2 then
-			if context and context.surrounded_cache then
-		context.surrounded_cache[self] = false
-	end
+		if use_cache then
+			use_cache[self] = false
+		end
 		return false
 	end
 
 	local pts = ConvexHull2D(enemy_pos)
 	if not pts or #pts < 2 then
-			if context and context.surrounded_cache then
-		context.surrounded_cache[self] = false
-	end
+		if use_cache then
+			use_cache[self] = false
+		end
 		return false
 	end
 
@@ -344,14 +345,14 @@ function Unit:IsSurrounded(unitReplace, context)
 			local v2 = pts[j]:Equal2D(pos) and point30 or SetLen(pts[j] - pos, guim)
 			local dp = Dot2D(v1, v2)
 			if dp < cosa then
-				if context and context.surrounded_cache then context.surrounded_cache[self] = true end
+				if use_cache then use_cache[self] = true end
 				return true
 			end
 		end
 	end	
 
-		if context and context.surrounded_cache then
-		context.surrounded_cache[self] = false
+	if use_cache then
+		use_cache[self] = false
 	end
 	return false
 end
@@ -361,13 +362,14 @@ function Unit:GetFlankThreat(unitReplace, context)
 		return 0
 	end
 
-	if context and context.flank_threat_cache and context.flank_threat_cache[self] ~= nil then
-		return context.flank_threat_cache[self]
+	local use_cache = not unitReplace and context and context.flank_threat_cache
+	if use_cache and use_cache[self] ~= nil then
+		return use_cache[self]
 	end
 
 	local pos = unitReplace and unitReplace[self] or self:GetPos()
 	if not IsPoint(pos) then
-		if context and context.flank_threat_cache then context.flank_threat_cache[self] = 0 end
+		if use_cache then use_cache[self] = 0 end
 		return 0
 	end
 
@@ -387,16 +389,16 @@ function Unit:GetFlankThreat(unitReplace, context)
 	end
 
 	if #enemy_pos < 2 then
-		if context and context.flank_threat_cache then
-			context.flank_threat_cache[self] = 0
+		if use_cache then
+			use_cache[self] = 0
 		end
 		return 0
 	end
 
 	local pts = ConvexHull2D(enemy_pos)
 	if not pts or #pts < 2 then
-		if context and context.flank_threat_cache then
-			context.flank_threat_cache[self] = 0
+		if use_cache then
+			use_cache[self] = 0
 		end
 		return 0
 	end
@@ -417,7 +419,7 @@ function Unit:GetFlankThreat(unitReplace, context)
 			local dp = Dot2D(v1, v2)
 	
 			if dp < cos30 then
-				local flank = Clamp((cos30 - dp) / (cos30 + guim * guim), 0, 1)
+				local flank = Clamp(MulDivRound(cos30 - dp, 100, cos30 + guim * guim), 0, 100)
 				if flank > max_flank then
 					max_flank = flank
 				end
@@ -427,7 +429,7 @@ function Unit:GetFlankThreat(unitReplace, context)
 		::continue_i::
 	end
 
-	if context and context.flank_threat_cache then context.flank_threat_cache[self] = max_flank end
+	if use_cache then use_cache[self] = max_flank end
 
 
 	return max_flank
@@ -453,7 +455,7 @@ function AIPolicyProximity:EvalDest(context, dest, grid_voxel)
 	local indoors_mult_both    =  1.25   -- если оба indoors
 	local max_height_levels    =  5      -- кап на учёт этажей
 
-	if #units < 3 then return end
+	if (target_enemies and #units < 1) or (not target_enemies and #units < 2) then return 0 end
 
 	local score = nil          -- для min удобно начать с nil
 	local count = 0
@@ -581,18 +583,19 @@ function AIPolicyHighGround:EvalDest(context, dest, grid_voxel)
 	local score = 100 * (z - uz)
 	local penalty = 0
 	local max_dist = 6
-	local dest_pt = point(x, y, z)
+	local wx, wy, wz = stance_pos_unpack(dest)
+	local dest_pt = point(wx, wy, wz)
 	local unit = context.unit
 
 	local all_units = g_Units or empty_table
 	for _, other in ipairs(all_units) do
 		if other ~= unit and not other:IsDead() and not other:IsOnEnemySide(unit) then
-
 			local ox, oy, oz = other:GetPosXYZ()
-			if oz == z then
+			local _, _, ovz = WorldToVoxel(ox, oy, oz)
+			if ovz == z then
 				local dist = dest_pt:Dist2D(other:GetPos()) / const.SlabSizeX
 				if dist <= max_dist then
-					local mult = Clamp(1 - dist / max_dist, 0, 1)
+					local mult = Clamp(1 - dist * 1.0 / max_dist, 0, 1)
 					penalty = penalty + 30 * mult
 				end
 			end

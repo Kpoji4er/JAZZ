@@ -65,7 +65,11 @@ function AIActionThrowGrenade:PrecalcAction(context, action_state)
         if not is_smoke and not IsKindOf(grenade, "Flare")
             and type(rawget(_G, "JazzAI_ScaleExplosiveGrenadeScore")) == "function"
         then
-            score = JazzAI_ScaleExplosiveGrenadeScore(context.unit, score)
+            local base_score = score or 0
+            score = JazzAI_ScaleExplosiveGrenadeScore(context.unit, base_score)
+            if base_score > 0 and score < base_score then
+                action_state.jazz_weight_scale = Clamp(MulDivRound(score, 100, base_score), 1, 100)
+            end
         end
         action_state.action_id = action_id
         action_state.target_pos = zone.target_pos
@@ -203,52 +207,44 @@ function AIReloadWeapons(unit)
     -- unit:SetActionCommand("UnjamWeapon", self.id, ap, args) 
     -- if weapon2 and weapon2.jammed then unit:SetActionCommand("UnjamWeapon", self.id, nil)  end
 
-    local firearms = select(3, unit:GetActiveWeapons("Firearm"))
-    table.iappend(firearms, select(3, unit:GetActiveWeapons("HeavyWeapon")))
+    local firearms = table.icopy(select(3, unit:GetActiveWeapons("Firearm")) or empty_table)
+    local heavy_weapons = select(3, unit:GetActiveWeapons("HeavyWeapon"))
+    if heavy_weapons then
+        for _, hw in ipairs(heavy_weapons) do
+            table.insert_unique(firearms, hw)
+        end
+    end
     for _, firearm in ipairs(firearms) do
-        if not firearm.ammo then
-            local ammos = unit:GetAvailableAmmos(firearm) or empty_table
-            ----print(ammos)
-            local ammo
-            if #ammos > 0 then
-                if unit:CanAddItem("AmmoInventory", ammos[1]) then
-                    unit:TryEquip("AmmoInventory", ammos[1])
-                    ammo = ammos[1]
-                else
-                    ammo = PlaceInventoryItem(ammos[1].id)
+        local mag_size = firearm.MagazineSize or 0
+        if mag_size > 0 and firearm.Caliber and firearm.CanBeReloaded ~= false then
+            if not firearm.ammo or (firearm.ammo.Amount or 0) <= 0 then
+                local ammos = unit:GetAvailableAmmos(firearm) or empty_table
+                local ammo_class = (#ammos > 0) and ammos[1].class or nil
+                if not ammo_class then
+                    local fallback = GetAmmosWithCaliber(firearm.Caliber, "sorted")
+                    ammo_class = fallback and fallback[1] and fallback[1].id or nil
                 end
-                ammo.Amount = firearm.MagazineSize
-                unit:ReloadWeapon(firearm, ammo, "delay fx", "ai")
-                CreateFloatingText(unit, T(160472488023, "Reload"))
-                ObjModified(unit)
-            else
-                ammos = GetAmmosWithCaliber(firearm.Caliber, "sorted")
-                if #ammos > 0 then
-                    if unit:CanAddItem("AmmoInventory", ammos[1]) then
-                        unit:TryEquip("AmmoInventory", ammos[1])
-                        ammo = PlaceInventoryItem(ammos[1].id)
-                    else
-                        ammo = PlaceInventoryItem(ammos[1].id)
+                if ammo_class then
+                    local ammo = PlaceInventoryItem(ammo_class)
+                    if ammo then
+                        ammo.Amount = mag_size
+                        unit:ReloadWeapon(firearm, ammo, "delay fx", "ai")
+                        CreateFloatingText(unit, T(160472488023, "Reload"))
+                        if (ammo.Amount or 0) > 0 then DoneObject(ammo) end
+                        ObjModified(unit)
                     end
-                    ammo.Amount = firearm.MagazineSize
+                end
+            elseif firearm.ammo.Amount < Max(1, mag_size / 2) then
+                local ammo_class = firearm.ammo.class
+                local ammo = ammo_class and PlaceInventoryItem(ammo_class)
+                if ammo then
+                    ammo.Amount = mag_size
                     unit:ReloadWeapon(firearm, ammo, "delay fx", "ai")
                     CreateFloatingText(unit, T(160472488023, "Reload"))
-                    DoneObject(ammo)
+                    if (ammo.Amount or 0) > 0 then DoneObject(ammo) end
                     ObjModified(unit)
                 end
             end
-        elseif firearm.ammo.Amount < Max(1, firearm.MagazineSize / 2) then    
-  --      elseif firearm.ammo.Amount < Max(1, 
-        
-  --      table.find(firearm.AvailableAttacks, "AutoFire") and firearm.Autoshots or
-  --      table.find(firearm.AvailableAttacks, "MGBurstFire") and firearm.BurstShots * 2 
-  --      or table.find(firearm.AvailableAttacks, "BurstFire") and firearm.BurstShots or 1 ) then
-            local ammo = firearm.ammo
-            ammo.Amount = firearm.MagazineSize
-            unit:ReloadWeapon(firearm, ammo, "delay fx", "ai")
-            CreateFloatingText(unit, T(160472488023, "Reload"))
-            ObjModified(unit)
-            -- DoneObject(ammo)
         end
     end
 end
@@ -2517,6 +2513,11 @@ function AIActionMGSetup:PrecalcAction(context, action_state)
             if not caction then return end
 
             local args, has_ap = AIGetAttackArgs(context, caction, nil, "None")
+            if action_state.action_id ~= "MGPack" then
+                args = args or {}
+                args.target_pos = action_state.target_pos
+                action_state.args = args
+            end
             action_state.has_ap = has_ap
             if has_ap then g_LastSelectedZone = zone end
         end

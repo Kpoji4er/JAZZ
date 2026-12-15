@@ -68,15 +68,15 @@ function OnMsg.TurnStart()
   local totalheat = (sector.Heat or 0) + (sector.CombatHeat or 0)
   if totalheat > 500 then
 
-	local valid_noises = {}
 	local units = GetCurrentMapUnits("enemy")
 	for _, unit in ipairs(units) do
-	TriggerUnitAlert("script", unit, "suspicious")
+	TriggerUnitAlert("script", { unit }, "suspicious")
 	if g_NoiseSources and #g_NoiseSources > 0 and not unit.last_known_enemy_pos then
+	  local valid_noises = {}
 
 	  for i = 1, #g_NoiseSources do
 		local src = g_NoiseSources[i]
-		if src.Actor and src.Actor:IsOnEnemySide(unit) then
+		if src.actor and IsKindOf(src.actor, "Unit") and src.actor:IsOnEnemySide(unit) then
 		  valid_noises[#valid_noises + 1] = i
 		end
 	  end
@@ -105,15 +105,15 @@ function OnMsg.ExplorationTick()
   local totalheat = (sector.Heat or 0) + (sector.CombatHeat or 0)
   if totalheat > 500 then
 
-	local valid_noises = {}
 	local units = GetCurrentMapUnits("enemy")
 	for _, unit in ipairs(units) do
-	  TriggerUnitAlert("script", unit, "suspicious")
+	  TriggerUnitAlert("script", { unit }, "suspicious")
 	  if g_NoiseSources and #g_NoiseSources > 0 and not unit.last_known_enemy_pos then
+		local valid_noises = {}
 
 		for i = 1, #g_NoiseSources do
 		  local src = g_NoiseSources[i]
-		  if src.Actor and src.Actor:IsOnEnemySide(unit) then
+		  if src.actor and IsKindOf(src.actor, "Unit") and src.actor:IsOnEnemySide(unit) then
 			valid_noises[#valid_noises + 1] = i
 		  end
 		end
@@ -440,7 +440,7 @@ function AIUpdateScoutLocation(unit)
 
 			for i = 1, #g_NoiseSources do
 				local src = g_NoiseSources[i]
-				if src.Actor and src.Actor:IsOnEnemySide(unit) then
+				if src.actor and IsKindOf(src.actor, "Unit") and src.actor:IsOnEnemySide(unit) then
 					valid_noises[#valid_noises + 1] = i
 				end
 			end
