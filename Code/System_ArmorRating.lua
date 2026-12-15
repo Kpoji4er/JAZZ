@@ -386,71 +386,44 @@ function Unit:ApplyHitDamageReduction(hit, weapon, hit_body_part, ignore_cover, 
 			--print(item.ProtectedBodyParts[hit_body_part])
 			local dr, degrade, pierced
 			pierced = false
-			if weapon_pen_class < item.PenetrationClass then
+			local eff_pen_class = weapon_pen_class
+			if eff_pen_class < item.PenetrationClass then
 			--		dr = dr + item.AdditionalReduction
 			--		degrade = MulDivRound(degrade, const.Combat.ArmorDegradePercent, 100)
 			else
 				pierced = true
 			end
 
-			drFireArmBreakdown = drFireArmBreakdown + item:CalculateArmorRating(weapon_pen_class)
+			local itemDrFireArmBreakdown = item:CalculateArmorRating(weapon_pen_class)
+			drFireArmBreakdown = drFireArmBreakdown + itemDrFireArmBreakdown
 		
 			if item.Coverage <= cachedrandom then
-				weapon_pen_class = weapon_pen_class + 1
+				eff_pen_class = eff_pen_class + 1
 			end
 
-			drExp = drExp + item:CalculateArmorRatingExplosive() 
-			--if item.ProtectedBodyParts == item.ProtectedBodyParts[hit_body_part] then
-			drFireArm = drFireArm + item:CalculateArmorRating(weapon_pen_class)
-			drMelee = drMelee + item:CalculateArmorRatingMelee()
-			--else
-			--	drFireArm = item:CalculateArmorRating(weapon_pen_class)
-			--	drMelee =  item:CalculateArmorRatingMelee()
-			--end
-			--print(drFireArm)
-			-- scale DR down on poor condition
-			--dr = MulDivRound(dr or 0, Min(100, 50 + item.Condition), 100)
-            dr = drExp 
-            if IsKindOf(weapon, "Firearm") then
-				if record_breakdown then dr = drFireArmBreakdown end
-            dr = drFireArm end
-            if IsKindOf(weapon, "MeleeWeapon") then
-            dr = drMelee end
-            
+			local itemDrExp = item:CalculateArmorRatingExplosive()
+			local itemDrFireArm = item:CalculateArmorRating(eff_pen_class)
+			local itemDrMelee = item:CalculateArmorRatingMelee()
+			drExp = drExp + itemDrExp
+			drFireArm = drFireArm + itemDrFireArm
+			drMelee = drMelee + itemDrMelee
 
-           -- dr = Min(ArmorRating,item.ArmorRating * 2 * item:GetConditionPercent()/100)
---            print(dr)
---            print(ArmorRating)
-
-			--local scaled = hit.damage * (100 - dr)
-			--local result = scaled / 100
-            result = hit.damage - dr
-            if result < 1 then result = 1 end
---            print(result)
-            --result = Min(0,result)
-			if pierced and result > 0 then
-				--round the resulting damage up when pierced only
-				--result = result + 1
+			-- Apply ONLY this armor layer's own DR on this iteration (prevents double-subtracting earlier layers)
+			dr = itemDrExp
+			if IsKindOf(weapon, "Firearm") then
+				dr = record_breakdown and itemDrFireArmBreakdown or itemDrFireArm
+			elseif IsKindOf(weapon, "MeleeWeapon") then
+				dr = itemDrMelee
 			end
 
-            degrade = MulDivRound(item.Degradation, hit.damage, 100)
-            --degrade = item.Degradation * result / 100
-			--print(pierced)
-			--print(" "..result.." "..hit.damage.." "..dr)
+			local result = hit.damage - dr
+			if result < 1 then result = 1 end
 
-
-			--if result > hit.damage/2 then pierced = true end
+			degrade = MulDivRound(item.Degradation, hit.damage, 100)
 
 			if record_breakdown then
-				if IsKindOf(weapon, "Firearm") then
-					dr = drFireArmBreakdown
-					end
-				local resultBreakdown = hit.damage - dr
-			--	if pierced then
-			--		record_breakdown[#record_breakdown + 1] = { name = T{191288543859, "<em><DisplayName></em> (Pierced)", item}, value = -MulDivRound(100,dr,hit.damage) }
-			--	else
-					record_breakdown[#record_breakdown + 1] = { name = T{516752639882, "<em><DisplayName></em>", item}, value = -MulDivRound(100,dr,hit.damage) }
-			--	end
+				local bd_dr = IsKindOf(weapon, "Firearm") and itemDrFireArmBreakdown or dr
+				record_breakdown[#record_breakdown + 1] = { name = T{516752639882, "<em><DisplayName></em>", item}, value = -MulDivRound(100, bd_dr, Max(1, damage)) }
 			end
 
 			hit.damage = Min(hit.damage, result)
@@ -473,7 +446,7 @@ function Unit:ApplyHitDamageReduction(hit, weapon, hit_body_part, ignore_cover, 
 		hit.damage = Max(0, MulDivRound(hit.damage, 100 - percent_reduction, 100))
 	end
 
-	local armor = next(hit.armor_decay)
+	local armor = hit.armor_decay and next(hit.armor_decay)
 	hit.armor = armor and armor.DisplayName
 	hit.armor_prevented = armor_prevented
 

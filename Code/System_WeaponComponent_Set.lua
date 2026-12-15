@@ -687,9 +687,10 @@ function FirearmBase:SetWeaponComponent(slot, id, is_init)
 	self:UpdateVisualObj()
 	
 	if reload_ammo_type then
-		local ud = gv_UnitData[self.owner]
-		local owner = g_Units[ud.session_id] or ud
-		ud:ReloadWeapon(self, reload_ammo_type)
+		local ud = self.owner and gv_UnitData and gv_UnitData[self.owner]
+		if ud then
+			ud:ReloadWeapon(self, reload_ammo_type)
+		end
 	end
 	
 	if self.class ~= "Mosin" then

@@ -81,7 +81,7 @@ function UnitInventory:GetMaxTilesInSlot(slot_name)
 	slot_name=="KnifeInventory" then
 		return self:GetInventoryMaxSlots(slot_name)
 	elseif slot_name=="InventoryDead" then
-		local max_slots = 21--self.max_dead_slot_tiles or 28
+		local max_slots = Max(21, self.max_dead_slot_tiles or 28)
 		local rem = max_slots % 7
 		if rem > 0 then
 			max_slots = max_slots + 7 - rem
@@ -445,13 +445,13 @@ function UnitInventory:ReloadWeapon(gun, ammo_type, delayed_fx, ai, reload_mode)
 		if not ammo_type and gun.ammo then 
 			ammo_type = gun.ammo.class
 			ammo = self:GetAvailableAmmos(gun, ammo_type)
-			if not ammo then 
+			if not ammo or #ammo == 0 then 
 				ammo = self:GetAvailableAmmos(gun)
 			end
 		else
 			ammo = self:GetAvailableAmmos(gun, ammo_type)
 		end
-		ammo_items = ammo and table.ifilter(ammo, function(idx, stack) return stack.class == ammo[1].class and stack.Amount > 0 end)
+		ammo_items = (ammo and #ammo > 0) and table.ifilter(ammo, function(idx, stack) return stack.class == ammo[1].class and (stack.Amount or 0) > 0 end) or {}
 		if JazzSortAmmoStacksForReload then
 			JazzSortAmmoStacksForReload(ammo_items)
 		end

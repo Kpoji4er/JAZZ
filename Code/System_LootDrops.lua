@@ -51,6 +51,11 @@ function Unit:DropLoot(container)
 	-- Locked items never drop.
 	-- Go over the equipped items, drop them to "Inventory" based on their drop chance,
 	-- Equipped items from Mercs always drop(except locked items). Otherwise check the drop chance.
+	-- Ensure InventoryDead can hold all dropped items before we start moving them
+	if not container then
+		self.max_dead_slot_tiles = Max(self.max_dead_slot_tiles or 28, 70)
+	end
+
 	local droped_items = 0
 	self:ForEachItem(function(item, slot_name, left, top, self, container, is_npc)
 		if slot_name == "InventoryDead" then return end
@@ -60,21 +65,27 @@ function Unit:DropLoot(container)
 		local slot = container and "Inventory" or "InventoryDead"
 		local roll = self:Random(100)
 
-		if IsKindOf(item,"Ammo") then item.drop_chance = 5 end
-		if IsKindOf(item,"Ordnance") then item.drop_chance = 15 end
-		if IsKindOf(item,"Grenade") then item.drop_chance = 10 end
-		if IsKindOf(item,"Flare") then item.drop_chance = 10 end
+		if is_npc then
+			if IsKindOf(item,"Ammo") then item.drop_chance = 5 end
+			if IsKindOf(item,"Ordnance") then item.drop_chance = 15 end
+			if IsKindOf(item,"Grenade") then item.drop_chance = 10 end
+			if IsKindOf(item,"Flare") then item.drop_chance = 10 end
+		end
 		
 	
 --		if not item.locked and (not is_npc or roll < item.drop_chance) then
-		if (not item.locked and (item.drop_chance>0) and not IsKindOfClasses(item,{"Ammo", "Ordnance", "Grenade", "ThrowableTrapItem", "Flare"}))
-		or (IsKindOfClasses(item,{"Ammo", "Ordnance", "Grenade", "ThrowableTrapItem", "Flare"}) and (not is_npc or roll < item.drop_chance)) then
-			--qsr print(item)
-			if IsKindOf(item, "Firearm") and (item.drop_chance<100) then
+		local is_consumable = IsKindOfClasses(item,{"Ammo", "Ordnance", "Grenade", "ThrowableTrapItem", "Flare"})
+		local should_drop = (not item.locked) and (
+			(not is_npc)
+			or (not is_consumable and (item.drop_chance or 0) > 0)
+			or (is_consumable and roll < (item.drop_chance or 0))
+		)
+		if should_drop then
+			-- Only degrade NPC loot quality on death; never destroy player merc gear
+			if is_npc and IsKindOf(item, "Firearm") and (item.drop_chance < 100) then
 				local quality_roll = random(100)
 				local max = item:GetMaxResource()
 				local cur = item:GetCurrentResource()
-				local maxres = item.WeaponResourceMax
 				local maxroll = 0
 				local curroll = 0
 
@@ -82,35 +93,28 @@ function Unit:DropLoot(container)
 					-- Юзабельный
 					curroll = random(40, 100)
 					maxroll = random(90, 100)
-					
-
 				elseif quality_roll <= 50 then
 					-- Мусор
 					curroll = random(0, 70)
-					maxroll = random(0, 80)
-				
+					maxroll = random(10, 80)
 				else
 					-- Средняк
 					curroll = random(0, 90)
 					maxroll = random(60, 90)
-
 				end	
 
-				local factory = item:GetFactoryResource() or 1000
-				max = MulDivRound(max, maxroll, 100)
-				cur = MulDivRound(cur, curroll, 100 ) - (max > item.WeaponResource and (max - item.WeaponResource) or 0)
+				max = Max(1, MulDivRound(max, maxroll, 100))
+				cur = MulDivRound(cur, curroll, 100) - (max > item.WeaponResource and (max - item.WeaponResource) or 0)
 
-				cur = Clamp(cur,0,max)
+				cur = Clamp(cur, 0, max)
 				item.WeaponResourceMax = max
 				item.WeaponResource = cur
-				--item.Condition = MulDivRound(100, cur, max)
-				item.Condition = MulDivRound(cur, 100, max )
+				item.Condition = MulDivRound(cur, 100, max)
 			
-			elseif IsKindOf(item, "Armor") and (item.drop_chance<100) then
+			elseif is_npc and IsKindOf(item, "Armor") and (item.drop_chance < 100) then
 				local quality_roll = random(100)
 				local max = item:GetMaxResource()
 				local cur = item:GetCurrentResource()
-				local maxres = item.ArmorResourceMax
 				local maxroll = 0
 				local curroll = 0
 
@@ -118,28 +122,23 @@ function Unit:DropLoot(container)
 					-- Юзабельный
 					curroll = random(40, 100)
 					maxroll = random(90, 100)
-					
-
 				elseif quality_roll <= 50 then
 					-- Мусор
 					curroll = random(0, 70)
-					maxroll = random(0, 80)
-				
+					maxroll = random(10, 80)
 				else
 					-- Средняк
 					curroll = random(0, 90)
 					maxroll = random(60, 90)
-
 				end	
 
-				local factory = item:GetFactoryResource() or 1000
-				max = MulDivRound(max, maxroll, 100)
-				cur = MulDivRound(cur, curroll, 100 ) - (max > item.ArmorResource and (max - item.ArmorResource) or 0)
-				cur = Clamp(cur,0,max)
+				max = Max(1, MulDivRound(max, maxroll, 100))
+				cur = MulDivRound(cur, curroll, 100) - (max > item.ArmorResource and (max - item.ArmorResource) or 0)
+				cur = Clamp(cur, 0, max)
 				item.ArmorResourceMax = max
 				item.ArmorResource = cur
-				item.Condition = MulDivRound(cur, 100, max ) or item.Condition
-			else
+				item.Condition = MulDivRound(cur, 100, max) or item.Condition
+			elseif is_npc then
 				-- Обычное условие для не-оружия
 				if item.Condition and item.drop_chance < 100 then
 					item.Condition = Max(0, item.Condition - Min(random(100 - item.drop_chance), item.Condition))

@@ -28,6 +28,7 @@ function Inventory:CanAddItem(slot_name, item, left, top, local_changes)
 	if slot_name == "ArmorPlate" and not self:GetItemInSlot("Torso") then return false, "No torso item" end
 	if slot_name == "ArmorPlate" and self:GetItemInSlot("Torso") and not canholdplate then return false, "Torse item bloks armor plates" end
 	if slot_name == "HeadGear" and blockfaceslot then return false, "Head item blocks headgear slot" end
+	if slot_name == "Head" and item.BlockFaceSlot and self:GetItemInSlot("HeadGear") then return false, "Headgear slot blocks head item" end
 
 	reason = ""
 	local stack = false
