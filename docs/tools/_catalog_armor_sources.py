@@ -34,8 +34,7 @@ for family in sorted({r['family'] for r in rows}):
     group = [r for r in rows if r['family'] == family]
     lines += ['## ' + family, '', '<details>', '<summary>Исходные файлы: ' + str(len(group)) + '</summary>', '']
     for r in group:
-        link = '../../../../' + r['path']
-        lines.append('- [' + r['path'] + '](<' + link + '>)')
+        lines.append('- `' + r['path'] + '`')
     lines += ['', '</details>', '']
 (out / 'README.md').write_text('\n'.join(lines), encoding='utf-8')
 print('Cataloged', len(rows), 'source files')

@@ -442,10 +442,10 @@ function UnitInventory:ReloadWeapon(gun, ammo_type, delayed_fx, ai, reload_mode)
 	local ammo_items = {}
 	local bag = self.Squad and GetSquadBagInventory(self.Squad)
 	if not ammo_type or type(ammo_type) == "string" then
-		if not ammo_type and gun.ammo then 
+		if not ammo_type and gun.ammo then
 			ammo_type = gun.ammo.class
 			ammo = self:GetAvailableAmmos(gun, ammo_type)
-			if not ammo or #ammo == 0 then 
+			if not ammo or #ammo == 0 then
 				ammo = self:GetAvailableAmmos(gun)
 			end
 		else
