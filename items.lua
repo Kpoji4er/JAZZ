@@ -37563,7 +37563,7 @@ PlaceObj('WeaponComponentVisual', {
 				}),
 				PlaceObj('ModItemWeaponComponentEffect', {
 					CaliberChange = "JAZZ_Caliber_50AE",
-					Description = T(668492662398, --[[ModItemWeaponComponentEffect ChangeCaliberToBMG Description]] "Changes caliber to .50 BMG"),
+					Description = T(890000000048130, --[[ModItemWeaponComponentEffect ChangeCaliberToBMG Description]] "Меняет калибр на .50 AE"),
 					group = "Caliber",
 					id = "ChangeCaliberToBMG",
 				}),
@@ -40111,7 +40111,7 @@ PlaceObj('WeaponComponentVisual', {
 							}),
 						},
 						ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_Barrel50BMG_DesertEagle.png",
-						DisplayName = T(785427900359, --[[ModItemWeaponComponent JAZZ_Barrel50BMG_DesertEagle DisplayName]] ".50 BMG Barrel"),
+						DisplayName = T(890000000048131, --[[ModItemWeaponComponent JAZZ_Barrel50BMG_DesertEagle DisplayName]] "Ствол .50 AE"),
 						Icon = "UI/Icons/Upgrades/default_barrel",
 						ModificationDifficulty = -25,
 						ModificationEffects = {
