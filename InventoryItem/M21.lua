@@ -58,6 +58,14 @@ DefineClass.M21 = {
 			'DefaultComponent', "JAZZ_MagSmall20_10_M14",
 		}),
 		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Rail",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Rail_M21",
+			},
+			'DefaultComponent', "JAZZ_Rail_M21",
+		}),
+		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Under",
 			'CanBeEmpty', true,
 			'AvailableComponents', {
@@ -107,16 +115,7 @@ DefineClass.M21 = {
 			},
 			'DefaultComponent', "JAZZ_Scope_M21_ART",
 		}),
-	
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Rail",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Rail_M21",
-			},
-			'DefaultComponent', "JAZZ_Rail_M21",
-		}),
-},
+	},
 	HolsterSlot = "Shoulder",
 	ModifyRightHandGrip = true,
 	AvailableAttacks = {

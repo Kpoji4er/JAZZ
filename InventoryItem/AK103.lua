@@ -67,6 +67,13 @@ DefineClass.AK103 = {
 			'DefaultComponent', "JAZZ_Handguard",
 		}),
 		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Rail",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Rail_NATO_AK",
+			},
+		}),
+		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Scope",
 			'CanBeEmpty', true,
 			'AvailableComponents', {
