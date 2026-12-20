@@ -12460,6 +12460,14 @@ PlaceObj('ModItemInventoryItemCompositeDef', {
 							'DefaultComponent', "JAZZ_MagSmall20_10_M14",
 						}),
 						PlaceObj('WeaponComponentSlot', {
+							'SlotType', "Rail",
+							'CanBeEmpty', true,
+							'AvailableComponents', {
+								"JAZZ_Rail_M21",
+							},
+							'DefaultComponent', "JAZZ_Rail_M21",
+						}),
+						PlaceObj('WeaponComponentSlot', {
 							'SlotType', "Under",
 							'CanBeEmpty', true,
 							'AvailableComponents', {
@@ -12509,16 +12517,7 @@ PlaceObj('ModItemInventoryItemCompositeDef', {
 							},
 							'DefaultComponent', "JAZZ_Scope_M21_ART",
 						}),
-
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Rail",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Rail_M21",
-			},
-			'DefaultComponent', "JAZZ_Rail_M21",
-		}),
-},
+					},
 					'HolsterSlot', "Shoulder",
 					'ModifyRightHandGrip', true,
 					'AvailableAttacks', {
@@ -27068,6 +27067,13 @@ PlaceObj('ModItemInventoryItemCompositeDef', {
 						'DefaultComponent', "JAZZ_Handguard",
 					}),
 					PlaceObj('WeaponComponentSlot', {
+						'SlotType', "Rail",
+						'CanBeEmpty', true,
+						'AvailableComponents', {
+							"JAZZ_Rail_NATO_AK",
+						},
+					}),
+					PlaceObj('WeaponComponentSlot', {
 						'SlotType', "Scope",
 						'CanBeEmpty', true,
 						'AvailableComponents', {
@@ -30318,6 +30324,14 @@ PlaceObj('WeaponComponentSlot', {
 							'DefaultComponent', "JAZZ_MagSmall20_10_M14",
 						}),
 						PlaceObj('WeaponComponentSlot', {
+							'SlotType', "Rail",
+							'CanBeEmpty', true,
+							'AvailableComponents', {
+								"JAZZ_Rail_MkIII",
+							},
+							'DefaultComponent', "JAZZ_Rail_MkIII",
+						}),
+						PlaceObj('WeaponComponentSlot', {
 							'SlotType', "Under",
 							'CanBeEmpty', true,
 							'AvailableComponents', {
@@ -30366,16 +30380,7 @@ PlaceObj('WeaponComponentSlot', {
 								"JAZZ_Scope_Scout",
 							},
 						}),
-
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Rail",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Rail_MkIII",
-			},
-			'DefaultComponent', "JAZZ_Rail_MkIII",
-		}),
-},
+					},
 					'HolsterSlot', "Shoulder",
 					'ModifyRightHandGrip', true,
 					'AvailableAttacks', {
@@ -30453,6 +30458,13 @@ PlaceObj('WeaponComponentSlot', {
 							'DefaultComponent', "JAZZ_MagNormal",
 						}),
 						PlaceObj('WeaponComponentSlot', {
+							'SlotType', "Rail",
+							'CanBeEmpty', true,
+							'AvailableComponents', {
+								"JAZZ_Rail_NATO_SVD",
+							},
+						}),
+						PlaceObj('WeaponComponentSlot', {
 							'SlotType', "Scope",
 							'CanBeEmpty', true,
 							'AvailableComponents', {
@@ -30477,23 +30489,7 @@ PlaceObj('WeaponComponentSlot', {
 							},
 							'DefaultComponent', "JAZZ_Compensator",
 						}),
-
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Dovetail",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Dovetail_SVD",
-			},
-			'DefaultComponent', "JAZZ_Dovetail_SVD",
-		}),
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Rail",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Rail_NATO_SVD",
-			},
-		}),
-},
+					},
 					'HolsterSlot', "Shoulder",
 					'AvailableAttacks', {
 						"SingleShot",
@@ -30844,6 +30840,14 @@ PlaceObj('WeaponComponentSlot', {
 							'DefaultComponent', "JAZZ_MagNormal",
 						}),
 						PlaceObj('WeaponComponentSlot', {
+							'SlotType', "Rail",
+							'CanBeEmpty', true,
+							'AvailableComponents', {
+								"JAZZ_Rail_M24",
+							},
+							'DefaultComponent', "JAZZ_Rail_M24",
+						}),
+						PlaceObj('WeaponComponentSlot', {
 							'SlotType', "Scope",
 							'CanBeEmpty', true,
 							'AvailableComponents', {
@@ -30875,16 +30879,7 @@ PlaceObj('WeaponComponentSlot', {
 								"JAZZ_UVDot",
 							},
 						}),
-
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Rail",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Rail_M24",
-			},
-			'DefaultComponent', "JAZZ_Rail_M24",
-		}),
-},
+					},
 					'HolsterSlot', "Shoulder",
 					'AvailableAttacks', {
 						"SingleShot",
@@ -37563,7 +37558,7 @@ PlaceObj('WeaponComponentVisual', {
 				}),
 				PlaceObj('ModItemWeaponComponentEffect', {
 					CaliberChange = "JAZZ_Caliber_50AE",
-					Description = T(668492662398, --[[ModItemWeaponComponentEffect ChangeCaliberToBMG Description]] "Changes caliber to .50 BMG"),
+					Description = T(890000000048130, --[[ModItemWeaponComponentEffect ChangeCaliberToBMG Description]] "Меняет калибр на .50 AE"),
 					group = "Caliber",
 					id = "ChangeCaliberToBMG",
 				}),
@@ -40111,7 +40106,7 @@ PlaceObj('WeaponComponentVisual', {
 							}),
 						},
 						ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_Barrel50BMG_DesertEagle.png",
-						DisplayName = T(785427900359, --[[ModItemWeaponComponent JAZZ_Barrel50BMG_DesertEagle DisplayName]] ".50 BMG Barrel"),
+						DisplayName = T(890000000048131, --[[ModItemWeaponComponent JAZZ_Barrel50BMG_DesertEagle DisplayName]] "Ствол .50 AE"),
 						Icon = "UI/Icons/Upgrades/default_barrel",
 						ModificationDifficulty = -25,
 						ModificationEffects = {
@@ -57670,12 +57665,6 @@ PlaceObj('ModItemWeaponComponent', {
 				Slot = "Mount",
 				param_bindings = false,
 			}),
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "PP19Bizon",
-				Entity = "AKSeriaMount",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
 	},
 	comment = "JAZZ-WEAPON-RAIL-001",
 	group = "JAZZ Rails",
@@ -57720,12 +57709,6 @@ PlaceObj('ModItemWeaponComponent', {
 	ModificationDifficulty = 0,
 	Slot = "Dovetail",
 	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "DragunovSVD",
-				Entity = "WeaponAttA_MountDragunov_01",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
 	},
 	comment = "JAZZ-WEAPON-RAIL-001",
 	group = "JAZZ Rails",
@@ -57745,18 +57728,6 @@ PlaceObj('ModItemWeaponComponent', {
 	ModificationDifficulty = 0,
 	Slot = "Dovetail",
 	Visuals = {
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "AS_Val",
-				Entity = "ValVSSMount",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
-			PlaceObj('WeaponComponentVisual', {
-				ApplyTo = "VSS",
-				Entity = "ValVSSMount",
-				Slot = "Mount",
-				param_bindings = false,
-			}),
 	},
 	comment = "JAZZ-WEAPON-RAIL-001",
 	group = "JAZZ Rails",
@@ -57795,6 +57766,12 @@ PlaceObj('ModItemWeaponComponent', {
 				param_bindings = false,
 			}),
 			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "AK103",
+				Entity = "WeaponAttA_MountAK47",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+			PlaceObj('WeaponComponentVisual', {
 				ApplyTo = "AK105",
 				Entity = "WeaponAttA_MountAK47",
 				Slot = "Mount",
@@ -57815,11 +57792,16 @@ PlaceObj('ModItemWeaponComponent', {
 	Cost = 0,
 	DisplayName = T(990003105, --[[ModItemWeaponComponent JAZZ_Rail_NATO_SVD DisplayName]] "Переходник НАТО"),
 	DisplayNamePlural = T(990003105, --[[ModItemWeaponComponent JAZZ_Rail_NATO_SVD DisplayNamePlural]] "Переходник НАТО"),
-	Icon = "UI/Icons/Upgrades/default_handguard",
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/WeaponAttA_MountDragunov_01.png",
 	ModificationDifficulty = 0,
 	Slot = "Rail",
 	Visuals = {
-
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "DragunovSVD",
+				Entity = "WeaponAttA_MountDragunov_01",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
 	},
 	comment = "JAZZ-WEAPON-RAIL-001",
 	group = "JAZZ Rails",
@@ -57835,11 +57817,22 @@ PlaceObj('ModItemWeaponComponent', {
 	Cost = 0,
 	DisplayName = T(990003105, --[[ModItemWeaponComponent JAZZ_Rail_NATO_Val DisplayName]] "Переходник НАТО"),
 	DisplayNamePlural = T(990003105, --[[ModItemWeaponComponent JAZZ_Rail_NATO_Val DisplayNamePlural]] "Переходник НАТО"),
-	Icon = "UI/Icons/Upgrades/default_handguard",
+	Icon = "Mod/e6L4ECj/WeaponComponents/Rails/ValVSSMount.png",
 	ModificationDifficulty = 0,
 	Slot = "Rail",
 	Visuals = {
-
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "AS_Val",
+				Entity = "ValVSSMount",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
+			PlaceObj('WeaponComponentVisual', {
+				ApplyTo = "VSS",
+				Entity = "ValVSSMount",
+				Slot = "Mount",
+				param_bindings = false,
+			}),
 	},
 	comment = "JAZZ-WEAPON-RAIL-001",
 	group = "JAZZ Rails",

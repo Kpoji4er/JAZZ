@@ -58,6 +58,14 @@ DefineClass.JAZZ_M14_MkIII = {
 			'DefaultComponent', "JAZZ_MagSmall20_10_M14",
 		}),
 		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Rail",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Rail_MkIII",
+			},
+			'DefaultComponent', "JAZZ_Rail_MkIII",
+		}),
+		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Under",
 			'CanBeEmpty', true,
 			'AvailableComponents', {
@@ -106,16 +114,7 @@ DefineClass.JAZZ_M14_MkIII = {
 				"JAZZ_Scope_Scout",
 			},
 		}),
-	
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Rail",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Rail_MkIII",
-			},
-			'DefaultComponent', "JAZZ_Rail_MkIII",
-		}),
-},
+	},
 	HolsterSlot = "Shoulder",
 	ModifyRightHandGrip = true,
 	AvailableAttacks = {

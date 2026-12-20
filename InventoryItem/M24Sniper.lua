@@ -58,6 +58,14 @@ DefineClass.M24Sniper = {
 			'DefaultComponent', "JAZZ_MagNormal",
 		}),
 		PlaceObj('WeaponComponentSlot', {
+			'SlotType', "Rail",
+			'CanBeEmpty', true,
+			'AvailableComponents', {
+				"JAZZ_Rail_M24",
+			},
+			'DefaultComponent', "JAZZ_Rail_M24",
+		}),
+		PlaceObj('WeaponComponentSlot', {
 			'SlotType', "Scope",
 			'CanBeEmpty', true,
 			'AvailableComponents', {
@@ -89,16 +97,7 @@ DefineClass.M24Sniper = {
 				"JAZZ_UVDot",
 			},
 		}),
-	
-		PlaceObj('WeaponComponentSlot', {
-			'SlotType', "Rail",
-			'CanBeEmpty', true,
-			'AvailableComponents', {
-				"JAZZ_Rail_M24",
-			},
-			'DefaultComponent', "JAZZ_Rail_M24",
-		}),
-},
+	},
 	HolsterSlot = "Shoulder",
 	AvailableAttacks = {
 		"SingleShot",

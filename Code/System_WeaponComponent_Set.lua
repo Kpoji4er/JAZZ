@@ -64,10 +64,11 @@ JAZZ_RailRules = {
 	AKM = { dove = "JAZZ_Dovetail_AK", nato = "JAZZ_Rail_NATO_AK", scope = "split" },
 	AK74 = { dove = "JAZZ_Dovetail_AK", scope = "east" },
 	AK74M = { nato = "JAZZ_Rail_NATO_AK", factory = true, scope = "split" },
+	AK103 = { nato = "JAZZ_Rail_NATO_AK", factory = true, scope = "split" },
 	AK105 = { nato = "JAZZ_Rail_NATO_AK", factory = true, scope = "split" },
 	AEK971 = { dove = "JAZZ_Dovetail_AK", nato = "JAZZ_Rail_NATO_AK", scope = "west" },
 	AKSU = { dove = "JAZZ_Dovetail_AKSU", side = "dove" },
-	DragunovSVD = { dove = "JAZZ_Dovetail_SVD", nato = "JAZZ_Rail_NATO_SVD", scope = "split" },
+	DragunovSVD = { nato = "JAZZ_Rail_NATO_SVD", factory = true, scope = "split" },
 	-- Owner 2026-10-10: the shoe is not a paid part. Eastern optics sit immediately.
 	-- Western optics and the AS Val side device still need the NATO adapter.
 	AS_Val = { nato = "JAZZ_Rail_NATO_Val", factory = true, scope = "split", side = "nato" },
@@ -431,35 +432,45 @@ function JAZZ_RailMigrateTacticalFAL(weapon)
 end
 
 local JAZZ_MOUNT_SLOT_NAMES = { "Dovetail", "Rail", "RailSide", "Conversion" }
+local JAZZ_INIT_MOUNT_ORDER = { "Handguard", "Conversion", "Dovetail", "Rail", "RailSide" }
 
 -- Saves from before these slots have no key at all. The modify dialog only
 -- diffs keys that already exist, so a preview mesh never became a paid part.
 -- An empty key is not a component and costs nothing. A preset default is seated
--- with is_init, same as the free factory mount.
+-- with is_init, same as the free factory mount. Retired mount slots (e.g. SVD /
+-- VSS / AS Val Dovetail) are cleared so ModifyWeaponDlg sees no phantom diff.
 local function jazz_backfill_mount_keys(weapon)
 	if not weapon.ComponentSlots then
 		return
 	end
 	local components = weapon.components
+	local removed_retired = false
 	for _, slot_name in ipairs(JAZZ_MOUNT_SLOT_NAMES) do
-		if not components or components[slot_name] == nil then
-			local slot_def = table.find_value(weapon.ComponentSlots, "SlotType", slot_name)
-			if slot_def then
-				if not components then
-					weapon.components = {}
-					components = weapon.components
+		local slot_def = table.find_value(weapon.ComponentSlots, "SlotType", slot_name)
+		if not slot_def then
+			if components and components[slot_name] ~= nil then
+				components[slot_name] = nil
+				removed_retired = true
+			end
+		elseif not components or components[slot_name] == nil then
+			if not components then
+				weapon.components = {}
+				components = weapon.components
+			end
+			local id = slot_def.DefaultComponent or ""
+			if id ~= "" then
+				weapon:SetWeaponComponent(slot_name, id, "init")
+				if components[slot_name] == nil then
+					components[slot_name] = id
 				end
-				local id = slot_def.DefaultComponent or ""
-				if id ~= "" then
-					weapon:SetWeaponComponent(slot_name, id, "init")
-					if components[slot_name] == nil then
-						components[slot_name] = id
-					end
-				else
-					components[slot_name] = ""
-				end
+			else
+				components[slot_name] = ""
 			end
 		end
+	end
+	if removed_retired then
+		weapon.visual_obj_dirty = true
+		weapon:UpdateVisualObj()
 	end
 end
 
@@ -525,6 +536,33 @@ function FirearmBase:SetWeaponComponent(slot, id, is_init)
 
 	if not slot then
 		return
+	end
+	-- Seat factory default mounts before dependent default optics/devices during Firearm:Init,
+	-- regardless of ComponentSlots ordering in preset data.
+	if is_init == true and self.ComponentSlots and self.components and not rawget(self, "_jazz_init_mounts_seated") then
+		rawset(self, "_jazz_init_mounts_seated", true)
+		for _, mslot in ipairs(JAZZ_INIT_MOUNT_ORDER) do
+			if self.components[mslot] == nil then
+				local sdef = table.find_value(self.ComponentSlots, "SlotType", mslot)
+				local def_id = sdef and sdef.DefaultComponent or ""
+				if def_id ~= "" then
+					self:SetWeaponComponent(mslot, def_id, true)
+				end
+			end
+		end
+		rawset(self, "_jazz_init_mounts_seated", nil)
+	end
+	-- Unowned loot/preset assembly (LootEntryUpgradedWeapon): clear a factory default Eastern
+	-- optic before seating the NATO adapter so upgraded SVD/eastern builds don't self-block.
+	if not is_init and not rawget(self, "is_clone") and not self.owner and slot == "Rail" and id and id ~= "" then
+		local rule = JAZZ_RailRules[self.class]
+		local cur_scope = self.components and self.components.Scope or ""
+		if rule and rule.nato == id and JAZZ_EASTERN_OPTIC[cur_scope] then
+			local scope_slot = self.ComponentSlots and table.find_value(self.ComponentSlots, "SlotType", "Scope")
+			if scope_slot and scope_slot.DefaultComponent == cur_scope then
+				self:SetWeaponComponent("Scope", "", "init")
+			end
+		end
 	end
 	-- AR15 receiver optics use their own rail; only fore-end attachments need RIS.
 	if self.class == "M4A1" or self.class == "M16A4" then
@@ -771,8 +809,61 @@ local function JazzHealMagazineSizeSetOnFirearm(weapon)
 	end
 end
 
+-- Historical Firearm:Init slot-order bug dropped DefaultComponent scopes on these rifles.
+-- Restore missing factory scopes only on non-player containers (enemies, militia, NPCs, unhired mercs).
+local JazzFactoryScopeHealClasses = {
+	DragunovSVD = true,
+	M24Sniper = true,
+	JAZZ_M14_MkIII = true,
+	M21 = true,
+}
+
+local function JazzHealMissingFactoryScopeOnNpcFirearm(weapon)
+	if not weapon or not JazzFactoryScopeHealClasses[weapon.class] then
+		return
+	end
+	if not weapon.components or (weapon.components.Scope or "") ~= "" then
+		return
+	end
+	local scope_slot = weapon.ComponentSlots and table.find_value(weapon.ComponentSlots, "SlotType", "Scope")
+	local def_scope = scope_slot and scope_slot.DefaultComponent or ""
+	if def_scope ~= "" and not JAZZ_RailReject(weapon, "Scope", def_scope) then
+		weapon:SetWeaponComponent("Scope", def_scope, "init")
+	end
+end
+
+local function JazzIsPlayerControlledUnitOrData(obj)
+	if not obj then
+		return false
+	end
+	if obj.HireStatus == "Hired" then
+		return true
+	end
+	local team = rawget(obj, "team")
+	if team and (team.side == "player1" or team.side == "player2") then
+		return true
+	end
+	local squad_id = rawget(obj, "Squad")
+	local squad = squad_id and type(gv_Squads) == "table" and gv_Squads[squad_id]
+	if squad and (squad.Side == "player1" or squad.Side == "player2") then
+		return true
+	end
+	local sid = rawget(obj, "session_id")
+	local ud = sid and type(gv_UnitData) == "table" and gv_UnitData[sid]
+	if ud and ud ~= obj then
+		if ud.HireStatus == "Hired" then
+			return true
+		end
+		local usq = ud.Squad and type(gv_Squads) == "table" and gv_Squads[ud.Squad]
+		if usq and (usq.Side == "player1" or usq.Side == "player2") then
+			return true
+		end
+	end
+	return false
+end
+
 local function JazzHealMagazineSizeSetEverywhere()
-	local function heal_container(container)
+	local function heal_container(container, is_player)
 		if not container or not container.ForEachItem then
 			return
 		end
@@ -797,23 +888,26 @@ local function JazzHealMagazineSizeSetEverywhere()
 			JazzReseatObsoleteMagazineOnFirearm(item)
 			JazzHealMagazineSizeSetOnFirearm(item)
 			JAZZ_RailHealWeapon(item)
+			if not is_player then
+				JazzHealMissingFactoryScopeOnNpcFirearm(item)
+			end
 		end)
 	end
 	if type(gv_UnitData) == "table" then
 		for _, ud in sorted_pairs(gv_UnitData) do
-			heal_container(ud)
+			heal_container(ud, JazzIsPlayerControlledUnitOrData(ud))
 		end
 	end
 	if type(gv_Squads) == "table" then
 		for _, squad in sorted_pairs(gv_Squads) do
 			local squad_id = squad and (squad.UniqueId or squad.squad_id)
 			local bag = squad_id and GetSquadBagInventory and GetSquadBagInventory(squad_id)
-			heal_container(bag)
+			heal_container(bag, true)
 		end
 	end
 	if type(g_Units) == "table" then
 		for _, unit in sorted_pairs(g_Units) do
-			heal_container(unit)
+			heal_container(unit, JazzIsPlayerControlledUnitOrData(unit))
 		end
 	end
 end
