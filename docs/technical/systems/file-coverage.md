@@ -57,6 +57,7 @@
 | `InventoryUI.lua` | loaded | [Инвентарь](inventory-items-loot-crafting.md), [UI](ui-audio-fx.md) |
 | `System_UnitInventory.lua` | loaded | [Инвентарь](inventory-items-loot-crafting.md) |
 | `System_InventoryStacks.lua` | loaded | [Инвентарь](inventory-items-loot-crafting.md) |
+| `System_InventoryUX.lua` | loaded | [Инвентарь](inventory-items-loot-crafting.md), [UI](ui-audio-fx.md) |
 | `System_Vest.lua` | loaded, Vest slot неактивен | [Инвентарь](inventory-items-loot-crafting.md), [броня](armor-damage-wounds-will.md) |
 | `System_OR_ItemContainer.lua` | loaded | [Инвентарь](inventory-items-loot-crafting.md) |
 | `System_OR_SquadBag.lua` | loaded | [Инвентарь](inventory-items-loot-crafting.md) |

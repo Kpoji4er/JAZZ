@@ -245,51 +245,182 @@ AIPolicyTakeCover.CoverScores = {
 ---
 --- @param context AIContext The AI context for the current unit.
 --- @param dest point The destination location to evaluate.
---- @param grid_voxel point The grid voxel for the destination location.
---- @return number The score for the destination based on the ability to flank enemies.
-function AIPolicyFlanking:EvalDest(context, dest, grid_voxel)
-	local unit = context.unit
-	
-	local ap = context.dest_ap[dest] or 0
-	if self.ReserveAttackAP and ap < context.default_attack_cost then
+local JAZZ_FLANK_COS30 = MulDivRound(cos(30 * 60), guim * guim, 4096)
+
+local function lCalcFlankThreatFromPositions(pos, enemy_pos)
+	if not enemy_pos or #enemy_pos < 2 or not IsPoint(pos) then
 		return 0
 	end
-	
-	if not context.position_override then
-		context.position_override = {}
-		if self.AllyPlannedPosition then
-			for _, ally in ipairs(unit.team.units) do
-				local dest = ally.ai_context and ally.ai_context.ai_destination
-				if dest then
-					local x, y, z = stance_pos_unpack(dest)
-					context.position_override[ally] = point(x, y, z)
+	local pts = ConvexHull2D(enemy_pos)
+	if not pts or #pts < 2 then
+		return 0
+	end
+	local max_flank = 0
+	local cos30 = JAZZ_FLANK_COS30
+	local denom = cos30 + guim * guim
+	for i = 1, #pts - 1 do
+		local pi = pts[i]
+		if pi then
+			local v1 = pi:Equal2D(pos) and point30 or SetLen(pi - pos, guim)
+			for j = i + 1, #pts do
+				local pj = pts[j]
+				if pj then
+					local v2 = pj:Equal2D(pos) and point30 or SetLen(pj - pos, guim)
+					local dp = Dot2D(v1, v2)
+					if dp < cos30 then
+						local flank = Clamp(MulDivRound(cos30 - dp, 100, denom), 0, 100)
+						if flank > max_flank then
+							max_flank = flank
+						end
+					end
 				end
 			end
 		end
 	end
-	
-	local x, y, z = stance_pos_unpack(dest)
-	context.position_override[unit] = point(x, y, z)
-	
-	if not context.enemy_surrounded then
-		context.enemy_surrounded = {}
-		for _, enemy in ipairs(context.enemies) do
-			if enemy:IsSurrounded(context.position_override, context) then
-				context.enemy_surrounded[enemy] = true
+	return max_flank
+end
+
+local function lGetUnitFlankRange(unit)
+	local max_range = 0
+	local _, _, weapons = unit:GetActiveWeapons()
+	for _, weapon in ipairs(weapons or empty_table) do
+		if IsKindOf(weapon, "Firearm") or (IsKindOf(weapon, "MeleeWeapon") and weapon.CanThrow) then
+			local r = (weapon.WeaponRange or 0) * const.SlabSizeX
+			if r > max_range then
+				max_range = r
 			end
 		end
 	end
-	
-	local delta = 0
-	for _, enemy in ipairs(context.enemies) do
-		if IsValid(enemy) and not enemy:IsDead() then
-			local before = enemy:GetFlankThreat(nil, context)
-			local after  = enemy:GetFlankThreat(context.position_override, context)
-			delta = delta + (after - before)
+	return max_range
+end
+
+local function lBuildFlankEvalCache(context, unit, ally_planned)
+	local caches = context.jazz_flank_eval_cache
+	if not caches then
+		caches = {}
+		context.jazz_flank_eval_cache = caches
+	end
+	local key = ally_planned and "planned" or "current"
+	if caches[key] then
+		return caches[key]
+	end
+
+	local pos_override = {}
+	if ally_planned and unit.team then
+		for _, ally in ipairs(unit.team.units or empty_table) do
+			if ally ~= unit then
+				local adest = ally.ai_context and ally.ai_context.ai_destination
+				if adest then
+					local ax, ay, az = stance_pos_unpack(adest)
+					pos_override[ally] = point(ax, ay, az)
+				end
+			end
 		end
 	end
-    
-    return delta
+
+	local unit_eligible = IsValid(unit)
+		and not unit:IsDead()
+		and not unit:IsDowned()
+		and not unit:HasStatusEffect("Suppressed")
+	local unit_max_range = unit_eligible and lGetUnitFlankRange(unit) or 0
+	local unit_sight = unit_eligible and unit:GetSightRadius() or 0
+
+	local entries = {}
+	for _, enemy in ipairs(context.enemies or empty_table) do
+		if IsValid(enemy) and not enemy:IsDead() then
+			local epos = enemy:GetPos()
+			if IsPoint(epos) then
+				local before = enemy:GetFlankThreat(nil, context)
+				local base_pos = {}
+				for _, team in ipairs(g_Teams or empty_table) do
+					if team.side ~= "neutral" then
+						for _, u in ipairs(team.units or empty_table) do
+							if u ~= unit then
+								local repl = pos_override[u]
+								if repl and not IsPoint(repl) then repl = nil end
+								if u:CanSurround(enemy, repl) then
+									base_pos[#base_pos + 1] = repl or u:GetPos()
+								end
+							end
+						end
+					end
+				end
+				local base_flank = lCalcFlankThreatFromPositions(epos, base_pos)
+				-- Only check unit LOS to this enemy if at least 1 other ally already surrounds them
+				-- (1 surrounder alone always yields flank threat 0).
+				local unit_can_see = false
+				if unit_eligible and #base_pos >= 1 and unit:IsOnEnemySide(enemy) then
+					unit_can_see = not not CheckLOS(enemy, unit, unit_sight)
+				end
+				entries[#entries + 1] = {
+					enemy = enemy,
+					pos = epos,
+					before = before,
+					base_pos = base_pos,
+					base_flank = base_flank,
+					base_delta = base_flank - before,
+					unit_can_see = unit_can_see,
+				}
+			end
+		end
+	end
+
+	local data = {
+		unit_eligible = unit_eligible,
+		unit_max_range = unit_max_range,
+		entries = entries,
+	}
+	caches[key] = data
+	return data
+end
+
+--- @param grid_voxel point The grid voxel for the destination location.
+--- @return number The score for the destination based on the ability to flank enemies.
+function AIPolicyFlanking:EvalDest(context, dest, grid_voxel)
+	local unit = context.unit
+	if not g_Visibility or not g_Combat or not IsValid(unit) then
+		return 0
+	end
+
+	local ap = context.dest_ap[dest] or 0
+	if self.ReserveAttackAP and ap < context.default_attack_cost then
+		return 0
+	end
+
+	local data = lBuildFlankEvalCache(context, unit, self.AllyPlannedPosition)
+	local entries = data.entries
+	if #entries == 0 then
+		return 0
+	end
+
+	local x, y, z = stance_pos_unpack(dest)
+	local dest_pt = point(x, y, z)
+	local los_blocked = g_AIDestEnemyLOSCache and g_AIDestEnemyLOSCache[dest] == false
+	local max_range = data.unit_max_range
+
+	local delta = 0
+	for i = 1, #entries do
+		local entry = entries[i]
+		if not los_blocked and entry.unit_can_see and entry.pos ~= dest_pt then
+			local enemy = entry.enemy
+			local in_range = (max_range > 0 and enemy:GetDist(dest_pt) <= max_range)
+				or unit:IsAdjacentTo(enemy, dest_pt)
+			if in_range then
+				local base_pos = entry.base_pos
+				local n = #base_pos + 1
+				base_pos[n] = dest_pt
+				local after = lCalcFlankThreatFromPositions(entry.pos, base_pos)
+				base_pos[n] = nil
+				delta = delta + (after - entry.before)
+			else
+				delta = delta + entry.base_delta
+			end
+		else
+			delta = delta + entry.base_delta
+		end
+	end
+
+	return delta
 end
 
 

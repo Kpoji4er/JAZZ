@@ -85135,6 +85135,10 @@ PlaceObj("ModItemWeaponComponent",{id="JAZZ_R870_TacticalKit",Slot="Conversion",
 			'name', "System_InventoryStacks",
 			'CodeFileName', "Code/System_InventoryStacks.lua",
 		}),
+		PlaceObj('ModItemCode', {
+			'name', "System_InventoryUX",
+			'CodeFileName', "Code/System_InventoryUX.lua",
+		}),
 		PlaceObj('ModItemFolder', {
 			'name', "InventoryTabs",
 		}, {
@@ -106989,14 +106993,15 @@ PlaceObj("ModItemWeaponComponent",{id="JAZZ_R870_TacticalKit",Slot="Conversion",
 				}),
 				PlaceObj('XTemplateWindow', {
 					'Id', "idDlgContent",
+					'HAlign', "center",
 					'LayoutMethod', "HList",
 				}, {
 					PlaceObj('XTemplateTemplate', {
 						'__context', function (parent, context) return SortSquads(gv_SatelliteView and GetSquadsInSector(false, false, false) or GetSquadsOnMap("reference")) end,
 						'__template', "SquadsAndMercs",
-						'Margins', box(25, 25, 10, 0),
-						'MinWidth', 446,
-						'MaxWidth', 446,
+						'Margins', box(12, 20, 6, 0),
+						'MinWidth', 175,
+						'MaxWidth', 210,
 					}, {
 						PlaceObj('XTemplateFunc', {
 							'name', "SelectSquad(self, ...)",
@@ -107013,23 +107018,187 @@ PlaceObj("ModItemWeaponComponent",{id="JAZZ_R870_TacticalKit",Slot="Conversion",
 						'__context', function (parent, context) return context.unit end,
 						'__class', "XContentTemplate",
 						'Id', "idUnitInfo",
-						'Margins', box(-398, 50, 0, 75),
+						'Margins', box(4, 20, 10, 20),
 						'HAlign', "left",
 						'VAlign', "top",
-						'MinWidth', 1100,
-						'MaxWidth', 1100,
-						'ScaleModifier', point(900, 900),
+						'ScaleModifier', point(960, 960),
 						'LayoutMethod', "HList",
+						'LayoutHSpacing', 6,
 						'RespawnOnContext', false,
 					}, {
 						PlaceObj('XTemplateWindow', {
 							'__class', "XContentTemplate",
 							'IdNode', false,
-							'Margins', box(0, 0, 0, 30),
-							'Dock', "left",
+							'Margins', box(0, 0, 8, 10),
 							'HAlign', "left",
 							'VAlign', "top",
-							'ScaleModifier', point(900, 900),
+							'ScaleModifier', point(1000, 1000),
+							'LayoutMethod', "VList",
+							'RespawnOnContext', false,
+						}, {
+							PlaceObj('XTemplateWindow', {
+								'MinWidth', 260,
+								'MaxWidth', 260,
+								'MinHeight', 520,
+								'MaxHeight', 520,
+							}, {
+								PlaceObj('XTemplateWindow', {
+									'comment', "background rectangle",
+									'__class', "XImage",
+									'BorderWidth', 1,
+									'Dock', "box",
+									'HAlign', "center",
+									'VAlign', "bottom",
+									'MinWidth', 260,
+									'MinHeight', 520,
+									'MaxWidth', 260,
+									'MaxHeight', 520,
+									'Background', RGBA(43, 43, 43, 255),
+									'Image', "UI/Inventory/character_pad",
+								}),
+								PlaceObj('XTemplateWindow', {
+									'comment', "big portrait",
+									'__class', "XContextImage",
+									'Id', "idBigPortrait",
+									'Dock', "box",
+									'HAlign', "center",
+									'MaxWidth', 260,
+									'MaxHeight', 520,
+									'ImageFit', "scale-down",
+									'ImageRect', box(550, 50, 1480, 1950),
+									'FrameBottom', 300,
+									'ContextUpdateOnOpen', true,
+									'OnContextUpdate', function (self, context, ...)
+										self:SetImage(context.BigPortrait)
+									end,
+								}, {
+									PlaceObj('XTemplateWindow', {
+										'__class', "XContextWindow",
+										'Margins', box(0, 100, 0, 0),
+										'HandleMouse', true,
+									}, {
+										PlaceObj('XTemplateFunc', {
+											'name', "IsDropTarget(self, draw_win, pt)",
+											'func', function (self, draw_win, pt)
+												return InventoryDragItem
+													and IsKindOf(InventoryDragItem, "Item")
+													and not next(InventoryDragItems or empty_table)
+															--and (gv_SatelliteView or InventoryIsValidGiveDistance(InventoryStartDragContext, self:GetContext()))
+											end,
+										}),
+										PlaceObj('XTemplateFunc', {
+											'name', "OnDrop(self, drag_win, pt, drag_source_win)",
+											'func', function (self, drag_win, pt, drag_source_win)
+												if (not gv_SatelliteView or InventoryIsCombatMode()) and not InventoryIsValidGiveDistance(InventoryStartDragContext, self:GetContext()) then
+													PlayFX("IactDisabled", "start", InventoryDragItem)
+													return true
+												end
+												if InventoryUnitCanUseItem(self.context, InventoryDragItem) and (not g_Combat or self.context:HasAP(InventoryDragItem.APCost * const.Scale.AP)) then
+													InventoryUseItem(self.context, InventoryDragItem, InventoryStartDragContext,InventoryStartDragSlotName )
+													if InventoryDragItem and StartDragSource then
+														StartDragSource:ClearDragState(drag_win)
+													end
+												else
+													PlayFX("IactDisabled", "start", InventoryDragItem)
+												end
+												return true
+											end,
+										}),
+										PlaceObj('XTemplateFunc', {
+											'name', "OnDropEnter(self, draw_win, pt, drag_source)",
+											'func', function (self, draw_win, pt, drag_source)
+												local mouse_text = T{863973882023, "<merc> Uses <em><item_name></em>", merc = self.context.Nick, item_name = InventoryDragItem.DisplayName}
+												local can_use = InventoryUnitCanUseItem(self.context, InventoryDragItem)
+												if not can_use then
+													mouse_text = mouse_text .."\n"..T(498556428804, "<style InventoryHintTextRed>Max stat</style>")
+												end
+												local valid, reason =  InventoryIsValidGiveDistance(InventoryStartDragContext, self:GetContext())
+												if (not gv_SatelliteView or InventoryIsCombatMode()) and not valid and reason and reason~="" then
+													mouse_text = mouse_text .."\n" .. reason
+												end
+												if not mouse_text then
+													mouse_text = action_name or ""
+													if InventoryIsCombatMode() and item.APCost and item.APCost>0 then
+														mouse_text = InventoryFormatAPMouseText(self.context, item.APCost, mouse_text)
+													end
+												end
+
+												InventoryShowMouseText(true,mouse_text)
+												return
+											end,
+										}),
+										PlaceObj('XTemplateFunc', {
+											'name', "OnDropLeave(self, drag_win)",
+											'func', function (self, drag_win)
+												InventoryShowMouseText(false)
+												return
+											end,
+										}),
+										PlaceObj('XTemplateFunc', {
+											'name', "FindTile",
+											'func', function (self, ...)
+												return
+											end,
+										}),
+										}),
+									}),
+							}),
+							PlaceObj('XTemplateWindow', {
+								'comment', "JAZZ QoL buttons",
+								'Margins', box(0, 10, 0, 0),
+								'HAlign', "center",
+								'LayoutMethod', "HList",
+								'LayoutHSpacing', 8,
+							}, {
+								PlaceObj('XTemplateWindow', {
+									'__class', "XTextButton",
+									'Id', "idJazzBtnRefillAmmo",
+									'Padding', box(10, 4, 10, 4),
+									'BorderWidth', 1,
+									'BorderColor', RGBA(124, 130, 96, 255),
+									'Background', RGBA(52, 55, 61, 255),
+									'RolloverBackground', RGBA(78, 86, 68, 255),
+									'PressedBackground', RGBA(95, 108, 78, 255),
+									'RolloverText', T(890000000013061, "Досыпать патроны подходящего калибра из Сумки отряда (вне боя)"),
+									'TextStyle', "InventoryBackpackTitle",
+									'Translate', true,
+									'Text', T(890000000013062, "+ БК"),
+									'OnPress', function (self, gamepad)
+										local dlg = GetDialog(self)
+										if dlg and dlg.selected_unit and JazzInventoryAutoRefillAmmo then
+											JazzInventoryAutoRefillAmmo(dlg.selected_unit)
+										end
+									end,
+								}),
+								PlaceObj('XTemplateWindow', {
+									'__class', "XTextButton",
+									'Id', "idJazzBtnDumpBag",
+									'Padding', box(10, 4, 10, 4),
+									'BorderWidth', 1,
+									'BorderColor', RGBA(124, 130, 96, 255),
+									'Background', RGBA(52, 55, 61, 255),
+									'RolloverBackground', RGBA(78, 86, 68, 255),
+									'PressedBackground', RGBA(95, 108, 78, 255),
+									'RolloverText', T(890000000013063, "Переложить расходники и обвесы из личного рюкзака в Сумку отряда (не трогая разгрузку)"),
+									'TextStyle', "InventoryBackpackTitle",
+									'Translate', true,
+									'Text', T(890000000013064, "В сумку"),
+									'OnPress', function (self, gamepad)
+										local dlg = GetDialog(self)
+										if dlg and dlg.selected_unit and JazzInventoryDumpBackpackToBag then
+											JazzInventoryDumpBackpackToBag(dlg.selected_unit)
+										end
+									end,
+								}),
+							}),
+							}),
+						PlaceObj('XTemplateWindow', {
+							'__class', "XContentTemplate",
+							'IdNode', false,
+							'Margins', box(0, 0, 0, 20),
+							'HAlign', "left",
+							'VAlign', "top",
+							'ScaleModifier', point(1000, 1000),
 							'RespawnOnContext', false,
 						}, {
 							PlaceObj('XTemplateWindow', {
@@ -107037,7 +107206,7 @@ PlaceObj("ModItemWeaponComponent",{id="JAZZ_R870_TacticalKit",Slot="Conversion",
 								'__class', "XContentTemplate",
 								'Id', "idEquipSlots",
 								'IdNode', false,
-								'Margins', box(24, 0, 0, 0),
+								'Margins', box(4, 0, 8, 0),
 								'OnLayoutComplete', function (self)
 									--print(self.context:GetItemInSlot("Torso"))
 									--if self.context:GetItemInSlot("Torso") then self.context.ArmorPlate.enabled = true else self.context.ArmorPlate.enabled = false end
@@ -107418,122 +107587,11 @@ PlaceObj("ModItemWeaponComponent",{id="JAZZ_R870_TacticalKit",Slot="Conversion",
 						PlaceObj('XTemplateWindow', {
 							'__class', "XContentTemplate",
 							'IdNode', false,
-							'Margins', box(-35, 0, 0, 30),
-							'Dock', "left",
+							'Margins', box(6, 0, 0, 20),
 							'HAlign', "left",
 							'VAlign', "top",
-							'ScaleModifier', point(800, 800),
-							'RespawnOnContext', false,
-						}, {
-							PlaceObj('XTemplateWindow', {
-								'comment', "background rectangle",
-								'__class', "XImage",
-								'BorderWidth', 1,
-								'Dock', "box",
-								'HAlign', "center",
-								'VAlign', "bottom",
-								'MinWidth', 332,
-								'MinHeight', 610,
-								'MaxWidth', 332,
-								'MaxHeight', 610,
-								'Background', RGBA(43, 43, 43, 255),
-								'Image', "UI/Inventory/character_pad",
-							}),
-							PlaceObj('XTemplateWindow', {
-								'comment', "big portrait",
-								'__class', "XContextImage",
-								'Id', "idBigPortrait",
-								'Dock', "box",
-								'HAlign', "center",
-								'MaxWidth', 332,
-								'MaxHeight', 610,
-								'ImageFit', "scale-down",
-								'ImageRect', box(550, 50, 1480, 1950),
-								'FrameBottom', 300,
-								'ContextUpdateOnOpen', true,
-								'OnContextUpdate', function (self, context, ...)
-									self:SetImage(context.BigPortrait)
-								end,
-							}, {
-								PlaceObj('XTemplateWindow', {
-									'__class', "XContextWindow",
-									'Margins', box(0, 100, 0, 0),
-									'HandleMouse', true,
-								}, {
-									PlaceObj('XTemplateFunc', {
-										'name', "IsDropTarget(self, draw_win, pt)",
-										'func', function (self, draw_win, pt)
-											return InventoryDragItem
-												and IsKindOf(InventoryDragItem, "Item")
-												and not next(InventoryDragItems or empty_table)
-														--and (gv_SatelliteView or InventoryIsValidGiveDistance(InventoryStartDragContext, self:GetContext()))
-										end,
-									}),
-									PlaceObj('XTemplateFunc', {
-										'name', "OnDrop(self, drag_win, pt, drag_source_win)",
-										'func', function (self, drag_win, pt, drag_source_win)
-											if (not gv_SatelliteView or InventoryIsCombatMode()) and not InventoryIsValidGiveDistance(InventoryStartDragContext, self:GetContext()) then
-												PlayFX("IactDisabled", "start", InventoryDragItem)
-												return true
-											end
-											if InventoryUnitCanUseItem(self.context, InventoryDragItem) and (not g_Combat or self.context:HasAP(InventoryDragItem.APCost * const.Scale.AP)) then
-												InventoryUseItem(self.context, InventoryDragItem, InventoryStartDragContext,InventoryStartDragSlotName )								
-												if InventoryDragItem and StartDragSource then
-													StartDragSource:ClearDragState(drag_win)
-												end
-											else
-												PlayFX("IactDisabled", "start", InventoryDragItem)
-											end
-											return true
-										end,
-									}),
-									PlaceObj('XTemplateFunc', {
-										'name', "OnDropEnter(self, draw_win, pt, drag_source)",
-										'func', function (self, draw_win, pt, drag_source)
-											local mouse_text = T{863973882023, "<merc> Uses <em><item_name></em>", merc = self.context.Nick, item_name = InventoryDragItem.DisplayName}
-											local can_use = InventoryUnitCanUseItem(self.context, InventoryDragItem)
-											if not can_use then
-												mouse_text = mouse_text .."\n"..T(498556428804, "<style InventoryHintTextRed>Max stat</style>")		
-											end
-											local valid, reason =  InventoryIsValidGiveDistance(InventoryStartDragContext, self:GetContext())
-											if (not gv_SatelliteView or InventoryIsCombatMode()) and not valid and reason and reason~="" then
-												mouse_text = mouse_text .."\n" .. reason
-											end
-											if not mouse_text then
-												mouse_text = action_name or ""
-												if InventoryIsCombatMode() and item.APCost and item.APCost>0 then
-													mouse_text = InventoryFormatAPMouseText(self.context, item.APCost, mouse_text)
-												end
-											end
-
-											InventoryShowMouseText(true,mouse_text)								
-											return
-										end,
-									}),
-									PlaceObj('XTemplateFunc', {
-										'name', "OnDropLeave(self, drag_win)",
-										'func', function (self, drag_win)
-											InventoryShowMouseText(false)
-											return
-										end,
-									}),
-									PlaceObj('XTemplateFunc', {
-										'name', "FindTile",
-										'func', function (self, ...)
-											return
-										end,
-									}),
-									}),
-								}),
-							}),
-						PlaceObj('XTemplateWindow', {
-							'__class', "XContentTemplate",
-							'IdNode', false,
-							'Margins', box(10, 0, 0, 30),
-							'Dock', "left",
-							'HAlign', "left",
-							'VAlign', "top",
-							'ScaleModifier', point(800, 800),
+							'MinWidth', 460,
+							'ScaleModifier', point(950, 950),
 							'LayoutMethod', "VList",
 							'RespawnOnContext', false,
 						}, {
@@ -107549,12 +107607,16 @@ PlaceObj("ModItemWeaponComponent",{id="JAZZ_R870_TacticalKit",Slot="Conversion",
 								'RespawnOnContext', false,
 							}, {
 								PlaceObj('XTemplateWindow', {
+									'Dock', "top",
+									'LayoutMethod', "HList",
+									'LayoutHSpacing', 12,
+								}, {
+								PlaceObj('XTemplateWindow', {
 									'__condition', function (parent, context) return context end,
 									'__class', "XText",
 									'Id', "idName2",
-									'Dock', "top",
 									'HAlign', "left",
-									'VAlign', "top",
+									'VAlign', "center",
 									'HandleMouse', false,
 									'TextStyle', "InventoryBackpackTitle",
 									'Translate', true,
@@ -107570,6 +107632,37 @@ PlaceObj("ModItemWeaponComponent",{id="JAZZ_R870_TacticalKit",Slot="Conversion",
 										end,
 									}),
 									}),
+								PlaceObj('XTemplateWindow', {
+									'__condition', function (parent, context) return context and JazzInventoryGetLockedSlotsInfo end,
+									'__class', "XText",
+									'Id', "idJazzLockedSlots",
+									'Padding', box(6, 2, 6, 2),
+									'HAlign', "left",
+									'VAlign', "center",
+									'MaxWidth', 220,
+									'BorderWidth', 1,
+									'BorderColor', RGBA(124, 130, 96, 180),
+									'Background', RGBA(38, 41, 46, 200),
+									'FoldWhenHidden', true,
+									'HandleMouse', true,
+									'RolloverTemplate', "RolloverGeneric",
+									'RolloverAnchor', "bottom",
+									'RolloverTitle', T(890000000013075, "Закрытые подсумки разгрузки"),
+									'TextStyle', "InventoryWarning",
+									'Translate', false,
+									'HideOnEmpty', true,
+									'ContextUpdateOnOpen', true,
+									'OnContextUpdate', function (self, context, ...)
+										local badge, tip = "", ""
+										if JazzInventoryGetLockedSlotsInfo then
+											badge, tip = JazzInventoryGetLockedSlotsInfo(context)
+										end
+										self:SetText(badge)
+										self:SetRolloverText(Untranslated(tip))
+										self:SetVisible(badge ~= "")
+									end,
+								}),
+								}),
 								PlaceObj('XTemplateWindow', {
 									'__condition', function (parent, context) return context end,
 									'__class', "EquipInventorySlot",
@@ -107626,8 +107719,11 @@ PlaceObj("ModItemWeaponComponent",{id="JAZZ_R870_TacticalKit",Slot="Conversion",
 									'Dock', "top",
 									'HAlign', "left",
 									'VAlign', "top",
+									'MaxWidth', 420,
 									'ScaleModifier', point(900, 900),
 									'LayoutMethod', "HWrap",
+									'LayoutHSpacing', 12,
+									'LayoutVSpacing', 6,
 									'RespawnOnContext', false,
 								}, {
 									PlaceObj('XTemplateWindow', {
@@ -107653,11 +107749,10 @@ PlaceObj("ModItemWeaponComponent",{id="JAZZ_R870_TacticalKit",Slot="Conversion",
 										}),
 										}),
 									PlaceObj('XTemplateWindow', {
-										'__condition', function (parent, context) return context end,
+										'__condition', function (parent, context) return context and (not context.GetInventoryMaxSlots or (context:GetInventoryMaxSlots("GrenadesInventory") or 0) > 0) end,
 										'__class', "EquipInventorySlot",
 										'Id', "idGrenadesInventorySlot",
-										'Margins', box(0, 0, 20, 0),
-										'Dock', "left",
+										'Margins', box(0, 0, 0, 0),
 										'HAlign', "left",
 										'VAlign', "top",
 										'ScaleModifier', point(990, 990),
@@ -107691,11 +107786,10 @@ PlaceObj("ModItemWeaponComponent",{id="JAZZ_R870_TacticalKit",Slot="Conversion",
 										}),
 										}),
 									PlaceObj('XTemplateWindow', {
-										'__condition', function (parent, context) return context end,
+										'__condition', function (parent, context) return context and (not context.GetInventoryMaxSlots or (context:GetInventoryMaxSlots("OrdnanceInventory") or 0) > 0) end,
 										'__class', "EquipInventorySlot",
 										'Id', "idOrdnanceInventorySlot",
-										'Margins', box(0, 0, 20, 0),
-										'Dock', "left",
+										'Margins', box(0, 0, 0, 0),
 										'HAlign', "left",
 										'VAlign', "top",
 										'ScaleModifier', point(990, 990),
@@ -107752,7 +107846,7 @@ PlaceObj("ModItemWeaponComponent",{id="JAZZ_R870_TacticalKit",Slot="Conversion",
 									'RespawnOnContext', false,
 								}, {
 									PlaceObj('XTemplateWindow', {
-										'__condition', function (parent, context) return context end,
+										'__condition', function (parent, context) return context and (not context.GetInventoryMaxSlots or (context:GetInventoryMaxSlots("MedicalInventory") or 0) > 0) end,
 										'__class', "EquipInventorySlot",
 										'Id', "MedicalInventory",
 										'Margins', box(0, 0, 20, 0),
@@ -107790,7 +107884,7 @@ PlaceObj("ModItemWeaponComponent",{id="JAZZ_R870_TacticalKit",Slot="Conversion",
 										}),
 										}),
 									PlaceObj('XTemplateWindow', {
-										'__condition', function (parent, context) return context end,
+										'__condition', function (parent, context) return context and (not context.GetInventoryMaxSlots or (context:GetInventoryMaxSlots("PocketInventory") or 0) > 0) end,
 										'__class', "EquipInventorySlot",
 										'Id', "PocketInventory",
 										'Margins', box(0, 0, 20, 0),
@@ -107828,7 +107922,7 @@ PlaceObj("ModItemWeaponComponent",{id="JAZZ_R870_TacticalKit",Slot="Conversion",
 										}),
 										}),
 									PlaceObj('XTemplateWindow', {
-										'__condition', function (parent, context) return context end,
+										'__condition', function (parent, context) return context and (not context.GetInventoryMaxSlots or (context:GetInventoryMaxSlots("KnifeInventory") or 0) > 0) end,
 										'__class', "EquipInventorySlot",
 										'Id', "KnifeInventory",
 										'Margins', box(0, 0, 20, 0),
@@ -107940,452 +108034,901 @@ PlaceObj("ModItemWeaponComponent",{id="JAZZ_R870_TacticalKit",Slot="Conversion",
 									}),
 								}),
 							}),
-						}),
+					}),
 					PlaceObj('XTemplateWindow', {
-						'comment', "right - backpacks",
-						'Margins', box(-938, 540, 32, 32),
+						'comment', "JAZZ Wide Tactical right storage column (hybrid tabs / loot split)",
+						'Id', "idJazzStorageColumn",
+						'Margins', box(6, 20, 44, 20),
 						'HAlign', "left",
 						'VAlign', "top",
-						'MinWidth', 924,
-						'MaxWidth', 1000,
-						'MaxHeight', 300,
 						'LayoutMethod', "VList",
+						'LayoutVSpacing', 6,
 					}, {
+						PlaceObj('XTemplateFunc', {
+							'name', "Open",
+							'func', function (self, ...)
+								XWindow.Open(self, ...)
+								DelayedCall(0, function()
+									local dlg = GetDialog(self)
+									if dlg and JazzInventorySyncRightPanels then
+										JazzInventorySyncRightPanels(dlg)
+										JazzInventoryApplyFilterVisuals(dlg)
+									end
+								end)
+							end,
+						}),
 						PlaceObj('XTemplateWindow', {
-							'comment', "right",
-							'__class', "XContentTemplate",
-							'Id', "idRight",
-							'IdNode', false,
-							'MinWidth', 706,
-							'MinHeight', 752,
-							'MaxWidth', 706,
-							'MaxHeight', 252,
-							'Clip', "parent & self",
-							'RespawnOnContext', false,
+							'comment', "Tabs + Filter bar (2 compact rows so it never overflows)",
+							'Id', "idJazzStorageBar",
+							'LayoutMethod', "VList",
+							'LayoutVSpacing', 4,
+							'ScaleModifier', point(800, 800),
 						}, {
 							PlaceObj('XTemplateWindow', {
-								'__condition', function (parent, context) return false end,
-								'__class', "XText",
-								'Margins', box(40, 10, 0, 0),
-								'Padding', box(0, 0, 0, 0),
-								'HAlign', "left",
-								'ScaleModifier', point(500, 500),
-								'TextStyle', "InventoryContainerTitle",
-								'Translate', true,
-								'Text', T(481179361219, --[[ModItemXTemplate Inventory Text]] "Squad Backpacks"),
-							}),
-							PlaceObj('XTemplateWindow', {
-								'__class', "XImage",
-								'IdNode', false,
-								'Image', "UI/Inventory/T_Backpack_Inventory_Container",
-								'ImageFit', "stretch",
-							}),
-							PlaceObj('XTemplateTemplate', {
-								'comment', "inventory list",
-								'__template', "InventoryScrollArea",
-								'Id', "idScrollArea",
-								'IdNode', false,
-								'Margins', box(0, 20, 0, 30),
-								'MaxHeight', 300,
-								'LayoutMethod', "HWrap",
-								'VScroll', "idScrollbar",
+								'Id', "idJazzTabsRow",
+								'FoldWhenHidden', true,
+								'LayoutMethod', "HList",
+								'LayoutHSpacing', 6,
 							}, {
-								PlaceObj('XTemplateForEach', {
-									'array', function (parent, context) return context and context.unit and context.unit.Squad and gv_Squads[context.unit.Squad].units end,
-									'condition', function (parent, context, item, i) return context end,
-									'__context', function (parent, context, item, i, n)
-										if not item then return false end local unit if gv_SatelliteView then 	unit = gv_UnitData[item] else 	unit = g_Units[item] or gv_UnitData[item] end	 return unit
-									end,
-									'run_after', function (child, context, item, i, n, last)
-										child.unit = context
-										if InventoryUIGrayOut(context)  then
-											child:SetTransparency(150)
-										end
-									end,
-								}, {
-									PlaceObj('XTemplateWindow', {
-										'__class', "XContentTemplate",
-										'ScaleModifier', point(600, 600),
-										'LayoutMethod', "VList",
-										'RespawnOnContext', false,
-									}, {
-										PlaceObj('XTemplateCode', {
-											'run', function (self, parent, context)
-												if InventoryIsNotControlled(context) then
-													parent.RespawnOnContext = true
-												end
-											end,
-										}),
-										PlaceObj('XTemplateWindow', {
-											'Margins', box(26, 0, 0, 0),
-										}, {
-											PlaceObj('XTemplateWindow', {
-												'__condition', function (parent, context) return context end,
-												'__class', "XText",
-												'Id', "idName",
-												'ScaleModifier', point(800, 800),
-												'HandleMouse', false,
-												'TextStyle', "InventoryBackpackTitle",
-												'Translate', true,
-												'Text', T(971957775453, --[[ModItemXTemplate Inventory Text]] "<Nick> BACKPACK"),
-												'TextVAlign', "center",
-											}, {
-												PlaceObj('XTemplateFunc', {
-													'name', "SetHightlighted(self, show)",
-													'func', function (self, show)
-														local dlg = GetDialog(self)
-														local show =  show or dlg.selected_unit.session_id==self:GetContext().session_id												
-														self:SetTextStyle(not show and "InventoryBackpackTitle" or "InventoryBackpackTitleHighlight")
-													end,
-												}),
-												}),
-											}),
-										PlaceObj('XTemplateWindow', {
-											'__condition', function (parent, context) return context end,
-											'__class', "BrowseInventorySlot",
-											'Id', "idInventorySlot",
-											'Margins', box(24, 0, 0, 0),
-											'HAlign', "left",
-											'ScaleModifier', point(800, 800),
-											'UniformColumnWidth', true,
-											'UniformRowHeight', true,
-											'slot_name', "Inventory",
-										}, {
-											PlaceObj('XTemplateFunc', {
-												'name', "Open",
-												'func', function (self, ...)
-													BrowseInventorySlot.Open(self,...)
-													local dlg = GetDialog(self)
-													dlg.slots[self] = true
-													if dlg.context.unit and self.context.session_id==dlg.context.unit.session_id then
-														self.parent.idName:SetHightlighted(true)		
-													end
-												end,
-											}),
-											PlaceObj('XTemplateFunc', {
-												'name', "OnDelete",
-												'func', function (self, ...)
-													local dlg = GetDialog(self)
-													dlg.slots[self] = nil
-												end,
-											}),
-											}),
-										}),
-									}),
-								PlaceObj('XTemplateMode', {
-									'mode', "loot",
-								}, {
-									PlaceObj('XTemplateWindow', {
-										'__context', function (parent, context) return context and context.unit and context.unit.Squad and GetSquadBagInventory(context.unit.Squad, "large") end,
-										'__class', "XContentTemplate",
-										'Id', "idSquadBag",
-										'ScaleModifier', point(600, 600),
-										'LayoutMethod', "VList",
-										'RespawnOnContext', false,
-									}, {
-										PlaceObj('XTemplateWindow', {
-											'Margins', box(26, 0, 0, 0),
-										}, {
-											PlaceObj('XTemplateWindow', {
-												'__condition', function (parent, context) return context end,
-												'__class', "XText",
-												'Id', "idName",
-												'HandleMouse', false,
-												'TextStyle', "InventoryBackpackTitle",
-												'Translate', true,
-												'Text', T(447637689417, --[[ModItemXTemplate Inventory Text]] "Squad Supplies"),
-												'TextVAlign', "center",
-											}, {
-												PlaceObj('XTemplateFunc', {
-													'name', "SetHightlighted(self, show)",
-													'func', function (self, show)
-														self:SetTextStyle(not show and "InventoryBackpackTitle" or "InventoryBackpackTitleHighlight")
-													end,
-												}),
-												}),
-											}),
-										PlaceObj('XTemplateWindow', {
-											'__condition', function (parent, context) return context end,
-											'__class', "BrowseInventorySlot",
-											'Id', "idInventorySlot",
-											'Margins', box(24, 0, 0, 0),
-											'HAlign', "left",
-											'UniformColumnWidth', true,
-											'UniformRowHeight', true,
-											'slot_name', "Inventory",
-										}, {
-											PlaceObj('XTemplateFunc', {
-												'name', "Open",
-												'func', function (self, ...)
-													BrowseInventorySlot.Open(self,...)
-													local dlg = GetDialog(self)
-													dlg.slots[self] = true
-												end,
-											}),
-											PlaceObj('XTemplateFunc', {
-												'name', "OnDelete",
-												'func', function (self, ...)
-													local dlg = GetDialog(self)
-													dlg.slots[self] = nil
-												end,
-											}),
-											}),
-										}),
-									}),
-								}),
 							PlaceObj('XTemplateWindow', {
-								'__class', "XZuluScroll",
-								'Id', "idScrollbar",
-								'Margins', box(0, 30, 10, 20),
-								'HAlign', "right",
-								'FoldWhenHidden', false,
-								'MouseCursor', "UI/Cursors/Hand.tga",
-								'Target', "idScrollArea",
-								'Max', 9999,
-								'AutoHide', true,
+								'__class', "XToggleButton",
+								'Id', "idJazzTabBag",
+								'FoldWhenHidden', true,
+								'Padding', box(10, 4, 10, 4),
+								'BorderWidth', 1,
+								'BorderColor', RGBA(124, 130, 96, 255),
+								'Background', RGBA(38, 41, 46, 255),
+								'RolloverBackground', RGBA(64, 70, 58, 255),
+								'ToggledBackground', RGBA(95, 108, 78, 255),
+								'TextStyle', "InventoryBackpackTitle",
+								'Translate', true,
+								'Text', T(890000000013065, "Сумка отряда"),
+								'OnPress', function (self, gamepad)
+									if JazzInventorySetRightTab then
+										JazzInventorySetRightTab(GetDialog(self), "bag")
+									end
+								end,
 							}, {
 								PlaceObj('XTemplateFunc', {
-									'name', "MoveThumb",
-									'func', function (self, ...)
-										XZuluScroll.MoveThumb(self, ...)
-										if not self.layout_update then
-											Msg("ScrollInventory")
-										end
+									'name', "IsDropTarget(self, drag_win, pt)",
+									'func', function (self, drag_win, pt)
+										return InventoryDragItem and IsKindOf(InventoryDragItem, "SquadBagItem")
 									end,
 								}),
+								PlaceObj('XTemplateFunc', {
+									'name', "OnDrop(self, drag_win, pt, drag_source_win)",
+									'func', function (self, drag_win, pt, drag_source_win)
+										if JazzInventoryDropOnBagTab then
+											return JazzInventoryDropOnBagTab(GetDialog(self), drag_win, pt, drag_source_win)
+										end
+										return "not valid target"
+									end,
 								}),
 							}),
-						}),
-					PlaceObj('XTemplateWindow', {
-						'comment', "center - loot/ammo",
-						'__class', "XContextWindow",
-						'HAlign', "left",
-						'LayoutMethod', "VList",
-					}, {
-						PlaceObj('XTemplateWindow', {
-							'__class', "XText",
-							'Id', "idCenterHeading",
-							'Padding', box(0, 0, 0, 0),
-							'TextStyle', "InventoryContainerTitle",
-							'Translate', true,
-							'Text', T(236302281025, --[[ModItemXTemplate Inventory Text]] "Loot"),
-							'TextHAlign', "center",
-							'TextVAlign', "center",
-						}),
-						PlaceObj('XTemplateWindow', {
-							'__class', "XZuluScroll",
-							'Id', "idScrollbar",
-							'Margins', box(0, 30, -10, 20),
-							'HAlign', "right",
-							'FoldWhenHidden', false,
-							'MouseCursor', "UI/Cursors/Hand.tga",
-							'Target', "idScrollArea",
-							'Max', 9999,
-							'AutoHide', true,
-						}, {
-							PlaceObj('XTemplateFunc', {
-								'name', "MoveThumb",
-								'func', function (self, ...)
-									XZuluScroll.MoveThumb(self, ...)
-									if not self.layout_update then
-										Msg("ScrollInventory")
+							PlaceObj('XTemplateWindow', {
+								'__class', "XToggleButton",
+								'Id', "idJazzTabSquad",
+								'FoldWhenHidden', true,
+								'Padding', box(10, 4, 10, 4),
+								'BorderWidth', 1,
+								'BorderColor', RGBA(124, 130, 96, 255),
+								'Background', RGBA(38, 41, 46, 255),
+								'RolloverBackground', RGBA(64, 70, 58, 255),
+								'ToggledBackground', RGBA(95, 108, 78, 255),
+								'TextStyle', "InventoryBackpackTitle",
+								'Translate', true,
+								'Text', T(890000000013066, "Рюкзаки отряда"),
+								'OnPress', function (self, gamepad)
+									if JazzInventorySetRightTab then
+										JazzInventorySetRightTab(GetDialog(self), "squad")
 									end
 								end,
 							}),
 							}),
+							PlaceObj('XTemplateWindow', {
+								'Id', "idJazzFilterBar",
+								'Margins', box(0, 0, 0, 0),
+								'LayoutMethod', "HList",
+								'LayoutHSpacing', 4,
+							}, {
+								PlaceObj('XTemplateWindow', {
+									'__class', "XToggleButton",
+									'Padding', box(8, 3, 8, 3),
+									'BorderWidth', 1,
+									'BorderColor', RGBA(124, 130, 96, 255),
+									'Background', RGBA(38, 41, 46, 255),
+									'RolloverBackground', RGBA(64, 70, 58, 255),
+									'ToggledBackground', RGBA(95, 108, 78, 255),
+									'Toggled', true,
+									'TextStyle', "InventoryBackpackTitle",
+									'Translate', true,
+									'Text', T(890000000013070, "Всё"),
+									'OnPress', function (self, gamepad)
+										if JazzInventorySetFilter then
+											JazzInventorySetFilter(GetDialog(self), "all")
+										end
+									end,
+								}, {
+									PlaceObj('XTemplateCode', {
+										'run', function (self, parent, context)
+											parent.jazz_filter_id = "all"
+											parent:SetToggled((g_JazzInventoryFilter or "all") == "all")
+										end,
+									}),
+								}),
+								PlaceObj('XTemplateWindow', {
+									'__class', "XToggleButton",
+									'Padding', box(8, 3, 8, 3),
+									'BorderWidth', 1,
+									'BorderColor', RGBA(124, 130, 96, 255),
+									'Background', RGBA(38, 41, 46, 255),
+									'RolloverBackground', RGBA(64, 70, 58, 255),
+									'ToggledBackground', RGBA(95, 108, 78, 255),
+									'TextStyle', "InventoryBackpackTitle",
+									'Translate', true,
+									'Text', T(890000000013071, "Патроны"),
+									'OnPress', function (self, gamepad)
+										if JazzInventorySetFilter then
+											JazzInventorySetFilter(GetDialog(self), "ammo")
+										end
+									end,
+								}, {
+									PlaceObj('XTemplateCode', {
+										'run', function (self, parent, context)
+											parent.jazz_filter_id = "ammo"
+											parent:SetToggled((g_JazzInventoryFilter or "all") == "ammo")
+										end,
+									}),
+								}),
+								PlaceObj('XTemplateWindow', {
+									'__class', "XToggleButton",
+									'Padding', box(8, 3, 8, 3),
+									'BorderWidth', 1,
+									'BorderColor', RGBA(124, 130, 96, 255),
+									'Background', RGBA(38, 41, 46, 255),
+									'RolloverBackground', RGBA(64, 70, 58, 255),
+									'ToggledBackground', RGBA(95, 108, 78, 255),
+									'TextStyle', "InventoryBackpackTitle",
+									'Translate', true,
+									'Text', T(890000000013072, "Мед"),
+									'OnPress', function (self, gamepad)
+										if JazzInventorySetFilter then
+											JazzInventorySetFilter(GetDialog(self), "med")
+										end
+									end,
+								}, {
+									PlaceObj('XTemplateCode', {
+										'run', function (self, parent, context)
+											parent.jazz_filter_id = "med"
+											parent:SetToggled((g_JazzInventoryFilter or "all") == "med")
+										end,
+									}),
+								}),
+								PlaceObj('XTemplateWindow', {
+									'__class', "XToggleButton",
+									'Padding', box(8, 3, 8, 3),
+									'BorderWidth', 1,
+									'BorderColor', RGBA(124, 130, 96, 255),
+									'Background', RGBA(38, 41, 46, 255),
+									'RolloverBackground', RGBA(64, 70, 58, 255),
+									'ToggledBackground', RGBA(95, 108, 78, 255),
+									'TextStyle', "InventoryBackpackTitle",
+									'Translate', true,
+									'Text', T(890000000013073, "Обвесы"),
+									'OnPress', function (self, gamepad)
+										if JazzInventorySetFilter then
+											JazzInventorySetFilter(GetDialog(self), "attach")
+										end
+									end,
+								}, {
+									PlaceObj('XTemplateCode', {
+										'run', function (self, parent, context)
+											parent.jazz_filter_id = "attach"
+											parent:SetToggled((g_JazzInventoryFilter or "all") == "attach")
+										end,
+									}),
+								}),
+								PlaceObj('XTemplateWindow', {
+									'__class', "XToggleButton",
+									'Padding', box(8, 3, 8, 3),
+									'BorderWidth', 1,
+									'BorderColor', RGBA(124, 130, 96, 255),
+									'Background', RGBA(38, 41, 46, 255),
+									'RolloverBackground', RGBA(64, 70, 58, 255),
+									'ToggledBackground', RGBA(95, 108, 78, 255),
+									'TextStyle', "InventoryBackpackTitle",
+									'Translate', true,
+									'Text', T(890000000013074, "Запчасти"),
+									'OnPress', function (self, gamepad)
+										if JazzInventorySetFilter then
+											JazzInventorySetFilter(GetDialog(self), "parts")
+										end
+									end,
+								}, {
+									PlaceObj('XTemplateCode', {
+										'run', function (self, parent, context)
+											parent.jazz_filter_id = "parts"
+											parent:SetToggled((g_JazzInventoryFilter or "all") == "parts")
+										end,
+									}),
+								}),
+							}),
+						}),
 						PlaceObj('XTemplateWindow', {
-							'comment', "center",
-							'__class', "XContentTemplate",
-							'Id', "idCenter",
-							'IdNode', false,
-							'Margins', box(0, 20, 0, 0),
-							'HAlign', "center",
-							'MinWidth', 810,
-							'MinHeight', 942,
-							'MaxWidth', 810,
-							'MaxHeight', 939,
-							'ScaleModifier', point(700, 700),
-							'OnContextUpdate', function (self, context, ...)
-								if self.RespawnOnContext then
-									if self.window_state == "open" then
-										self:RespawnContent()
-									end
-								else
-									local respawn_value = self:RespawnExpression(context)
-									if rawget(self, "respawn_value") ~= respawn_value then
-										self.respawn_value = respawn_value
+							'comment', "JAZZ storage panels container (VList on 16:10/16:9, HList side-by-side on 21:9+)",
+							'Id', "idJazzStoragePanels",
+							'LayoutMethod', "VList",
+							'LayoutVSpacing', 6,
+							'LayoutHSpacing', 10,
+						}, {
+						PlaceObj('XTemplateWindow', {
+							'comment', "center - loot/ammo",
+							'Id', "idJazzCenterWrap",
+							'FoldWhenHidden', true,
+							'__class', "XContextWindow",
+							'HAlign', "left",
+							'LayoutMethod', "VList",
+						}, {
+							PlaceObj('XTemplateWindow', {
+								'__class', "XText",
+								'Id', "idCenterHeading",
+								'Padding', box(0, 0, 0, 0),
+								'TextStyle', "InventoryContainerTitle",
+								'Translate', true,
+								'Text', T(236302281025, --[[ModItemXTemplate Inventory Text]] "Loot"),
+								'TextHAlign', "center",
+								'TextVAlign', "center",
+							}),
+							PlaceObj('XTemplateWindow', {
+								'comment', "center",
+								'__class', "XContentTemplate",
+								'Id', "idCenter",
+								'IdNode', false,
+								'Margins', box(0, 8, 0, 0),
+								'HAlign', "center",
+								'MinWidth', 810,
+								'MinHeight', 340,
+								'MaxWidth', 810,
+								'MaxHeight', 942,
+								'ScaleModifier', point(850, 850),
+								'OnContextUpdate', function (self, context, ...)
+									if self.RespawnOnContext then
 										if self.window_state == "open" then
 											self:RespawnContent()
 										end
+									else
+										local respawn_value = self:RespawnExpression(context)
+										if rawget(self, "respawn_value") ~= respawn_value then
+											self.respawn_value = respawn_value
+											if self.window_state == "open" then
+												self:RespawnContent()
+											end
+										end
 									end
-								end
-								local node = self:ResolveId("node")
-								local mode = GetDialog(self).Mode
-								if not IsInCombat() then
-									node.idCenterHeading:SetText(mode=="loot" and T{288565331426, "SECTOR <SectorId(sector)> STASH", sector = context.container.sector_id or gv_CurrentSectorId} or T(197418134567, "Squad Supplies"))
-								else
-									node.idCenterHeading:SetText(mode=="loot" and T(899428826682, "Loot") or T(197418134567, "Squad Supplies"))
-								end
-							end,
-							'RespawnOnContext', false,
-						}, {
-							PlaceObj('XTemplateMode', {
-								'mode', "loot",
+									local node = self:ResolveId("node")
+									local mode = GetDialog(self).Mode
+									if not IsInCombat() then
+										node.idCenterHeading:SetText(mode=="loot" and T{288565331426, "SECTOR <SectorId(sector)> STASH", sector = context.container.sector_id or gv_CurrentSectorId} or T(197418134567, "Squad Supplies"))
+									else
+										node.idCenterHeading:SetText(mode=="loot" and T(899428826682, "Loot") or T(197418134567, "Squad Supplies"))
+									end
+								end,
+								'RespawnOnContext', false,
 							}, {
-								PlaceObj('XTemplateWindow', {
-									'comment', "loot",
-									'__context', function (parent, context)
-										if not gv_SatelliteView then
-										--if not  InventoryIsCombatMode(context.unit) then
-											return context.container
-										end
-
-										local dlg = GetDialog(parent)
-										local tab = dlg.selected_tab
-										if not tab or tab=="all" then
-											return context.container
-										end
-										local sector_id = gv_SectorInventory.sector_id
-										gv_SectorInventory:Clear()
-										local preset = InventoryTabs[tab]
-										local context = GetSectorInventory(sector_id, 
-											function(item)return preset:FilterItem(item) end)
-										dlg.context.container = context
-										return context
-									end,
-									'__class', "XContextWindow",
-									'Id', "idLootContainer",
-									'ContextUpdateOnOpen', true,
+								PlaceObj('XTemplateMode', {
+									'mode', "loot",
 								}, {
 									PlaceObj('XTemplateWindow', {
-										'__class', "XFrame",
-										'IdNode', false,
-										'Image', "UI/Inventory/T_Backpack_Inventory_Container",
+										'comment', "loot",
+										'__context', function (parent, context)
+											if not gv_SatelliteView then
+											--if not  InventoryIsCombatMode(context.unit) then
+												return context.container
+											end
+
+											local dlg = GetDialog(parent)
+											local tab = dlg.selected_tab
+											if not tab or tab=="all" then
+												return context.container
+											end
+											local sector_id = gv_SectorInventory.sector_id
+											gv_SectorInventory:Clear()
+											local preset = InventoryTabs[tab]
+											local context = GetSectorInventory(sector_id,
+												function(item)return preset:FilterItem(item) end)
+											dlg.context.container = context
+											return context
+										end,
+										'__class', "XContextWindow",
+										'Id', "idLootContainer",
+										'ContextUpdateOnOpen', true,
 									}, {
 										PlaceObj('XTemplateWindow', {
-											'__condition', function (parent, context)
-												local unit = GetInventoryUnit()
-													if gv_SatelliteView then	
-														if unit.Squad and gv_Squads[unit.Squad] and context.sector_id ~= gv_Squads[unit.Squad].CurrentSector then
-															return true
-														end
-													end
-													return false
-											end,
-											'__class', "XText",
-											'Id', "idOtherSectorStash",
-											'Margins', box(24, 0, 24, 0),
-											'HAlign', "left",
-											'VAlign', "top",
-											'MinWidth', 430,
-											'MinHeight', 60,
-											'MaxWidth', 430,
-											'MaxHeight', 60,
-											'TextStyle', "InventoryWarning",
-											'Translate', true,
-											'Text', T(613199745056, --[[ModItemXTemplate Inventory Text]] "The selected squad is not in the sector"),
-											'TextHAlign', "center",
-											'TextVAlign', "center",
-										}),
-										PlaceObj('XTemplateTemplate', {
-											'comment', "inventory list",
-											'__template', "InventoryScrollArea",
-											'Id', "idScrollAreaCenter",
+											'__class', "XFrame",
 											'IdNode', false,
-											'Margins', box(0, 20, 0, 65),
-											'VScroll', "idScrollbarCenter",
+											'Image', "UI/Inventory/T_Backpack_Inventory_Container",
 										}, {
-											PlaceObj('XTemplateForEach', {
-												'array', function (parent, context) return InventoryGetLootContainers(context) end,
-												'__context', function (parent, context, item, i, n) return item end,
-												'run_after', function (child, context, item, i, n, last)
-													child.container = context
-
-													-- Make sure all containers we are operating on are open, syncing the items with the stash
-													if IsKindOf(context, "ItemContainer") then
-														local unit = GetInventoryUnit()
-														if not context:IsOpened() then
-															NetSyncEvent("OpenContainer", context, unit.session_id)
-														end
-
-														-- Log interaction for any containers opened because they were close to the one being interacted with.
-														if i ~= 1 and IsKindOf(context, "Interactable") then
-															context:LogInteraction(unit, { id = "ProxyLoot" })
-														end
-													end
-
-													local name = T(495002164195, "BAG")
-													local is_sector_stash = IsKindOf(context, "SectorStash")
-													if is_sector_stash then
-														name = Untranslated("")-- T{890000000000292, "SECTOR <sector> STASH", sector = Untranslated(context.sector_id or gv_CurrentSectorId or "")}
-														child.parent:SetMargins(box(0, 60, 0, 65))
-													elseif IsKindOf(context,"Unit") then
-														name = context:IsMerc() and T(185167895211, "<Nick> BODY") or T(698760915819, "DEAD BODY")
-													elseif context:HasMember("spawner") and IsKindOf(context.spawner, "ContainerMarker")	then
-														name = context.spawner.DisplayName or T(495002164195, "BAG")
-													elseif context:HasMember("DisplayName") then
-														name = context.DisplayName
-													end
-													child.idName:SetText(name)
-
-													if not IsMerc(context) then
-														context:ForEachItem(function(item)
-															if not g_GossipItemsSeenByPlayer[item.id] and not g_GossipItemsTakenByPlayer[item.id] and not g_GossipItemsMoveFromPlayerToContainer[item.id] then
-																g_GossipItemsSeenByPlayer[item.id] = true
-																NetGossip("Loot", "PlayerSeen", item.class, rawget(item, "Amount") or 1, GetCurrentPlaytime(), Game and Game.CampaignTime)
+											PlaceObj('XTemplateWindow', {
+												'__condition', function (parent, context)
+													local unit = GetInventoryUnit()
+														if gv_SatelliteView then
+															if unit.Squad and gv_Squads[unit.Squad] and context.sector_id ~= gv_Squads[unit.Squad].CurrentSector then
+																return true
 															end
-														end)
-													end
+														end
+														return false
 												end,
+												'__class', "XText",
+												'Id', "idOtherSectorStash",
+												'Margins', box(24, 0, 24, 0),
+												'HAlign', "left",
+												'VAlign', "top",
+												'MinWidth', 430,
+												'MinHeight', 60,
+												'MaxWidth', 430,
+												'MaxHeight', 60,
+												'TextStyle', "InventoryWarning",
+												'Translate', true,
+												'Text', T(613199745056, --[[ModItemXTemplate Inventory Text]] "The selected squad is not in the sector"),
+												'TextHAlign', "center",
+												'TextVAlign', "center",
+											}),
+											PlaceObj('XTemplateTemplate', {
+												'comment', "inventory list",
+												'__template', "InventoryScrollArea",
+												'Id', "idScrollAreaCenter",
+												'IdNode', false,
+												'Margins', box(0, 20, 0, 65),
+												'VScroll', "idScrollbarCenter",
+											}, {
+												PlaceObj('XTemplateForEach', {
+													'array', function (parent, context) return InventoryGetLootContainers(context) end,
+													'__context', function (parent, context, item, i, n) return item end,
+													'run_after', function (child, context, item, i, n, last)
+														child.container = context
+
+														-- Make sure all containers we are operating on are open, syncing the items with the stash
+														if IsKindOf(context, "ItemContainer") then
+															local unit = GetInventoryUnit()
+															if not context:IsOpened() then
+																NetSyncEvent("OpenContainer", context, unit.session_id)
+															end
+
+															-- Log interaction for any containers opened because they were close to the one being interacted with.
+															if i ~= 1 and IsKindOf(context, "Interactable") then
+																context:LogInteraction(unit, { id = "ProxyLoot" })
+															end
+														end
+
+														local name = T(495002164195, "BAG")
+														local is_sector_stash = IsKindOf(context, "SectorStash")
+														if is_sector_stash then
+															name = Untranslated("")-- T{890000000000292, "SECTOR <sector> STASH", sector = Untranslated(context.sector_id or gv_CurrentSectorId or "")}
+															child.parent:SetMargins(box(0, 60, 0, 65))
+														elseif IsKindOf(context,"Unit") then
+															name = context:IsMerc() and T(185167895211, "<Nick> BODY") or T(698760915819, "DEAD BODY")
+														elseif context:HasMember("spawner") and IsKindOf(context.spawner, "ContainerMarker")	then
+															name = context.spawner.DisplayName or T(495002164195, "BAG")
+														elseif context:HasMember("DisplayName") then
+															name = context.DisplayName
+														end
+														child.idName:SetText(name)
+
+														if not IsMerc(context) then
+															context:ForEachItem(function(item)
+																if not g_GossipItemsSeenByPlayer[item.id] and not g_GossipItemsTakenByPlayer[item.id] and not g_GossipItemsMoveFromPlayerToContainer[item.id] then
+																	g_GossipItemsSeenByPlayer[item.id] = true
+																	NetGossip("Loot", "PlayerSeen", item.class, rawget(item, "Amount") or 1, GetCurrentPlaytime(), Game and Game.CampaignTime)
+																end
+															end)
+														end
+													end,
+												}, {
+													PlaceObj('XTemplateWindow', {
+														'__class', "XContentTemplate",
+														'Margins', box(24, 0, 24, 0),
+														'LayoutMethod', "VList",
+														'RespawnOnContext', false,
+													}, {
+														PlaceObj('XTemplateWindow', nil, {
+															PlaceObj('XTemplateWindow', {
+																'__condition', function (parent, context) return context end,
+																'__class', "XText",
+																'Id', "idName",
+																'Padding', box(6, 2, 2, 2),
+																'FoldWhenHidden', true,
+																'TextStyle', "InventoryBackpackTitle",
+																'Translate', true,
+																'Text', T(227485168633, --[[ModItemXTemplate Inventory Text]] "BAG"),
+																'HideOnEmpty', true,
+																'TextVAlign', "center",
+															}),
+															}),
+														PlaceObj('XTemplateWindow', {
+															'__condition', function (parent, context) return context and IsKindOf(context, "Unit") end,
+															'__class', "BrowseInventorySlot",
+															'Id', "idInventorySlot",
+															'HAlign', "left",
+															'ScaleModifier', point(990, 990),
+															'UniformColumnWidth', true,
+															'UniformRowHeight', true,
+															'slot_name', "InventoryDead",
+														}, {
+															PlaceObj('XTemplateFunc', {
+																'name', "Open",
+																'func', function (self, ...)
+																	BrowseInventorySlot.Open(self,...)
+																	local dlg = GetDialog(self)
+																	dlg.slots[self] = true
+																end,
+															}),
+															PlaceObj('XTemplateFunc', {
+																'name', "OnDelete",
+																'func', function (self, ...)
+																	local dlg = GetDialog(self)
+																	dlg.slots[self] = nil
+																end,
+															}),
+															}),
+														PlaceObj('XTemplateWindow', {
+															'__condition', function (parent, context) return context and not IsKindOf(context, "Unit") end,
+															'__class', "BrowseInventorySlot",
+															'Id', "idInventorySlot",
+															'HAlign', "left",
+															'ScaleModifier', point(990, 990),
+															'UniformColumnWidth', true,
+															'UniformRowHeight', true,
+															'slot_name', "Inventory",
+														}, {
+															PlaceObj('XTemplateFunc', {
+																'name', "Open",
+																'func', function (self, ...)
+																	BrowseInventorySlot.Open(self,...)
+																	local dlg = GetDialog(self)
+																	dlg.slots[self] = true
+																end,
+															}),
+															PlaceObj('XTemplateFunc', {
+																'name', "OnDelete",
+																'func', function (self, ...)
+																	local dlg = GetDialog(self)
+																	dlg.slots[self] = nil
+																end,
+															}),
+															}),
+														}),
+													}),
+												}),
+											PlaceObj('XTemplateWindow', {
+												'__class', "XZuluScroll",
+												'Id', "idScrollbarCenter",
+												'Margins', box(0, 50, 10, 65),
+												'HAlign', "right",
+												'MouseCursor', "UI/Cursors/Hand.tga",
+												'Target', "idScrollAreaCenter",
+												'Max', 9999,
+												'AutoHide', true,
+											}),
+											PlaceObj('XTemplateWindow', {
+												'comment', "tabs",
+												'__condition', function (parent, context)
+													local unit = GetInventoryUnit()
+														if gv_SatelliteView then
+															if unit.Squad and gv_Squads[unit.Squad] and context.sector_id == gv_Squads[unit.Squad].CurrentSector then
+																return true
+															end
+														end
+														return false
+												end,
+												'Margins', box(24, 20, 0, 0),
 											}, {
 												PlaceObj('XTemplateWindow', {
+													'__context', function (parent, context) return "inventory tabs" end,
 													'__class', "XContentTemplate",
+													'Id', "idTabs",
+													'Dock', "top",
+													'LayoutMethod', "HList",
+													'LayoutHSpacing', 12,
+												}, {
+													PlaceObj('XTemplateForEach', {
+														'array', function (parent, context) return Presets.InventoryTab.Default end,
+														'__context', function (parent, context, item, i, n) return item end,
+														'run_after', function (child, context, item, i, n, last)
+															local tab = item--InventoryTabs[item]
+															child.idTabIcon:SetImage(tab.icon)
+															local dlg = GetDialog(child)
+															child:SetToggled(dlg.selected_tab==item.id)
+															child:SetId(item.id)
+														end,
+													}, {
+														PlaceObj('XTemplateWindow', {
+															'__class', "XToggleButton",
+															'MinWidth', 62,
+															'MinHeight', 32,
+															'MaxWidth', 62,
+															'MaxHeight', 32,
+															'LayoutMethod', "Box",
+															'BorderColor', RGBA(0, 0, 0, 0),
+															'Background', RGBA(255, 255, 255, 0),
+															'FocusedBorderColor', RGBA(0, 0, 0, 0),
+															'FocusedBackground', RGBA(255, 255, 255, 0),
+															'DisabledBorderColor', RGBA(0, 0, 0, 0),
+															'OnPress', function (self, gamepad)
+																if self.Toggled then return end
+																self:SetToggled(not self.Toggled)
+																XTextButton.OnPress(self)
+																local dlg = GetDialog(self)
+																dlg.selected_tab = self.context.id
+																local sector_id = gv_SectorInventory.sector_id
+																gv_SectorInventory:Clear()
+																dlg.context.container = GetSectorInventory(sector_id,
+																	function(item)return self.context:FilterItem(item) end)
+																dlg.idCenter:RespawnContent()
+																local selected = dlg.selected_items
+																dlg:DeselectMultiItems()
+
+																ObjModified("inventory tabs")
+															end,
+															'RolloverBackground', RGBA(0, 0, 0, 0),
+															'PressedBackground', RGBA(0, 0, 0, 0),
+															'Icon', "UI/Inventory/tabs_button",
+															'IconColumns', 2,
+															'DisabledIconColor', RGBA(255, 255, 255, 0),
+															'ToggledBackground', RGBA(215, 159, 80, 255),
+														}, {
+															PlaceObj('XTemplateFunc', {
+																'name', "OnChange(self, toggled)",
+																'func', function (self, toggled)
+																	self:SetIconColumn(toggled and 2 or 1)
+																	self.idTabIcon:SetColumn(toggled and 2 or 1)
+																end,
+															}),
+															PlaceObj('XTemplateWindow', {
+																'__class', "XImage",
+																'Id', "idTabIcon",
+																'HAlign', "center",
+																'VAlign', "center",
+																'HandleMouse', true,
+																'Image', "UI/Inventory/tabs_all.png",
+																'Columns', 2,
+															}),
+															}),
+														}),
+													}),
+												}),
+											PlaceObj('XTemplateWindow', {
+												'ZOrder', 2,
+												'Margins', box(0, 0, 0, 20),
+												'VAlign', "bottom",
+												'DrawOnTop', true,
+											}, {
+												PlaceObj('XTemplateFunc', {
+													'name', "Open",
+													'func', function (self, ...)
+														XWindow.Open(self)
+														local take =  self:ResolveId("idTakeAll")
+														local vtake = take and take:GetVisible()
+														local select =  self:ResolveId("idSelectAll")
+														local vselect = select and select:GetVisible()
+														local sort =  self:ResolveId("idSort")
+														local vsort = sort and sort:GetVisible()
+
+														if vtake and not vselect then
+															take:SetHAlign("center")
+														end
+														if vtake and vselect then
+															take:SetHAlign("right")
+															select:SetHAlign("left")
+														end
+														if not vtake and vselect then
+															select:SetHAlign("center")
+														end
+													end,
+												}),
+												PlaceObj('XTemplateTemplate', {
+													'comment', "ammo pack -  set invisble",
+													'__context', function (parent, context) return "GamepadUIStyleChanged" end,
+													'__condition', function (parent, context) local host = GetActionsHost(parent, true) local context = host:GetContext() return context.container end,
+													'__template', "InventoryActionBarButtonCenter",
+													'Id', "idAmmo",
+													'HAlign', "left",
+													'VAlign', "bottom",
+													'MinWidth', 240,
+													'MaxHeight', 240,
+													'Visible', false,
+													'OnPressEffect', "action",
+													'OnPressParam', "AmmoPack",
+												}, {
+													PlaceObj('XTemplateFunc', {
+														'name', "IsDropTarget(self, draw_win, pt)",
+														'func', function (self, draw_win, pt)
+															return true
+														end,
+													}),
+													PlaceObj('XTemplateFunc', {
+														'name', "OnDropEnter(self, draw_win, pt, drag_source)",
+														'func', function (self, draw_win, pt, drag_source)
+															self:SetRollover(true)
+														end,
+													}),
+													PlaceObj('XTemplateFunc', {
+														'name', "OnDropLeave(self, drag_win)",
+														'func', function (self, drag_win)
+															self:SetRollover(false)
+														end,
+													}),
+													PlaceObj('XTemplateFunc', {
+														'name', "OnDrop(self, drag_win, pt, drag_source_win)",
+														'func', function (self, drag_win, pt, drag_source_win)
+															local dlg = GetDialog(self)
+															--dlg:SetMode("ammo")
+															dlg:ChangeContainerMode("ammo")
+															return "not valid target"
+														end,
+													}),
+													}),
+												PlaceObj('XTemplateWindow', {
+													'__class', "XText",
+													'Id', "idWarningText",
+													'Margins', box(0, 0, 0, 40),
+													'HAlign', "center",
+													'VAlign', "bottom",
+													'Visible', false,
+													'FoldWhenHidden', true,
+													'TextStyle', "InventoryActionsTextRedBig",
+													'Translate', true,
+													'Text', T(295657023753, --[[ModItemXTemplate Inventory Text]] "Inventory is full"),
+													'HideOnEmpty', true,
+												}),
+												PlaceObj('XTemplateTemplate', {
+													'comment', "takeall",
+													'__context', function (parent, context) return "GamepadUIStyleChanged" end,
+													'__condition', function (parent, context) local host = GetActionsHost(parent, true) local context = host:GetContext() return context.container end,
+													'__template', "InventoryActionBarButtonCenter",
+													'Id', "idTakeAll",
+													'HAlign', "center",
+													'VAlign', "bottom",
+													'MinWidth', 240,
+													'MaxHeight', 240,
+													'OnContextUpdate', function (self, context, ...)
+														if self.action then
+															self:SetText(self.action.ActionName)
+														end
+														local host = GetActionsHost(self.parent, true)
+														local hidden = host:TakeAllState()=="hidden"
+														self:SetVisible(not hidden)
+													end,
+													'OnPressEffect', "action",
+													'OnPressParam', "TakeAll",
+												}, {
+													PlaceObj('XTemplateFunc', {
+														'name', "Open",
+														'func', function (self, ...)
+															XTextButton.Open(self)
+															if self.action then
+																self:SetText(self.action.ActionName)
+															end
+															local host = GetActionsHost(self.parent, true)
+															local hidden = host:TakeAllState()=="hidden"
+															self:SetVisible(not hidden)
+														end,
+													}),
+													PlaceObj('XTemplateFunc', {
+														'name', "Press(self, alt, force, gamepad)",
+														'func', function (self, alt, force, gamepad)
+															local dlg = GetDialog(self)
+															dlg:TakeAllStateWarning(self)
+															XTextButton.Press(self, alt, force, gamepad )
+														end,
+													}),
+													}),
+												PlaceObj('XTemplateTemplate', {
+													'comment', "sort",
+													'__context', function (parent, context) return "GamepadUIStyleChanged" end,
+													'__condition', function (parent, context) local host = GetActionsHost(parent, true) local context = host:GetContext() return context.container and gv_SatelliteView end,
+													'__template', "InventoryActionBarButtonCenter",
+													'Id', "idSort",
+													'HAlign', "center",
+													'VAlign', "bottom",
+													'MinWidth', 240,
+													'MaxHeight', 240,
+													'OnContextUpdate', function (self, context, ...)
+														if self.action then
+															self:SetText(self.action.ActionName)
+														end
+														local host = GetActionsHost(self.parent, true)
+														local hidden = host:TakeAllState()=="hidden"
+														self:SetVisible(not hidden)
+													end,
+													'OnPressEffect', "action",
+													'OnPressParam', "Sort",
+												}, {
+													PlaceObj('XTemplateFunc', {
+														'name', "Open",
+														'func', function (self, ...)
+															XTextButton.Open(self)
+															if self.action then
+																self:SetText(self.action.ActionName)
+															end
+															local host = GetActionsHost(self.parent, true)
+															local hidden = host:TakeAllState()=="hidden"
+															self:SetVisible(not hidden)
+														end,
+													}),
+													PlaceObj('XTemplateFunc', {
+														'name', "Press(self, alt, force, gamepad)",
+														'func', function (self, alt, force, gamepad)
+															local dlg = GetDialog(self)
+															dlg:TakeAllStateWarning(self)
+															XTextButton.Press(self, alt, force, gamepad )
+														end,
+													}),
+													}),
+												PlaceObj('XTemplateTemplate', {
+													'comment', "select all",
+													'__context', function (parent, context) return "GamepadUIStyleChanged" end,
+													'__condition', function (parent, context) local host = GetActionsHost(parent, true) local context = host:GetContext() return context.container and gv_SatelliteView end,
+													'__template', "InventoryActionBarButtonCenter",
+													'Id', "idSelectAll",
+													'HAlign', "left",
+													'VAlign', "bottom",
+													'MinWidth', 240,
+													'MaxHeight', 240,
+													'OnContextUpdate', function (self, context, ...)
+														if self.action then
+															self:SetText(self.action.ActionName)
+														end
+													end,
+													'OnPressEffect', "action",
+													'OnPressParam', "SelectAll",
+												}, {
+													PlaceObj('XTemplateFunc', {
+														'name', "Open",
+														'func', function (self, ...)
+															XTextButton.Open(self)
+															if self.action then
+																self:SetText(self.action.ActionName)
+															end
+															local host = GetActionsHost(self.parent, true)
+															local hidden = self.action:ActionState(host)=="hidden"
+															self:SetVisible(not hidden)
+														end,
+													}),
+													}),
+												}),
+											}),
+										PlaceObj('XTemplateAction', {
+											'ActionId', "TakeAll",
+											'ActionName', T(756073794149, --[[ModItemXTemplate Inventory ActionName]] "TAKE ALL"),
+											'ActionShortcut', "T",
+											'ActionGamepad', "LeftTrigger-ButtonY",
+											'ActionState', function (self, host)
+												return host:TakeAllState()
+											end,
+											'OnAction', function (self, host, source, ...)
+												return host:TakeAllAction()
+											end,
+										}),
+										PlaceObj('XTemplateAction', {
+											'ActionId', "SelectAll",
+											'ActionName', T(502338221981, --[[ModItemXTemplate Inventory ActionName]] "SELECT ALL"),
+											'ActionShortcut', "A",
+											'ActionGamepad', "LeftTrigger-ButtonX",
+											'ActionState', function (self, host)
+												return gv_SatelliteView and host.context.container and host.context.container:GetItem() and "enabled" or "hidden"
+											end,
+											'OnAction', function (self, host, source, ...)
+												local ctn = host.context.container
+												InventoryClosePopup()
+												local itm, iwnd = next(host.selected_items)
+												host:DeselectMultiItems()
+												local cont_slot = false
+												ctn:ForEachItem(function(item,sn, l,t, cont_slot)
+													if not cont_slot then
+														for slot, val in pairs(host.slots) do
+															local wnd, itm  = slot:FindItemWnd(item)
+															if wnd then
+																host.selected_items[item] = wnd
+																wnd:SetRollover(true)
+																wnd:OnSetSelected(true)
+																wnd:OnSetRollover(true)
+																cont_slot = slot
+															end
+														end
+													else
+														local wnd, itm  = cont_slot:FindItemWnd(item)
+														host.selected_items[item] = wnd
+														wnd:SetRollover(true)
+														wnd:OnSetSelected(true)
+														wnd:OnSetRollover(true)
+													end
+
+												end, cont_slot)
+											end,
+										}),
+										PlaceObj('XTemplateAction', {
+											'ActionId', "Sort",
+											'ActionName', T(649843836390, --[[ModItemXTemplate Inventory ActionName]] "Сортировка"),
+											'ActionShortcut', "S",
+											'ActionGamepad', "LeftTrigger-ButtonX",
+											'ActionState', function (self, host)
+												return gv_SatelliteView and host.context.container and host.context.container:GetItem() and "enabled" or "hidden"
+											end,
+											'OnAction', function (self, host, source, ...)
+												local ctn = host.context.container
+												local items = {}
+												local itemsC = {}
+																	ctn:ForEachItem(function(item, slot_name, left, top, items)
+																		if (item.Condition) then
+																			itemsC[#itemsC + 1] = item
+																			ctn:RemoveItem(slot_name, item)
+																		else
+																		 items[#items + 1] = item
+																		ctn:RemoveItem(slot_name, item)
+																		end
+																	end, items)
+												--SortItemsArray(itemsC)
+												--table.sortby_field(itemsC, "Condition")
+												SortItemsArray(items)
+												table.append(itemsC,items)
+												SortItemsArray(itemsC)
+												--AddItemsToInventory(ctn, items)
+												AddItemsToInventory(ctn, itemsC)
+
+												InventoryUIRespawn()
+											end,
+										}),
+										}),
+									}),
+								PlaceObj('XTemplateMode', {
+									'mode', "ammo",
+								}, {
+									PlaceObj('XTemplateWindow', {
+										'comment', "ammo",
+										'__class', "XContextWindow",
+									}, {
+										PlaceObj('XTemplateWindow', {
+											'__class', "XFrame",
+											'IdNode', false,
+											'Image', "UI/Inventory/T_Backpack_Inventory_Container",
+										}, {
+											PlaceObj('XTemplateTemplate', {
+												'__template', "InventoryScrollArea",
+												'Id', "idScrollAreaCenter",
+												'Margins', box(0, 20, 0, 65),
+												'VScroll', "idScrollbarCenter",
+											}, {
+												PlaceObj('XTemplateWindow', {
+													'__context', function (parent, context) return context and context.unit and context.unit.Squad and GetSquadBagInventory(context.unit.Squad, "small") end,
+													'__class', "XContentTemplate",
+													'Id', "idSquadBag",
 													'Margins', box(24, 0, 24, 0),
+													'OnLayoutComplete', function (self)
+														if InventoryIsCombatMode() then
+															self:SetTransparency(150)
+															return "hidden"
+															end
+													end,
 													'LayoutMethod', "VList",
 													'RespawnOnContext', false,
 												}, {
-													PlaceObj('XTemplateWindow', nil, {
+													PlaceObj('XTemplateWindow', {
+														'comment', "just to save space",
+														'Visible', false,
+													}, {
 														PlaceObj('XTemplateWindow', {
 															'__condition', function (parent, context) return context end,
 															'__class', "XText",
 															'Id', "idName",
 															'Padding', box(6, 2, 2, 2),
-															'FoldWhenHidden', true,
 															'TextStyle', "InventoryBackpackTitle",
 															'Translate', true,
-															'Text', T(227485168633, --[[ModItemXTemplate Inventory Text]] "BAG"),
-															'HideOnEmpty', true,
+															'Text', T(884569480073, --[[ModItemXTemplate Inventory Text]] "BAG"),
 															'TextVAlign', "center",
 														}),
 														}),
 													PlaceObj('XTemplateWindow', {
-														'__condition', function (parent, context) return context and IsKindOf(context, "Unit") end,
-														'__class', "BrowseInventorySlot",
-														'Id', "idInventorySlot",
-														'HAlign', "left",
-														'ScaleModifier', point(990, 990),
-														'UniformColumnWidth', true,
-														'UniformRowHeight', true,
-														'slot_name', "InventoryDead",
-													}, {
-														PlaceObj('XTemplateFunc', {
-															'name', "Open",
-															'func', function (self, ...)
-																BrowseInventorySlot.Open(self,...)
-																local dlg = GetDialog(self)
-																dlg.slots[self] = true
-															end,
-														}),
-														PlaceObj('XTemplateFunc', {
-															'name', "OnDelete",
-															'func', function (self, ...)
-																local dlg = GetDialog(self)
-																dlg.slots[self] = nil
-															end,
-														}),
-														}),
-													PlaceObj('XTemplateWindow', {
-														'__condition', function (parent, context) return context and not IsKindOf(context, "Unit") end,
+														'__condition', function (parent, context) return context end,
 														'__class', "BrowseInventorySlot",
 														'Id', "idInventorySlot",
 														'HAlign', "left",
@@ -108412,147 +108955,33 @@ PlaceObj("ModItemWeaponComponent",{id="JAZZ_R870_TacticalKit",Slot="Conversion",
 														}),
 													}),
 												}),
-											}),
-										PlaceObj('XTemplateWindow', {
-											'__class', "XZuluScroll",
-											'Id', "idScrollbarCenter",
-											'Margins', box(0, 50, 10, 65),
-											'HAlign', "right",
-											'MouseCursor', "UI/Cursors/Hand.tga",
-											'Target', "idScrollAreaCenter",
-											'Max', 9999,
-											'AutoHide', true,
-										}),
-										PlaceObj('XTemplateWindow', {
-											'comment', "tabs",
-											'__condition', function (parent, context)
-												local unit = GetInventoryUnit()
-													if gv_SatelliteView then	
-														if unit.Squad and gv_Squads[unit.Squad] and context.sector_id == gv_Squads[unit.Squad].CurrentSector then
-															return true
-														end
-													end
-													return false
-											end,
-											'Margins', box(24, 20, 0, 0),
-										}, {
 											PlaceObj('XTemplateWindow', {
-												'__context', function (parent, context) return "inventory tabs" end,
-												'__class', "XContentTemplate",
-												'Id', "idTabs",
-												'Dock', "top",
-												'LayoutMethod', "HList",
-												'LayoutHSpacing', 12,
-											}, {
-												PlaceObj('XTemplateForEach', {
-													'array', function (parent, context) return Presets.InventoryTab.Default end,
-													'__context', function (parent, context, item, i, n) return item end,
-													'run_after', function (child, context, item, i, n, last)
-														local tab = item--InventoryTabs[item]
-														child.idTabIcon:SetImage(tab.icon)
-														local dlg = GetDialog(child)
-														child:SetToggled(dlg.selected_tab==item.id)
-														child:SetId(item.id)
-													end,
-												}, {
-													PlaceObj('XTemplateWindow', {
-														'__class', "XToggleButton",
-														'MinWidth', 62,
-														'MinHeight', 32,
-														'MaxWidth', 62,
-														'MaxHeight', 32,
-														'LayoutMethod', "Box",
-														'BorderColor', RGBA(0, 0, 0, 0),
-														'Background', RGBA(255, 255, 255, 0),
-														'FocusedBorderColor', RGBA(0, 0, 0, 0),
-														'FocusedBackground', RGBA(255, 255, 255, 0),
-														'DisabledBorderColor', RGBA(0, 0, 0, 0),
-														'OnPress', function (self, gamepad)
-															if self.Toggled then return end
-															self:SetToggled(not self.Toggled)
-															XTextButton.OnPress(self)
-															local dlg = GetDialog(self)
-															dlg.selected_tab = self.context.id
-															local sector_id = gv_SectorInventory.sector_id
-															gv_SectorInventory:Clear()
-															dlg.context.container = GetSectorInventory(sector_id, 
-																function(item)return self.context:FilterItem(item) end)
-															dlg.idCenter:RespawnContent()
-															local selected = dlg.selected_items
-															dlg:DeselectMultiItems()
-
-															ObjModified("inventory tabs")
-														end,
-														'RolloverBackground', RGBA(0, 0, 0, 0),
-														'PressedBackground', RGBA(0, 0, 0, 0),
-														'Icon', "UI/Inventory/tabs_button",
-														'IconColumns', 2,
-														'DisabledIconColor', RGBA(255, 255, 255, 0),
-														'ToggledBackground', RGBA(215, 159, 80, 255),
-													}, {
-														PlaceObj('XTemplateFunc', {
-															'name', "OnChange(self, toggled)",
-															'func', function (self, toggled)
-																self:SetIconColumn(toggled and 2 or 1)
-																self.idTabIcon:SetColumn(toggled and 2 or 1)
-															end,
-														}),
-														PlaceObj('XTemplateWindow', {
-															'__class', "XImage",
-															'Id', "idTabIcon",
-															'HAlign', "center",
-															'VAlign', "center",
-															'HandleMouse', true,
-															'Image', "UI/Inventory/tabs_all.png",
-															'Columns', 2,
-														}),
-														}),
-													}),
-												}),
+												'__class', "XZuluScroll",
+												'Id', "idScrollbarCenter",
+												'Margins', box(0, 30, 10, 65),
+												'HAlign', "right",
+												'MouseCursor', "UI/Cursors/Hand.tga",
+												'Target', "idScrollAreaCenter",
+												'Max', 9999,
+												'AutoHide', true,
 											}),
-										PlaceObj('XTemplateWindow', {
-											'ZOrder', 2,
-											'Margins', box(0, 0, 0, 20),
-											'VAlign', "bottom",
-											'DrawOnTop', true,
-										}, {
-											PlaceObj('XTemplateFunc', {
-												'name', "Open",
-												'func', function (self, ...)
-													XWindow.Open(self)
-													local take =  self:ResolveId("idTakeAll")
-													local vtake = take and take:GetVisible()											
-													local select =  self:ResolveId("idSelectAll")
-													local vselect = select and select:GetVisible()
-													local sort =  self:ResolveId("idSort")
-													local vsort = sort and sort:GetVisible()			
-
-													if vtake and not vselect then
-														take:SetHAlign("center")
-													end
-													if vtake and vselect then
-														take:SetHAlign("right")
-														select:SetHAlign("left")
-													end
-													if not vtake and vselect then
-														select:SetHAlign("center")
-													end
-												end,
-											}),
-											PlaceObj('XTemplateTemplate', {
-												'comment', "ammo pack -  set invisble",
-												'__context', function (parent, context) return "GamepadUIStyleChanged" end,
-												'__condition', function (parent, context) local host = GetActionsHost(parent, true) local context = host:GetContext() return context.container end,
-												'__template', "InventoryActionBarButtonCenter",
-												'Id', "idAmmo",
-												'HAlign', "left",
+											PlaceObj('XTemplateWindow', {
+												'ZOrder', 2,
+												'Margins', box(0, 0, 0, 20),
 												'VAlign', "bottom",
-												'MinWidth', 240,
-												'MaxHeight', 240,
-												'Visible', false,
-												'OnPressEffect', "action",
-												'OnPressParam', "AmmoPack",
+												'DrawOnTop', true,
 											}, {
+												PlaceObj('XTemplateTemplate', {
+													'comment', "loot",
+													'__condition', function (parent, context) local host = GetActionsHost(parent, true) local context = host:GetContext() return context.container end,
+													'__template', "InventoryActionBarButtonCenter",
+													'HAlign', "left",
+													'VAlign', "bottom",
+													'MinWidth', 240,
+													'MaxHeight', 240,
+													'OnPressEffect', "action",
+													'OnPressParam', "Loot",
+												}),
 												PlaceObj('XTemplateFunc', {
 													'name', "IsDropTarget(self, draw_win, pt)",
 													'func', function (self, draw_win, pt)
@@ -108576,427 +109005,303 @@ PlaceObj("ModItemWeaponComponent",{id="JAZZ_R870_TacticalKit",Slot="Conversion",
 													'func', function (self, drag_win, pt, drag_source_win)
 														local dlg = GetDialog(self)
 														--dlg:SetMode("ammo")
-														dlg:ChangeContainerMode("ammo")
+														dlg:ChangeContainerMode("loot")
 														return "not valid target"
 													end,
 												}),
+												PlaceObj('XTemplateWindow', {
+													'__class', "XText",
+													'Id', "idWarningText",
+													'Margins', box(0, 0, 0, 40),
+													'HAlign', "center",
+													'VAlign', "bottom",
+													'Visible', false,
+													'FoldWhenHidden', true,
+													'TextStyle', "InventoryActionsTextRedBig",
+													'Translate', true,
+													'Text', T(535760316543, --[[ModItemXTemplate Inventory Text]] "Inventory is full"),
+													'HideOnEmpty', true,
 												}),
-											PlaceObj('XTemplateWindow', {
-												'__class', "XText",
-												'Id', "idWarningText",
-												'Margins', box(0, 0, 0, 40),
-												'HAlign', "center",
-												'VAlign', "bottom",
-												'Visible', false,
-												'FoldWhenHidden', true,
-												'TextStyle', "InventoryActionsTextRedBig",
-												'Translate', true,
-												'Text', T(295657023753, --[[ModItemXTemplate Inventory Text]] "Inventory is full"),
-												'HideOnEmpty', true,
-											}),
-											PlaceObj('XTemplateTemplate', {
-												'comment', "takeall",
-												'__context', function (parent, context) return "GamepadUIStyleChanged" end,
-												'__condition', function (parent, context) local host = GetActionsHost(parent, true) local context = host:GetContext() return context.container end,
-												'__template', "InventoryActionBarButtonCenter",
-												'Id', "idTakeAll",
-												'HAlign', "center",
-												'VAlign', "bottom",
-												'MinWidth', 240,
-												'MaxHeight', 240,
-												'OnContextUpdate', function (self, context, ...)
-													if self.action then
-														self:SetText(self.action.ActionName)
-													end
-													local host = GetActionsHost(self.parent, true)
-													local hidden = host:TakeAllState()=="hidden"
-													self:SetVisible(not hidden)
-												end,
-												'OnPressEffect', "action",
-												'OnPressParam', "TakeAll",
-											}, {
-												PlaceObj('XTemplateFunc', {
-													'name', "Open",
-													'func', function (self, ...)
-														XTextButton.Open(self)
-														if self.action then
-															self:SetText(self.action.ActionName)
-														end
-														local host = GetActionsHost(self.parent, true) 
-														local hidden = host:TakeAllState()=="hidden"
-														self:SetVisible(not hidden)
-													end,
-												}),
-												PlaceObj('XTemplateFunc', {
-													'name', "Press(self, alt, force, gamepad)",
-													'func', function (self, alt, force, gamepad)
-														local dlg = GetDialog(self)
-														dlg:TakeAllStateWarning(self)
-														XTextButton.Press(self, alt, force, gamepad )
-													end,
-												}),
-												}),
-											PlaceObj('XTemplateTemplate', {
-												'comment', "sort",
-												'__context', function (parent, context) return "GamepadUIStyleChanged" end,
-												'__condition', function (parent, context) local host = GetActionsHost(parent, true) local context = host:GetContext() return context.container and gv_SatelliteView end,
-												'__template', "InventoryActionBarButtonCenter",
-												'Id', "idSort",
-												'HAlign', "center",
-												'VAlign', "bottom",
-												'MinWidth', 240,
-												'MaxHeight', 240,
-												'OnContextUpdate', function (self, context, ...)
-													if self.action then
-														self:SetText(self.action.ActionName)
-													end
-													local host = GetActionsHost(self.parent, true)
-													local hidden = host:TakeAllState()=="hidden"
-													self:SetVisible(not hidden)
-												end,
-												'OnPressEffect', "action",
-												'OnPressParam', "Sort",
-											}, {
-												PlaceObj('XTemplateFunc', {
-													'name', "Open",
-													'func', function (self, ...)
-														XTextButton.Open(self)
-														if self.action then
-															self:SetText(self.action.ActionName)
-														end
-														local host = GetActionsHost(self.parent, true) 
-														local hidden = host:TakeAllState()=="hidden"
-														self:SetVisible(not hidden)
-													end,
-												}),
-												PlaceObj('XTemplateFunc', {
-													'name', "Press(self, alt, force, gamepad)",
-													'func', function (self, alt, force, gamepad)
-														local dlg = GetDialog(self)
-														dlg:TakeAllStateWarning(self)
-														XTextButton.Press(self, alt, force, gamepad )
-													end,
-												}),
-												}),
-											PlaceObj('XTemplateTemplate', {
-												'comment', "select all",
-												'__context', function (parent, context) return "GamepadUIStyleChanged" end,
-												'__condition', function (parent, context) local host = GetActionsHost(parent, true) local context = host:GetContext() return context.container and gv_SatelliteView end,
-												'__template', "InventoryActionBarButtonCenter",
-												'Id', "idSelectAll",
-												'HAlign', "left",
-												'VAlign', "bottom",
-												'MinWidth', 240,
-												'MaxHeight', 240,
-												'OnContextUpdate', function (self, context, ...)
-													if self.action then
-														self:SetText(self.action.ActionName)
-													end
-												end,
-												'OnPressEffect', "action",
-												'OnPressParam', "SelectAll",
-											}, {
-												PlaceObj('XTemplateFunc', {
-													'name', "Open",
-													'func', function (self, ...)
-														XTextButton.Open(self)
-														if self.action then
-															self:SetText(self.action.ActionName)
-														end
-														local host = GetActionsHost(self.parent, true) 
-														local hidden = self.action:ActionState(host)=="hidden"
-														self:SetVisible(not hidden)
-													end,
-												}),
+												PlaceObj('XTemplateTemplate', {
+													'comment', "take loot",
+													'__condition', function (parent, context) local host = GetActionsHost(parent, true) local context = host:GetContext() return context.container and InventoryIsValidTargetForUnit(context.container) end,
+													'__template', "InventoryActionBarButtonCenter",
+													'HAlign', "right",
+													'VAlign', "bottom",
+													'MinWidth', 240,
+													'MaxHeight', 240,
+													'OnPressEffect', "action",
+													'OnPressParam', "TakeLoot",
+												}, {
+													PlaceObj('XTemplateFunc', {
+														'name', "Press(self, alt, force, gamepad)",
+														'func', function (self, alt, force, gamepad)
+															local dlg = GetDialog(self)
+															dlg:TakeAllStateWarning(self)
+															XTextButton.Press(self, alt, force, gamepad )
+														end,
+													}),
+													}),
 												}),
 											}),
-										}),
-									PlaceObj('XTemplateAction', {
-										'ActionId', "TakeAll",
-										'ActionName', T(756073794149, --[[ModItemXTemplate Inventory ActionName]] "TAKE ALL"),
-										'ActionShortcut', "T",
-										'ActionGamepad', "LeftTrigger-ButtonY",
-										'ActionState', function (self, host)
-											return host:TakeAllState()
-										end,
-										'OnAction', function (self, host, source, ...)
-											return host:TakeAllAction()
-										end,
-									}),
-									PlaceObj('XTemplateAction', {
-										'ActionId', "SelectAll",
-										'ActionName', T(502338221981, --[[ModItemXTemplate Inventory ActionName]] "SELECT ALL"),
-										'ActionShortcut', "A",
-										'ActionGamepad', "LeftTrigger-ButtonX",
-										'ActionState', function (self, host)
-											return gv_SatelliteView and host.context.container and host.context.container:GetItem() and "enabled" or "hidden"
-										end,
-										'OnAction', function (self, host, source, ...)
-											local ctn = host.context.container
-											InventoryClosePopup()
-											local itm, iwnd = next(host.selected_items)
-											host:DeselectMultiItems()
-											local cont_slot = false
-											ctn:ForEachItem(function(item,sn, l,t, cont_slot)
-												if not cont_slot then
-													for slot, val in pairs(host.slots) do
-														local wnd, itm  = slot:FindItemWnd(item) 			
-														if wnd then
-															host.selected_items[item] = wnd														
-															wnd:SetRollover(true)
-															wnd:OnSetSelected(true)			
-															wnd:OnSetRollover(true)
-															cont_slot = slot
-														end
-													end
-												else
-													local wnd, itm  = cont_slot:FindItemWnd(item) 
-													host.selected_items[item] = wnd			
-													wnd:SetRollover(true)
-													wnd:OnSetSelected(true)
-													wnd:OnSetRollover(true)
+										PlaceObj('XTemplateAction', {
+											'ActionId', "Loot",
+											'ActionName', T(672375550834, --[[ModItemXTemplate Inventory ActionName]] "Show Loot"),
+											'ActionToolbar', "ActionBarCenter",
+											'ActionShortcut', "L",
+											'ActionState', function (self, host)
+												local context = host:GetContext()
+												if not context.container then
+													return "hidden"
 												end
 
-											end, cont_slot)
-										end,
-									}),
-									PlaceObj('XTemplateAction', {
-										'ActionId', "Sort",
-										'ActionName', T(649843836390, --[[ModItemXTemplate Inventory ActionName]] "Сортировка"),
-										'ActionShortcut', "S",
-										'ActionGamepad', "LeftTrigger-ButtonX",
-										'ActionState', function (self, host)
-											return gv_SatelliteView and host.context.container and host.context.container:GetItem() and "enabled" or "hidden"
-										end,
-										'OnAction', function (self, host, source, ...)
-											local ctn = host.context.container
-											local items = {}
-											local itemsC = {}
-																ctn:ForEachItem(function(item, slot_name, left, top, items)
-																	if (item.Condition) then
-																		itemsC[#itemsC + 1] = item 
-																		ctn:RemoveItem(slot_name, item)
-																	else
-																	 items[#items + 1] = item 
-																	ctn:RemoveItem(slot_name, item)
-																	end
-																end, items)
-											--SortItemsArray(itemsC)
-											--table.sortby_field(itemsC, "Condition")					
-											SortItemsArray(items)
-											table.append(itemsC,items)
-											SortItemsArray(itemsC)
-											--AddItemsToInventory(ctn, items)
-											AddItemsToInventory(ctn, itemsC)
-
-											InventoryUIRespawn()
-										end,
-									}),
+												return  "enabled"
+											end,
+											'OnAction', function (self, host, source, ...)
+												-- temporaly remove attached obj when change ammo and loot
+												--host:OnEscape()
+												--host:local dlg = GetDialog(self)
+												--dlg:SetMode("ammo")
+												host:ChangeContainerMode("loot")
+											end,
+										}),
+										PlaceObj('XTemplateAction', {
+											'ActionId', "TakeLoot",
+											'ActionName', T(166438187352, --[[ModItemXTemplate Inventory ActionName]] "Take Loot"),
+											'ActionToolbar', "ActionBarCenter",
+											'ActionShortcut', "T",
+											'ActionGamepad', "LeftTrigger-ButtonY",
+											'ActionState', function (self, host)
+												return host:TakeAllState()
+											end,
+											'OnAction', function (self, host, source, ...)
+												host:SetMode("loot")
+												return host:TakeAllAction()
+											end,
+										}),
+										}),
 									}),
 								}),
-							PlaceObj('XTemplateMode', {
-								'mode', "ammo",
+							}),
+						PlaceObj('XTemplateWindow', {
+							'comment', "right - backpacks",
+							'Id', "idJazzRightWrap",
+							'FoldWhenHidden', true,
+							'Margins', box(0, 6, 0, 0),
+							'HAlign', "left",
+							'VAlign', "top",
+							'MinWidth', 620,
+							'MaxWidth', 760,
+							'MaxHeight', 860,
+							'LayoutMethod', "VList",
+						}, {
+							PlaceObj('XTemplateWindow', {
+								'comment', "right",
+								'__class', "XContentTemplate",
+								'Id', "idRight",
+								'IdNode', false,
+								'MinWidth', 706,
+								'MinHeight', 260,
+								'MaxWidth', 706,
+								'MaxHeight', 752,
+								'Clip', "parent & self",
+								'RespawnOnContext', false,
 							}, {
 								PlaceObj('XTemplateWindow', {
-									'comment', "ammo",
-									'__class', "XContextWindow",
+									'__condition', function (parent, context) return false end,
+									'__class', "XText",
+									'Margins', box(40, 10, 0, 0),
+									'Padding', box(0, 0, 0, 0),
+									'HAlign', "left",
+									'ScaleModifier', point(500, 500),
+									'TextStyle', "InventoryContainerTitle",
+									'Translate', true,
+									'Text', T(481179361219, --[[ModItemXTemplate Inventory Text]] "Squad Backpacks"),
+								}),
+								PlaceObj('XTemplateWindow', {
+									'__class', "XImage",
+									'IdNode', false,
+									'Image', "UI/Inventory/T_Backpack_Inventory_Container",
+									'ImageFit', "stretch",
+								}),
+								PlaceObj('XTemplateTemplate', {
+									'comment', "inventory list",
+									'__template', "InventoryScrollArea",
+									'Id', "idScrollArea",
+									'IdNode', false,
+									'Margins', box(0, 20, 0, 30),
+									'MaxHeight', 860,
+									'LayoutMethod', "HWrap",
+									'VScroll', "idScrollbar",
 								}, {
-									PlaceObj('XTemplateWindow', {
-										'__class', "XFrame",
-										'IdNode', false,
-										'Image', "UI/Inventory/T_Backpack_Inventory_Container",
+									PlaceObj('XTemplateForEach', {
+										'array', function (parent, context) return context and context.unit and context.unit.Squad and gv_Squads[context.unit.Squad].units end,
+										'condition', function (parent, context, item, i) return context end,
+										'__context', function (parent, context, item, i, n)
+											if not item then return false end local unit if gv_SatelliteView then 	unit = gv_UnitData[item] else 	unit = g_Units[item] or gv_UnitData[item] end	 return unit
+										end,
+										'run_after', function (child, context, item, i, n, last)
+											child.unit = context
+											if InventoryUIGrayOut(context)  then
+												child:SetTransparency(150)
+											end
+										end,
 									}, {
-										PlaceObj('XTemplateTemplate', {
-											'__template', "InventoryScrollArea",
-											'Id', "idScrollAreaCenter",
-											'Margins', box(0, 20, 0, 65),
-											'VScroll', "idScrollbarCenter",
+										PlaceObj('XTemplateWindow', {
+											'__class', "XContentTemplate",
+											'ScaleModifier', point(820, 820),
+											'LayoutMethod', "VList",
+											'RespawnOnContext', false,
 										}, {
-											PlaceObj('XTemplateWindow', {
-												'__context', function (parent, context) return context and context.unit and context.unit.Squad and GetSquadBagInventory(context.unit.Squad, "small") end,
-												'__class', "XContentTemplate",
-												'Id', "idSquadBag",
-												'Margins', box(24, 0, 24, 0),
-												'OnLayoutComplete', function (self)
-													if InventoryIsCombatMode() then
-														self:SetTransparency(150)
-														return "hidden"
-														end
+											PlaceObj('XTemplateCode', {
+												'run', function (self, parent, context)
+													if InventoryIsNotControlled(context) then
+														parent.RespawnOnContext = true
+													end
 												end,
-												'LayoutMethod', "VList",
-												'RespawnOnContext', false,
+											}),
+											PlaceObj('XTemplateWindow', {
+												'Margins', box(26, 0, 0, 0),
 											}, {
 												PlaceObj('XTemplateWindow', {
-													'comment', "just to save space",
-													'Visible', false,
-												}, {
-													PlaceObj('XTemplateWindow', {
-														'__condition', function (parent, context) return context end,
-														'__class', "XText",
-														'Id', "idName",
-														'Padding', box(6, 2, 2, 2),
-														'TextStyle', "InventoryBackpackTitle",
-														'Translate', true,
-														'Text', T(884569480073, --[[ModItemXTemplate Inventory Text]] "BAG"),
-														'TextVAlign', "center",
-													}),
-													}),
-												PlaceObj('XTemplateWindow', {
 													'__condition', function (parent, context) return context end,
-													'__class', "BrowseInventorySlot",
-													'Id', "idInventorySlot",
-													'HAlign', "left",
-													'ScaleModifier', point(990, 990),
-													'UniformColumnWidth', true,
-													'UniformRowHeight', true,
-													'slot_name', "Inventory",
+													'__class', "XText",
+													'Id', "idName",
+													'ScaleModifier', point(800, 800),
+													'HandleMouse', false,
+													'TextStyle', "InventoryBackpackTitle",
+													'Translate', true,
+													'Text', T(971957775453, --[[ModItemXTemplate Inventory Text]] "<Nick> BACKPACK"),
+													'TextVAlign', "center",
 												}, {
 													PlaceObj('XTemplateFunc', {
-														'name', "Open",
-														'func', function (self, ...)
-															BrowseInventorySlot.Open(self,...)
+														'name', "SetHightlighted(self, show)",
+														'func', function (self, show)
 															local dlg = GetDialog(self)
-															dlg.slots[self] = true
-														end,
-													}),
-													PlaceObj('XTemplateFunc', {
-														'name', "OnDelete",
-														'func', function (self, ...)
-															local dlg = GetDialog(self)
-															dlg.slots[self] = nil
+															local show =  show or dlg.selected_unit.session_id==self:GetContext().session_id
+															self:SetTextStyle(not show and "InventoryBackpackTitle" or "InventoryBackpackTitleHighlight")
 														end,
 													}),
 													}),
 												}),
-											}),
-										PlaceObj('XTemplateWindow', {
-											'__class', "XZuluScroll",
-											'Id', "idScrollbarCenter",
-											'Margins', box(0, 30, 10, 65),
-											'HAlign', "right",
-											'MouseCursor', "UI/Cursors/Hand.tga",
-											'Target', "idScrollAreaCenter",
-											'Max', 9999,
-											'AutoHide', true,
-										}),
-										PlaceObj('XTemplateWindow', {
-											'ZOrder', 2,
-											'Margins', box(0, 0, 0, 20),
-											'VAlign', "bottom",
-											'DrawOnTop', true,
-										}, {
-											PlaceObj('XTemplateTemplate', {
-												'comment', "loot",
-												'__condition', function (parent, context) local host = GetActionsHost(parent, true) local context = host:GetContext() return context.container end,
-												'__template', "InventoryActionBarButtonCenter",
-												'HAlign', "left",
-												'VAlign', "bottom",
-												'MinWidth', 240,
-												'MaxHeight', 240,
-												'OnPressEffect', "action",
-												'OnPressParam', "Loot",
-											}),
-											PlaceObj('XTemplateFunc', {
-												'name', "IsDropTarget(self, draw_win, pt)",
-												'func', function (self, draw_win, pt)
-													return true
-												end,
-											}),
-											PlaceObj('XTemplateFunc', {
-												'name', "OnDropEnter(self, draw_win, pt, drag_source)",
-												'func', function (self, draw_win, pt, drag_source)
-													self:SetRollover(true)
-												end,
-											}),
-											PlaceObj('XTemplateFunc', {
-												'name', "OnDropLeave(self, drag_win)",
-												'func', function (self, drag_win)
-													self:SetRollover(false)
-												end,
-											}),
-											PlaceObj('XTemplateFunc', {
-												'name', "OnDrop(self, drag_win, pt, drag_source_win)",
-												'func', function (self, drag_win, pt, drag_source_win)
-													local dlg = GetDialog(self)
-													--dlg:SetMode("ammo")
-													dlg:ChangeContainerMode("loot")
-													return "not valid target"
-												end,
-											}),
 											PlaceObj('XTemplateWindow', {
-												'__class', "XText",
-												'Id', "idWarningText",
-												'Margins', box(0, 0, 0, 40),
-												'HAlign', "center",
-												'VAlign', "bottom",
-												'Visible', false,
-												'FoldWhenHidden', true,
-												'TextStyle', "InventoryActionsTextRedBig",
-												'Translate', true,
-												'Text', T(535760316543, --[[ModItemXTemplate Inventory Text]] "Inventory is full"),
-												'HideOnEmpty', true,
-											}),
-											PlaceObj('XTemplateTemplate', {
-												'comment', "take loot",
-												'__condition', function (parent, context) local host = GetActionsHost(parent, true) local context = host:GetContext() return context.container and InventoryIsValidTargetForUnit(context.container) end,
-												'__template', "InventoryActionBarButtonCenter",
-												'HAlign', "right",
-												'VAlign', "bottom",
-												'MinWidth', 240,
-												'MaxHeight', 240,
-												'OnPressEffect', "action",
-												'OnPressParam', "TakeLoot",
+												'__condition', function (parent, context) return context end,
+												'__class', "BrowseInventorySlot",
+												'Id', "idInventorySlot",
+												'Margins', box(24, 0, 0, 0),
+												'HAlign', "left",
+												'ScaleModifier', point(800, 800),
+												'UniformColumnWidth', true,
+												'UniformRowHeight', true,
+												'slot_name', "Inventory",
 											}, {
 												PlaceObj('XTemplateFunc', {
-													'name', "Press(self, alt, force, gamepad)",
-													'func', function (self, alt, force, gamepad)
+													'name', "Open",
+													'func', function (self, ...)
+														BrowseInventorySlot.Open(self,...)
 														local dlg = GetDialog(self)
-														dlg:TakeAllStateWarning(self)
-														XTextButton.Press(self, alt, force, gamepad )
+														dlg.slots[self] = true
+														if dlg.context.unit and self.context.session_id==dlg.context.unit.session_id then
+															self.parent.idName:SetHightlighted(true)
+														end
+													end,
+												}),
+												PlaceObj('XTemplateFunc', {
+													'name', "OnDelete",
+													'func', function (self, ...)
+														local dlg = GetDialog(self)
+														dlg.slots[self] = nil
 													end,
 												}),
 												}),
 											}),
 										}),
-									PlaceObj('XTemplateAction', {
-										'ActionId', "Loot",
-										'ActionName', T(672375550834, --[[ModItemXTemplate Inventory ActionName]] "Show Loot"),
-										'ActionToolbar', "ActionBarCenter",
-										'ActionShortcut', "L",
-										'ActionState', function (self, host)
-											local context = host:GetContext()
-											if not context.container then
-												return "hidden"
-											end
-
-											return  "enabled"
-										end,
-										'OnAction', function (self, host, source, ...)
-											-- temporaly remove attached obj when change ammo and loot 
-											--host:OnEscape()
-											--host:local dlg = GetDialog(self)
-											--dlg:SetMode("ammo")
-											host:ChangeContainerMode("loot")
-										end,
+									PlaceObj('XTemplateMode', {
+										'mode', "loot",
+									}, {
+										PlaceObj('XTemplateWindow', {
+											'__context', function (parent, context) return context and context.unit and context.unit.Squad and GetSquadBagInventory(context.unit.Squad, "large") end,
+											'__class', "XContentTemplate",
+											'Id', "idSquadBag",
+											'ScaleModifier', point(820, 820),
+											'LayoutMethod', "VList",
+											'RespawnOnContext', false,
+										}, {
+											PlaceObj('XTemplateWindow', {
+												'Margins', box(26, 0, 0, 0),
+											}, {
+												PlaceObj('XTemplateWindow', {
+													'__condition', function (parent, context) return context end,
+													'__class', "XText",
+													'Id', "idName",
+													'HandleMouse', false,
+													'TextStyle', "InventoryBackpackTitle",
+													'Translate', true,
+													'Text', T(447637689417, --[[ModItemXTemplate Inventory Text]] "Squad Supplies"),
+													'TextVAlign', "center",
+												}, {
+													PlaceObj('XTemplateFunc', {
+														'name', "SetHightlighted(self, show)",
+														'func', function (self, show)
+															self:SetTextStyle(not show and "InventoryBackpackTitle" or "InventoryBackpackTitleHighlight")
+														end,
+													}),
+													}),
+												}),
+											PlaceObj('XTemplateWindow', {
+												'__condition', function (parent, context) return context end,
+												'__class', "BrowseInventorySlot",
+												'Id', "idInventorySlot",
+												'Margins', box(24, 0, 0, 0),
+												'HAlign', "left",
+												'UniformColumnWidth', true,
+												'UniformRowHeight', true,
+												'slot_name', "Inventory",
+											}, {
+												PlaceObj('XTemplateFunc', {
+													'name', "Open",
+													'func', function (self, ...)
+														BrowseInventorySlot.Open(self,...)
+														local dlg = GetDialog(self)
+														dlg.slots[self] = true
+													end,
+												}),
+												PlaceObj('XTemplateFunc', {
+													'name', "OnDelete",
+													'func', function (self, ...)
+														local dlg = GetDialog(self)
+														dlg.slots[self] = nil
+													end,
+												}),
+												}),
+											}),
+										}),
 									}),
-									PlaceObj('XTemplateAction', {
-										'ActionId', "TakeLoot",
-										'ActionName', T(166438187352, --[[ModItemXTemplate Inventory ActionName]] "Take Loot"),
-										'ActionToolbar', "ActionBarCenter",
-										'ActionShortcut', "T",
-										'ActionGamepad', "LeftTrigger-ButtonY",
-										'ActionState', function (self, host)
-											return host:TakeAllState()
-										end,
-										'OnAction', function (self, host, source, ...)
-											host:SetMode("loot")
-											return host:TakeAllAction()
+								PlaceObj('XTemplateWindow', {
+									'__class', "XZuluScroll",
+									'Id', "idScrollbar",
+									'Margins', box(0, 30, 10, 20),
+									'HAlign', "right",
+									'FoldWhenHidden', false,
+									'MouseCursor', "UI/Cursors/Hand.tga",
+									'Target', "idScrollArea",
+									'Max', 9999,
+									'AutoHide', true,
+								}, {
+									PlaceObj('XTemplateFunc', {
+										'name', "MoveThumb",
+										'func', function (self, ...)
+											XZuluScroll.MoveThumb(self, ...)
+											if not self.layout_update then
+												Msg("ScrollInventory")
+											end
 										end,
 									}),
 									}),
 								}),
 							}),
 						}),
+					}),
 					PlaceObj('XTemplateWindow', {
 						'Id', "idCompare",
 						'Dock', "box",

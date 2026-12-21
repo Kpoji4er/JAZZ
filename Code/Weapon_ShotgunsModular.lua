@@ -10,7 +10,7 @@ local function present(w)
  w.Icon='Mod/e6L4ECj/WeaponIcons/'..(tac and 'R870Tactical' or 'R870_'..(short and 'Short' or 'Normal')..'_'..(pistol and 'Pistol' or 'Stock'))..'.png'
 end
 function OnMsg.ClassesBuilt()
-function R870:Setcomponents(c)
+rawset(R870, "Setcomponents", function(self, c)
  self.components=c or {}
  for slot,id in pairs({Barrel='JAZZ_R870_Barrel',Stock='JAZZ_R870_Stock',Handguard='JAZZ_R870_Handguard'}) do
   local current=self.components[slot]
@@ -18,8 +18,8 @@ function R870:Setcomponents(c)
  end
  if not is_tactical(self) and (self.components.Scope or '')~='' then FirearmBase.SetWeaponComponent(self,'Scope','',true) end
  present(self)
-end
-function R870:SetWeaponComponent(slot,id,is_init)
+end)
+rawset(R870, "SetWeaponComponent", function(self, slot, id, is_init)
  local def=WeaponComponents[id];slot=slot or (def and def.Slot)
  if slot=='Scope' and id and id~='' and not is_tactical(self) then return false end
  if is_tactical(self) and (slot=='Barrel' or slot=='Stock' or slot=='Handguard') then return false end
@@ -28,8 +28,8 @@ function R870:SetWeaponComponent(slot,id,is_init)
  present(self)
  if not is_init and not rawget(self,'is_clone') and JazzWeaponIcon_ScheduleWeaponDisplayRefresh then JazzWeaponIcon_ScheduleWeaponDisplayRefresh() end
  return self.components[slot]==id
-end
-function R870:UpdateVisualObj(vis)
+end)
+rawset(R870, "UpdateVisualObj", function(self, vis)
  present(self);vis=vis or self.visual_obj
  if not IsValid(vis) or vis.weapon~=self then return end
  if vis:GetEntity()~=self.Entity then vis:ChangeEntity(self.Entity) end
@@ -41,12 +41,12 @@ function R870:UpdateVisualObj(vis)
    else vis:Attach(part,vis:GetSpotBeginIndex('Origin'));part:SetAttachOffset(point(0,0,0)) end
   end
  end
-end
-function Saiga12:UpdateVisualObj(vis)
+end)
+rawset(Saiga12, "UpdateVisualObj", function(self, vis)
  vis=vis or self.visual_obj;if not IsValid(vis) or vis.weapon~=self then return end
  FirearmBase.UpdateVisualObj(self,vis)
  local mag=(vis.parts or empty_table).Magazine
  if IsValid(mag) then vis:Attach(mag,vis:GetSpotBeginIndex('Origin'));mag:SetAttachOffset(point(0,0,0)) end
-end
+end)
 
 end -- ClassesBuilt: all generated weapon classes now exist.

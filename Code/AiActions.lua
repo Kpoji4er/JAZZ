@@ -1994,10 +1994,45 @@ end
 
                     
                     if mod > const.AIShootAboveCTH then
-                        -- calc base score based on cth/attacks/aiming
+                        -- calc base score based on cth/attacks/aiming (fast arithmetic — avoids
+                        -- 48x20 redundant PickBestAttack/TargetOpts calls from current unit pos)
                         local base_mod = mod
-                        local attacks, aims =
-                            AICalcAttacksAndAimSmart(context, ap, target)
+                        local max_attacks = context.max_attacks or 1
+                        local aim_cost = const.Scale.AP or 1000
+                        local calc_action = CombatActions[context.override_attack_id or false] or context.default_attack
+                        local _, max_aim = 0, 0
+                        if calc_action then
+                            _, max_aim = unit:GetBaseAimLevelRange(calc_action, false)
+                        end
+                        max_aim = max_aim or 0
+                        if weapon and weapon.MaxAimActions then
+                            max_aim = Min(max_aim, weapon.MaxAimActions)
+                        end
+                        local attacks
+                        if context.force_max_aim and max_aim > 0 then
+                            attacks = Min(Max(1, ap / (cost_ap + aim_cost * max_aim)), max_attacks)
+                        else
+                            attacks = Min(ap / cost_ap, max_attacks)
+                        end
+                        local remaining = ap - attacks * cost_ap
+                        local aims = {}
+                        if max_aim > 0 and attacks > 0 and remaining >= aim_cost then
+                            local idx = 1
+                            while remaining >= aim_cost do
+                                local cur_aim = aims[idx] or 0
+                                if cur_aim >= max_aim then
+                                    break
+                                end
+                                local use_b, bonus_b = aim_mod:CalcValue(unit, nil, nil, nil, nil, nil, nil, cur_aim)
+                                if base_mod + (use_b and bonus_b or 0) >= 100 then
+                                    break
+                                end
+                                aims[idx] = cur_aim + 1
+                                remaining = remaining - aim_cost
+                                idx = idx + 1
+                                if idx > attacks then idx = 1 end
+                            end
+                        end
                         mod = 0
                         for i = 1, attacks do
                             local use, bonus

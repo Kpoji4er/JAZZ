@@ -1101,7 +1101,17 @@ function __AIFindDestinations(unit, context)
 	context.voxel_to_dest = voxel_to_dest	
 	context.closest_free_pos = closest_free_pos
 
-	context.all_destinations = AIEnumValidDests(context)
+	local cur_radius = context.archetype and context.archetype.OptLocSearchRadius
+	if context.all_destinations
+		and context.jazz_enum_dests_pos == context.unit_stance_pos
+		and context.jazz_enum_dests_radius == cur_radius
+	then
+		-- Reuse cached OptLoc slab pool when unit hasn't moved (e.g. restart / re-think)
+	else
+		context.all_destinations = AIEnumValidDests(context)
+		context.jazz_enum_dests_pos = context.unit_stance_pos
+		context.jazz_enum_dests_radius = cur_radius
+	end
     ResumeInfiniteLoopDetection("AiCalc")
 end
 
@@ -1245,7 +1255,17 @@ function AIFindDestinations(unit, context)
   context.dest_combat_path   = dest_path
   context.voxel_to_dest      = voxel_to_dest
   context.closest_free_pos   = closest_free_pos
-  context.all_destinations   = AIEnumValidDests(context)
+  local cur_radius = context.archetype and context.archetype.OptLocSearchRadius
+  if context.all_destinations
+    and context.jazz_enum_dests_pos == context.unit_stance_pos
+    and context.jazz_enum_dests_radius == cur_radius
+  then
+    -- Reuse cached OptLoc slab pool when unit hasn't moved (e.g. restart / re-think)
+  else
+    context.all_destinations   = AIEnumValidDests(context)
+    context.jazz_enum_dests_pos = context.unit_stance_pos
+    context.jazz_enum_dests_radius = cur_radius
+  end
 
   ResumeInfiniteLoopDetection("AiCalc")
 end
@@ -1616,31 +1636,39 @@ function JAZZ_AICapOptLocCandidates(unit, context, dests, cap)
 
 	local near_seg = {}
 	if threat_xy and #anchors > 0 then
-		local tx, ty = threat_xy[1], threat_xy[2]
-		for i = 1, #rest do
-			local d = rest[i]
-			local px, py = stance_pos_unpack(d)
-			local best
-			for _, a in ipairs(anchors) do
-				local apos = GetPackedPosAndStance(a)
-				if apos then
-					local ax, ay = stance_pos_unpack(apos)
-					local dist = dist2_to_seg(px, py, ax, ay, tx, ty)
+		local anchor_xy = {}
+		for _, a in ipairs(anchors) do
+			local apos = GetPackedPosAndStance(a)
+			if apos then
+				local ax, ay = stance_pos_unpack(apos)
+				anchor_xy[#anchor_xy + 1] = ax
+				anchor_xy[#anchor_xy + 1] = ay
+			end
+		end
+		local n_anch = #anchor_xy
+		if n_anch > 0 then
+			local tx, ty = threat_xy[1], threat_xy[2]
+			for i = 1, #rest do
+				local d = rest[i]
+				local px, py = stance_pos_unpack(d)
+				local best
+				for j = 1, n_anch, 2 do
+					local dist = dist2_to_seg(px, py, anchor_xy[j], anchor_xy[j + 1], tx, ty)
 					if not best or dist < best then
 						best = dist
 					end
 				end
+				if best then
+					near_seg[#near_seg + 1] = { d = d, dist = best }
+				end
 			end
-			if best then
-				near_seg[#near_seg + 1] = { d = d, dist = best }
-			end
+			table.sort(near_seg, function(a, b)
+				if a.dist ~= b.dist then
+					return a.dist < b.dist
+				end
+				return a.d < b.d
+			end)
 		end
-		table.sort(near_seg, function(a, b)
-			if a.dist ~= b.dist then
-				return a.dist < b.dist
-			end
-			return a.d < b.d
-		end)
 	end
 
 	local function compass8(dx, dy)
@@ -4284,7 +4312,15 @@ local function JazzAI_InstallAIScoreReachableVoxelsWrap()
 		end
 		-- Bias from prior turns before scoring (EndTurn policies include HighGround).
 		JazzAI_ApplySniperUselessBiasToContext(context)
+		local tScore = config.JAZZ_AIPerfLog and GetPreciseTicks() or nil
 		local dest, score = base_fn(context, policies, opt_loc_weight, score_details, ...)
+		if tScore then
+			JAZZ_AIPerfLog("ScoreReachable unit=%s ms=%d dests=%d policies=%d",
+				tostring(context and context.unit and (context.unit.unitdatadef_id or context.unit.class)),
+				GetPreciseTicks() - tScore,
+				context and context.destinations and #context.destinations or 0,
+				policies and #policies or 0)
+		end
 		dest = JazzAI_ApplySniperHoldDestination(context, dest)
 		dest = JazzAI_ApplyBreakLosOverwatchDestination(context, dest)
 		dest = JazzAI_ApplyStayIfShotDestination(context, dest)

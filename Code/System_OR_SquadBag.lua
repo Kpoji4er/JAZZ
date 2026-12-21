@@ -76,9 +76,9 @@ function SquadBag:GetSlotDataDim(slot_name)
 		count = count + 1 -- draging one
 	end	
 
-	count =  count + 2 -- add 2 free space
+	count = count + 2 -- add 2 free space
 	local height = count/width + (count%width==0 and 0 or 1)
-	height = Max(1, height, self.force_height or 0)
+	height = Max(7, height, self.force_height or 0)
 	return width, height, width
 end
 
@@ -133,14 +133,55 @@ function SquadBag:Clear()
 end
 
 -- Use the engine handle also read by InventoryUI; preserve it across ReloadLua.
+-- Defer sort to a RealTime thread (works while paused!) so MoveItem/swap never sees
+-- an item merged & DoneObject'd mid-operation, then rebuild SquadBag UI cleanly.
 g_squad_bag_sort_thread = rawget(_G, "g_squad_bag_sort_thread") or false
+function SortItemsInBagNow(squad_id)
+	DeleteThread(g_squad_bag_sort_thread)
+	g_squad_bag_sort_thread = false
+	if squad_id and gv_Squads and gv_Squads[squad_id] then
+		_SortItemsInBag(squad_id)
+		if gv_SquadBag and gv_SquadBag.squad_id == squad_id then
+			bag_layouts[gv_SquadBag] = nil
+			local mode = gv_SquadBag.ui_mode or "small"
+			gv_SquadBag:Clear()
+			gv_SquadBag.ui_mode = mode
+			gv_SquadBag:SetSquadId(squad_id)
+			RememberBagLayout(gv_SquadBag)
+		end
+	end
+end
+
 function SortItemsInBag(squad_id)
 	DeleteThread(g_squad_bag_sort_thread)
-	g_squad_bag_sort_thread = CreateGameTimeThread(_SortItemsInBag, squad_id)
+	g_squad_bag_sort_thread = CreateRealTimeThread(function(sid)
+		Sleep(0)
+		g_squad_bag_sort_thread = false
+		if sid and gv_Squads and gv_Squads[sid] then
+			_SortItemsInBag(sid)
+			if gv_SquadBag and gv_SquadBag.squad_id == sid then
+				bag_layouts[gv_SquadBag] = nil
+				local mode = gv_SquadBag.ui_mode or "small"
+				gv_SquadBag:Clear()
+				gv_SquadBag.ui_mode = mode
+				gv_SquadBag:SetSquadId(sid)
+				RememberBagLayout(gv_SquadBag)
+			end
+			if InventoryUIResetSquadBag then
+				InventoryUIResetSquadBag()
+			end
+			if InventoryUIRespawn then
+				InventoryUIRespawn()
+			end
+		end
+	end, squad_id)
 end
 
 function _SortItemsInBag(squad_id)
 	local bag_items = GetSquadBag(squad_id)
+	if not bag_items then
+		return
+	end
 	if JazzMarkSquadBagData then
 		JazzMarkSquadBagData(squad_id)
 	end
@@ -148,54 +189,68 @@ function _SortItemsInBag(squad_id)
 	local candidates = {}
 	local storage_max = const.JazzStorageStackMax or 10000
 	for idx, item in ipairs(bag_items) do
-		-- Same keys as JazzInventoryItemsCanStack; retain the predicate as a guard.
-		local class_candidates = candidates[item.class]
-		if not class_candidates then
-			class_candidates = {}
-			candidates[item.class] = class_candidates
-		end
-		local component = IsKindOf(item, "JAZZ_RemovableAttachment")
-			and (rawget(item, "RemovableComponentId") or item.class) or item.class
-		local bucket = class_candidates[component]
-		if not bucket then
-			bucket = { first = 1 }
-			class_candidates[component] = bucket
-		end
-		for i = bucket.first, #bucket do
-			local bag_item = bucket[i]
-			if JazzInventoryItemsCanStack and JazzInventoryItemsCanStack(bag_item, item) then
-				local max = storage_max
-				local to_add = Min(max - bag_item.Amount, item.Amount)
-				if to_add>0 then
-					bag_item.Amount = bag_item.Amount + to_add
-					item.Amount = item.Amount - to_add
-					if bag_item.Amount >= storage_max and i == bucket.first then
-						bucket.first = i + 1
-					end
-					if item.Amount==0 then
-						DoneObject(item)
-						item = false
-						break
+		if not item or not IsKindOf(item, "InventoryItem") then
+			-- skip invalid entries
+		elseif not IsKindOf(item, "InventoryStack") then
+			-- Preserve non-stack SquadBagItem instances (tools, ConditionAndRepair, QuickSlotItem, etc.)
+			stacks[#stacks + 1] = item
+		else
+			-- Same keys as JazzInventoryItemsCanStack; retain the predicate as a guard.
+			local class_candidates = candidates[item.class]
+			if not class_candidates then
+				class_candidates = {}
+				candidates[item.class] = class_candidates
+			end
+			local component = IsKindOf(item, "JAZZ_RemovableAttachment")
+				and (rawget(item, "RemovableComponentId") or item.class) or item.class
+			local bucket = class_candidates[component]
+			if not bucket then
+				bucket = { first = 1 }
+				class_candidates[component] = bucket
+			end
+			for i = bucket.first, #bucket do
+				local bag_item = bucket[i]
+				if JazzInventoryItemsCanStack and JazzInventoryItemsCanStack(bag_item, item) then
+					local max = storage_max
+					local to_add = Min(max - (bag_item.Amount or 0), item.Amount or 0)
+					if to_add > 0 then
+						bag_item.Amount = (bag_item.Amount or 0) + to_add
+						item.Amount = (item.Amount or 0) - to_add
+						if bag_item.Amount >= storage_max and i == bucket.first then
+							bucket.first = i + 1
+						end
+						if (item.Amount or 0) <= 0 then
+							DoneObject(item)
+							item = false
+							break
+						end
 					end
 				end
-			end	
-		end
-		if item and item.Amount and item.Amount>0 then
-			if IsKindOf(item, "InventoryStack") then
-				rawset(item, "MaxStacks", storage_max)
 			end
-			stacks[#stacks + 1] = item
-			if item.Amount < storage_max then bucket[#bucket + 1] = item end
+			if item and (item.Amount or 0) > 0 then
+				rawset(item, "MaxStacks", storage_max)
+				stacks[#stacks + 1] = item
+				if item.Amount < storage_max then bucket[#bucket + 1] = item end
+			end
 		end
 	end
 	table.sort(stacks, function(a,b) 
+		if g_JazzInventoryFilter and g_JazzInventoryFilter ~= "all" and JazzInventoryItemMatchesFilter then
+			local ma = JazzInventoryItemMatchesFilter(a, g_JazzInventoryFilter)
+			local mb = JazzInventoryItemMatchesFilter(b, g_JazzInventoryFilter)
+			if ma ~= mb then
+				return ma
+			end
+		end
 		local tname_a = a.class
 		local tname_b = b.class
 		if not tname_a then return false end
 		if not tname_b then return true end
+		local amt_a = a.Amount or 1
+		local amt_b = b.Amount or 1
 		if tname_a=="Meds" then
 			if tname_b=="Meds" then-- meds
-				return a.Amount>b.Amount
+				return amt_a>amt_b
 			end
 			return true
 		end	
@@ -203,7 +258,7 @@ function _SortItemsInBag(squad_id)
 			if tname_b=="Meds" then
 				return false
 			elseif tname_b=="Parts" then-- part
-				return a.Amount>b.Amount
+				return amt_a>amt_b
 			else
 				return true
 			end
@@ -216,10 +271,10 @@ function _SortItemsInBag(squad_id)
 				local caliber_a = a.Caliber 
 				local caliber_b = b.Caliber 
 				if caliber_a == caliber_b then
-					if a.Amount == b.Amount then
+					if amt_a == amt_b then
 						return a.class < b.class
 					else
-						return a.Amount > b.Amount
+						return amt_a > amt_b
 					end
 				else 
 					return caliber_a < caliber_b 
@@ -309,9 +364,14 @@ function SquadBag:AddAndStackItem(item)
 		JazzReturnEjectedAmmo(prefer, item)
 		return
 	end
+	if not IsKindOf(item, "InventoryStack") then
+		self:AddItem("Inventory", item)
+		ObjModified(item)
+		return
+	end
 	MergeStackIntoContainer(self, "Inventory", item)
 	
-	if item.Amount > 0 then
+	if (item.Amount or 0) > 0 then
 		self:AddItem("Inventory", item)
 		ObjModified(item)
 	else
@@ -341,6 +401,7 @@ function GetSquadBagInventory(squad_id, ui_mode)
 	if not gv_SquadBag then
 		gv_SquadBag = PlaceObject("SquadBag")
 	end
+	ui_mode = ui_mode or gv_SquadBag.ui_mode or "small"
 	if not BagLayoutMatches(gv_SquadBag, squad_id, ui_mode) then
 		gv_SquadBag:Clear()
 		gv_SquadBag.ui_mode = ui_mode
@@ -433,26 +494,29 @@ function AddItemsToSquadBag(squad_id, items)
 	for i=#items,1, -1 do
 		local item =  items[i]
 		if item:IsKindOf("SquadBagItem") then
-			local count = item.Amount
+			local is_stack = IsKindOf(item, "InventoryStack")
+			local count = is_stack and (item.Amount or 0) or 1
 			local storage_max = const.JazzStorageStackMax or 10000
-			for _, curitm in ipairs(bag) do
-				if curitm and curitm.class==item.class and IsKindOf(curitm,"InventoryStack") and curitm.Amount < storage_max then
-					rawset(curitm, "MaxStacks", storage_max)
-					local to_add = Min(storage_max - curitm.Amount, count)
-					curitm.Amount = curitm.Amount + to_add
-					count = count - to_add			
-					if to_add > 0 then
-						Msg("SquadBagAddItem", curitm, to_add)
+			if is_stack then
+				for _, curitm in ipairs(bag) do
+					if curitm and curitm.class==item.class and IsKindOf(curitm,"InventoryStack") and (not JazzInventoryItemsCanStack or JazzInventoryItemsCanStack(curitm, item)) and curitm.Amount < storage_max then
+						rawset(curitm, "MaxStacks", storage_max)
+						local to_add = Min(storage_max - curitm.Amount, count)
+						curitm.Amount = curitm.Amount + to_add
+						count = count - to_add
+						if to_add > 0 then
+							Msg("SquadBagAddItem", curitm, to_add)
+						end
+						if count<=0 then
+							DoneObject(item)
+							item =  false
+							break
+						end
 					end
-					if count<=0 then
-						DoneObject(item)
-						item =  false
-						break
-					end	
 				end
-			end	
-			if count > 0 then
-				if IsKindOf(item, "InventoryStack") then
+			end
+			if item and count > 0 then
+				if is_stack then
 					rawset(item, "MaxStacks", storage_max)
 					item.Amount = count
 				end

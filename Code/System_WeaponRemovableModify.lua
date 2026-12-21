@@ -217,7 +217,8 @@ local function JazzFindRemovableAttachmentItem(unit, component_id)
 		end
 		local found
 		container:ForEachItem("JAZZ_RemovableAttachment", function(item)
-			if item.RemovableComponentId == component_id then
+			if JazzRemovableComponentIdsMatch(item.RemovableComponentId, component_id)
+				and (not IsKindOf(item, "InventoryStack") or (item.Amount or 0) > 0) then
 				found = item
 				return "break"
 			end
@@ -784,7 +785,7 @@ function ModifyWeaponDlg:ApplyChangesSlot(modSlot, skipChance)
 					CombatLog("important", T(238606985729, "Modification failed."))
 				end
 				-- FreeParts temp item was never in inventory — don't leak it on fail.
-				if not inv and IsValid(item) then
+				if not inv and IsKindOf(item, "InventoryItem") then
 					DoneObject(item)
 				end
 				return
@@ -796,6 +797,28 @@ function ModifyWeaponDlg:ApplyChangesSlot(modSlot, skipChance)
 			ObjModified(self)
 		end)
 		return
+	end
+
+	-- Replacing a removable module with a non-removable default (e.g. JAZZ_MagNormal / IronSight):
+	-- return the removed attachment to the squad bag before VanillaApplyChangesSlot seats newId.
+	if newId ~= "" and not JAZZ_IsRemovableWeaponComponent(newId, modSlot)
+		and JAZZ_IsRemovableWeaponComponent(oldId, modSlot) then
+		local ok, result = JAZZ_RemoveRemovableAttachment(actualWeapon, owner, modSlot, bag)
+		if not ok then
+			PlayFX("WeaponModificationFail", "start")
+			if result == "broken" then
+				CombatLog("important", T(990002503, "Removal failed. Attachment broken."))
+				self.weaponClone:SetWeaponComponent(modSlot, false)
+				ObjModified(actualWeapon)
+				ObjModified(self)
+			elseif result == "failed" then
+				CombatLog("important", T(990002010, "Removal failed. Weapon resource max reduced."))
+			else
+				CombatLog("important", T(238606985729, "Modification failed."))
+			end
+			return
+		end
+		ObjModified(actualWeapon)
 	end
 
 	return VanillaApplyChangesSlot(self, modSlot, skipChance)
