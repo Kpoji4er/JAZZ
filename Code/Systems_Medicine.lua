@@ -2255,14 +2255,19 @@ function JazzKillMercFromInfection(unit)
 		return true
 	end
 	if ud then
-		Msg("MercHireStatusChanged", ud, ud.HireStatus, "Dead")
-		ud.HireStatus = "Dead"
-		if Game and Game.CampaignTime then
-			ud.HiredUntil = Game.CampaignTime
+		local sectorId = ud.Squad and gv_Squads and gv_Squads[ud.Squad] and gv_Squads[ud.Squad].CurrentSector
+		if sectorId then
+			Msg("UnitDiedOnSector", ud, sectorId)
 		end
 		ud.HitPoints = 0
 		if RemoveUnitFromSquad then
 			RemoveUnitFromSquad(ud)
+		end
+		local prev_status = ud.HireStatus
+		Msg("MercHireStatusChanged", ud, prev_status, "Dead")
+		ud.HireStatus = "Dead"
+		if Game and Game.CampaignTime then
+			ud.HiredUntil = Game.CampaignTime
 		end
 		NetUpdateHash("UD_UnitDied", sid)
 		ObjModified(Selection)

@@ -352,7 +352,7 @@ local function JazzRemapWeaponComponentCosts()
 			if not already then
 				component.AdditionalCosts[#component.AdditionalCosts + 1] = {
 					Type = "JAZZ_BarrelParts",
-					Amount = component.Cost,
+					Amount = Clamp(DivRound(component.Cost, 50), 1, 3),
 				}
 			end
 			component.Cost = 0
@@ -795,6 +795,17 @@ function JAZZ_DepositRemovableAttachment(attachment, destination_bag, unit)
 			return false
 		end
 		local slot = (GetContainerInventorySlotName and GetContainerInventorySlotName(container)) or "Inventory"
+		if JazzIsStorageInventory and JazzIsStorageInventory(container) and MergeStackIntoContainer and IsKindOf(attachment, "InventoryStack") then
+			if JazzApplyStackContext then
+				JazzApplyStackContext(attachment, container)
+			end
+			MergeStackIntoContainer(container, slot, attachment)
+			if (attachment.Amount or 0) <= 0 then
+				DoneObject(attachment)
+				ObjModified(container)
+				return true
+			end
+		end
 		if container.AddItem then
 			local pos = container:AddItem(slot, attachment)
 			if pos then
@@ -1063,17 +1074,30 @@ function JAZZ_InstallRemovableAttachment(weapon, unit, slot, attachment, source_
 	if JAZZ_RailReject and JAZZ_RailReject(weapon, slot, component_id) then
 		return false, "blocked"
 	end
+	local consume_from_stack = false
 	if source_inventory then
-		local removed = source_inventory:RemoveItem("Inventory", attachment)
-			or (source_inventory.RemoveItem and source_inventory:RemoveItem(source_inventory:GetItemSlot(attachment), attachment))
-		if not removed then
-			return false, "attachment-not-owned"
+		local is_stack = IsKindOf(attachment, "InventoryStack")
+		local cur_amount = is_stack and (attachment.Amount or 1) or 1
+		if cur_amount > 1 then
+			local owned = (source_inventory.GetItemSlot and source_inventory:GetItemSlot(attachment))
+				or (JazzItemIsInInventory and JazzItemIsInInventory(source_inventory, attachment))
+			if not owned then
+				return false, "attachment-not-owned"
+			end
+			consume_from_stack = true
+		else
+			local src_slot = source_inventory.GetItemSlot and source_inventory:GetItemSlot(attachment)
+			local removed = (src_slot and source_inventory:RemoveItem(src_slot, attachment))
+				or source_inventory:RemoveItem("Inventory", attachment)
+			if not removed then
+				return false, "attachment-not-owned"
+			end
 		end
 	end
 	local previous = weapon.components and weapon.components[slot]
 	local placed = weapon:SetWeaponComponent(slot, component_id)
 	if placed == false then
-		if source_inventory then
+		if source_inventory and not consume_from_stack then
 			JAZZ_DepositRemovableAttachment(attachment, source_inventory, unit)
 		end
 		return false, "blocked"
@@ -1085,7 +1109,14 @@ function JAZZ_InstallRemovableAttachment(weapon, unit, slot, attachment, source_
 			DoneObject(ejected)
 		end
 	end
-	DoneObject(attachment)
+	if consume_from_stack then
+		attachment.Amount = (attachment.Amount or 1) - 1
+		ObjModified(attachment)
+		ObjModified(source_inventory)
+		Msg("InventoryChange", source_inventory)
+	else
+		DoneObject(attachment)
+	end
 	return true
 end
 

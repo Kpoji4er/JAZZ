@@ -2095,55 +2095,61 @@ function InventoryUIRespawn()
 end
 
 function _InventoryUIRespawn()
-    InventoryUIRespawn_shield = true
     if IsValidThread(g_squad_bag_sort_thread) then
         Sleep(1)
-        InventoryUIRespawn_shield = nil
-        InventoryUIRespawn() -- run after squad bag sort if concurent
-		InventoryUIResetSquadBag()
+        InventoryUIRespawn() -- run after squad bag sort if concurrent
         return
     end
-    local dlg = GetMercInventoryDlg()
-    if dlg then
-        local drag_item = InventoryDragItem
-        if drag_item then
-            CancelDrag(dlg)
-        end
-
-        local saveScroll = dlg.idScrollbar.Scroll
-        local saveScrollCenter = dlg.idScrollbarCenter.Scroll
-        local context = dlg:GetContext()
-        if dlg and context then
-            if dlg.idUnitInfo then
-                dlg.idUnitInfo:RespawnContent()
-                dlg.idUnitInfo:OnContextUpdate(context)
-            end
-            if dlg.idPartyContainer then
-                dlg.idPartyContainer.idParty:RespawnContent()
-                dlg.idPartyContainer.idParty:OnContextUpdate(context)
+    InventoryUIRespawn_shield = true
+    local ok, err = pcall(function()
+        local dlg = GetMercInventoryDlg()
+        if dlg then
+            local drag_item = InventoryDragItem
+            if drag_item then
+                CancelDrag(dlg)
             end
 
-            if dlg.idRight then
-                dlg.idRight:RespawnContent()
-                dlg.idRight:OnContextUpdate(context)
-            end
-            if dlg.idCenter then
-                dlg.idCenter:RespawnContent()
-                dlg.idCenter:OnContextUpdate(context)
-            end
-            dlg:OnContextUpdate(context)
-            dlg.idScrollbar:ScrollTo(saveScroll)
-            dlg.idScrollbarCenter:ScrollTo(saveScrollCenter)
-            Msg("RespawnedInventory")
-        end
-        -- print("RespawnedInventory")
+            local saveScroll = dlg.idScrollbar and dlg.idScrollbar.Scroll
+            local saveScrollCenter = dlg.idScrollbarCenter and dlg.idScrollbarCenter.Scroll
+            local context = dlg:GetContext()
+            if dlg and context then
+                if dlg.idUnitInfo then
+                    dlg.idUnitInfo:RespawnContent()
+                    dlg.idUnitInfo:OnContextUpdate(context)
+                end
+                if dlg.idPartyContainer and dlg.idPartyContainer.idParty then
+                    dlg.idPartyContainer.idParty:RespawnContent()
+                    dlg.idPartyContainer.idParty:OnContextUpdate(context)
+                end
 
-        if drag_item then
-            Sleep(0) -- rebuild ui
-            RestartDrag(dlg, drag_item)
+                if dlg.idRight then
+                    dlg.idRight:RespawnContent()
+                    dlg.idRight:OnContextUpdate(context)
+                end
+                if dlg.idCenter then
+                    dlg.idCenter:RespawnContent()
+                    dlg.idCenter:OnContextUpdate(context)
+                end
+                dlg:OnContextUpdate(context)
+                if dlg.idScrollbar and saveScroll then
+                    dlg.idScrollbar:ScrollTo(saveScroll)
+                end
+                if dlg.idScrollbarCenter and saveScrollCenter then
+                    dlg.idScrollbarCenter:ScrollTo(saveScrollCenter)
+                end
+                Msg("RespawnedInventory")
+            end
+
+            if drag_item then
+                Sleep(0) -- rebuild ui
+                RestartDrag(dlg, drag_item)
+            end
         end
-    end
+    end)
     InventoryUIRespawn_shield = nil
+    if not ok then
+        print("JAZZ _InventoryUIRespawn error:", err)
+    end
 	if JazzWeaponIcon_RefreshWeaponDisplays then
 		JazzWeaponIcon_RefreshWeaponDisplays()
 	end

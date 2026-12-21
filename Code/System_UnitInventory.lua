@@ -10,6 +10,7 @@ local equip_slots = {
 	["OrdnanceInventory"] = true, 
 	["PocketInventory"] = true, 
 	["MedicalInventory"] = true, 
+	["KnifeInventory"] = true,
 }
 
 
@@ -53,12 +54,12 @@ DefineClass.UnitInventory = {
 		{ slot_name = "Legs",          width = 1, height = 1, base_class = "Armor", check_slot_name = true, enabled = true },
 		{ slot_name = "SetpieceWeapon",width = 2, height = 1, base_class = {"Firearm","MeleeWeapon","HeavyWeapon"}, enabled = true },
 --		{ slot_name = "Vest",      width = 1, height = 1, base_class = "Vest", check_slot_name = true, enabled = true },   
-		{ slot_name = "AmmoInventory",     width = 8, height = 1, base_class = "Ammo", enabled = true },    
+		{ slot_name = "AmmoInventory",     width = 4, height = 2, base_class = "Ammo", enabled = true },
 		{ slot_name = "GrenadesInventory",     width = 4, height = 1, base_class = {"GrenadeItem","Flare"}, enabled = true },    
-		{ slot_name = "OrdnanceInventory",     width = 2, height = 1, base_class = {"ThrowableTrapItem"}, enabled = true },  
-		{ slot_name = "MedicalInventory",     width = 3, height = 1, base_class = "Medicine", enabled = true },  
+		{ slot_name = "OrdnanceInventory",     width = 3, height = 1, base_class = {"ThrowableTrapItem"}, enabled = true },
+		{ slot_name = "MedicalInventory",     width = 4, height = 1, base_class = "Medicine", enabled = true },
 		{ slot_name = "PocketInventory",     width = 3, height = 1, base_class = "ToolItem", enabled = true },
-		{ slot_name = "KnifeInventory",     width = 1, height = 1, base_class = "StackableMeleeWeapon", enabled = true },      
+		{ slot_name = "KnifeInventory",     width = 2, height = 1, base_class = "StackableMeleeWeapon", enabled = true },
 --		{ slot_name = "Belt1",         width = 1, height = 1, base_class = {"Armor","MeleeWeapon","QuickSlotItem"}, check_slot_name = true, enabled = true },
 --		{ slot_name = "Belt2",          width = 1, height = 1, base_class = {"Armor","MeleeWeapon","QuickSlotItem"}, check_slot_name = true, enabled = true },
 --		{ slot_name = "Backpack",	width = 1, height = 1, base_class = {"Vest"}, check_slot_name = true, enabled = true },

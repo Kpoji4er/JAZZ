@@ -194,6 +194,15 @@ function Firearm:GetOverwatchConeDistTiles(from, to)
 	if not from or not to then
 		return nil
 	end
+	if not IsPoint(from) and type(from) == "table" and from.GetPos then
+		from = from:GetPos()
+	end
+	if not IsPoint(to) and type(to) == "table" and to.GetPos then
+		to = to:GetPos()
+	end
+	if not IsPoint(from) or not IsPoint(to) then
+		return nil
+	end
 	local slab = const.SlabSizeX
 	if not slab or slab < 1 then
 		return 1

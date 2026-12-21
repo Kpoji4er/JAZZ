@@ -455,21 +455,6 @@ function SectorStash:SetSectorId(sector_id, filter)
 end
 
 function SectorStash:AddItem(slot_name, item, left, top, local_execution, use_pos)
-	-- add to virtual container	
-	local cdata = self:GetVirtualContainerData()
-	if not cdata then
-		AddToSectorInventory(self.sector_id, item)
-	end	
-
-	if cdata then
-		cdata[3] = cdata[3] or {}
-		local val, idx = table.find_value(cdata[3], item)
-		if val then
-			cdata[3][idx]=item -- if something is changed
-		else
-			table.insert(cdata[3], item)
-		end	
-	end
 	local x, y
 	if left then
 		x, y = left, top
@@ -477,7 +462,32 @@ function SectorStash:AddItem(slot_name, item, left, top, local_execution, use_po
 	if JazzApplyStackContext then
 		JazzApplyStackContext(item, self)
 	end
-	return Inventory.AddItem(self,"Inventory", item, x, y)
+	local pos, reason = Inventory.AddItem(self, "Inventory", item, x, y)
+	if not pos and x and y then
+		-- self-expanding container: fall back to any free slot if target coords failed
+		pos, reason = Inventory.AddItem(self, "Inventory", item)
+	end
+	if not pos then
+		return pos, reason
+	end
+
+	-- sync to virtual container only after Inventory.AddItem succeeded
+	local cdata = self:GetVirtualContainerData()
+	if not cdata then
+		cdata = self:AddVirtualContainer()
+	end
+	if cdata then
+		local px, py = point_unpack(pos)
+		local currentitem = self:GetItemInSlot("Inventory", false, px, py) or item
+		cdata[3] = cdata[3] or {}
+		local val, idx = table.find_value(cdata[3], currentitem)
+		if val then
+			cdata[3][idx] = currentitem
+		else
+			table.insert(cdata[3], currentitem)
+		end
+	end
+	return pos, reason
 end
 
 function SectorStash:RemoveItem(slot_name, item, no_update)

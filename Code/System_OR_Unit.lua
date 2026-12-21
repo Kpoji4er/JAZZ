@@ -2636,7 +2636,7 @@ function Unit:OnCommandStart()
 	self.traverse_tunnel = false
 	self:SetAimFX(false, self.command and "delayed")
 	if self.action_command then
-		SetCombatActionState(self, self.command == self.action_command and "start" or nil)
+		SetCombatActionState(self, (not self:IsDead() and self.command == self.action_command) and "start" or nil)
 	end
 end
 

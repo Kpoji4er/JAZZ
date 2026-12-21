@@ -430,7 +430,7 @@ if JazzMoveItem_Original then
 		-- Auto-place: fill existing personal stacks first, then place at most one personal stack.
 		if not dest_x and not args.amount and dest_slot then
 			JazzEnsureContainerStackContext(dest)
-			MergeStackIntoContainer(dest, dest_slot, item, false, nil)
+			local merged = MergeStackIntoContainer(dest, dest_slot, item, false, nil)
 			if item.Amount <= 0 then
 				if src then
 					local src_slot = args.src_container_slot_name or args.src_slot
@@ -447,6 +447,10 @@ if JazzMoveItem_Original then
 					InventoryUIRespawn()
 				end
 				return
+			elseif merged then
+				args._jazz_partial_merged = true
+				ObjModified(src)
+				ObjModified(dest)
 			end
 		end
 
@@ -494,15 +498,22 @@ if JazzMoveItem_Original then
 		if prefer_set then
 			rawset(_G, "JazzEjectedAmmoPreferUnit", false)
 		end
-		if type(args) == "table" and args.item and args.dest_container and type(args.dest_container) == "table" and IsValid(args.item) then
-			JazzApplyStackContext(args.item, args.dest_container)
-			-- Safety: never leave Amount > personal max on a unit stack after move.
-			-- Excess goes to squad bag (never silent-delete).
-			if not JazzIsStorageInventory(args.dest_container) and IsKindOf(args.item, "InventoryStack") then
-				local unit = IsKindOfClasses(args.dest_container, "Unit", "UnitData") and args.dest_container
-					or IsKindOfClasses(args.src_container, "Unit", "UnitData") and args.src_container
-				if JazzSpillPersonalStackExcess then
-					JazzSpillPersonalStackExcess(unit, args.item)
+		if type(args) == "table" and args.dest_container and type(args.dest_container) == "table" then
+			-- Ensure every stack in dest_container (including freshly split clones) has the right context cap.
+			JazzEnsureContainerStackContext(args.dest_container)
+			if args._jazz_partial_merged and a and not args.no_ui_respawn and InventoryUIRespawn then
+				InventoryUIRespawn()
+			end
+			-- Safety: ONLY touch args.item as a dest item if it actually moved into dest_container
+			-- (on partial split from storage, args.item remains in src_container with the remainder!).
+			if args.item and IsKindOf(args.item, "InventoryItem") and JazzItemIsInInventory(args.dest_container, args.item) then
+				JazzApplyStackContext(args.item, args.dest_container)
+				if not JazzIsStorageInventory(args.dest_container) and IsKindOf(args.item, "InventoryStack") then
+					local unit = IsKindOfClasses(args.dest_container, "Unit", "UnitData") and args.dest_container
+						or IsKindOfClasses(args.src_container, "Unit", "UnitData") and args.src_container
+					if JazzSpillPersonalStackExcess then
+						JazzSpillPersonalStackExcess(unit, args.item)
+					end
 				end
 			end
 		end

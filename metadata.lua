@@ -1213,6 +1213,7 @@ return PlaceObj('ModDef', {
 		"Code/PushUnitAlert.lua",
 		"Code/System_LootDrops.lua",
 		"Code/System_InventoryStacks.lua",
+		"Code/System_InventoryUX.lua",
 		"Code/System_OR_SquadBag.lua",
 		"Code/System_OR_ItemContainer.lua",
 		"Code/System_UnitInventory.lua",
