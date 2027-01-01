@@ -921,6 +921,318 @@ function OnMsg.NewGame()
 end
 
 
+-- JAZZ-WEAPON-PRESENTATION-001 / AC-033. The stock modeller removes an old
+-- descriptor even when a different slot still needs the same visual. Reconcile
+-- only affected models, from the final selection, after its dependency pass.
+-- No changes to the selected components, class definitions or saved instances.
+local visualHosts = {
+    USAS12=true, GoldenGun=true, AA12=true, AK103=true, Galil_FlagHill=true,
+    HK33=true, HK21=true, M1A=true, M21=true, M14SAW=true, JAZZ_M14_MkIII=true,
+    M60E4=true, M16A2=true, PSG1=true, UZI=true, Bereta92=true, Kimber=true,
+    SWModel10=true, SWModel19=true, SWModel29=true, FG42=true, MP5=true,
+    MP5A2=true, MP5A4=true, MP5K=true, MP5SD=true, AK105=true, HK23e=true,
+}
+-- Preview layout for the large cylindrical art. In these views the free
+-- space below the body is shorter than the default side accessory. Store
+-- the offset and scale in model space, including models with nested parts.
+local compactHosts = {
+    FiveSeven={-21,55}, Glock17={-27,53}, Glock18={-26,52},
+    MP446VIKING={-20,49}, P210={-26,55}, P220={-26,54},
+    P226={-12,76}, USP45={-27,54}, AKSU={-48,100},
+}
+local lowerArt = {
+    JAZZ_TacGrip_M14="WeaponAttA_VerticalGripGlock18",
+    JAZZ_VerticalGrip_M14="WeaponAttA_VerticalGripM14",
+    JAZZ_GrenadeLauncher_M14="WeaponAttA_GrenadeLauncherM14",
+    JAZZ_Bipod_Under="WeaponAttA_BipodM24",
+}
+local opticFoot = {
+    Aimpoint5000=6, PKM_Scope=3, WeaponAttA_ScopeReflex=2, Ithaca_AimPoint=2,
+    WeaponAttA_ScopeCOG=5, ACOGV2=5, WeaponAttA_ScopeThermal=6,
+    WeaponAttA_ScopeLongRange=2, WeaponAttA_ScopeSniperX10=5, SteyrS_Scope=2,
+    M16ScopeX3=29,
+}
+
+local function componentArt(id, slot, class)
+    local descriptor = WeaponComponents[id]
+    local fallback
+    for _, v in ipairs(descriptor and descriptor.Visuals or empty_table) do
+        if v.Slot == slot and v:Match(class) and (v.Entity or "") ~= "" then
+            if not v:IsGeneric() then return v.Entity end
+            fallback = fallback or v.Entity
+        end
+    end
+    return fallback
+end
+
+local function reconcileArt(self, vis)
+    local id, c, parts = self.class, self.components, vis.parts
+    local function remove(slot)
+        if IsValid(parts[slot]) then DoneObject(parts[slot]) end
+        parts[slot] = nil
+    end
+    local function attach(slot, entity, socket, offset, owner)
+        local idx = vis:GetSpotBeginIndex(socket)
+        if idx == -1 or not entity or entity == "" or not IsValidEntity(entity) then return end
+        local obj = parts[slot]
+        if not IsValid(obj) or obj:GetEntity() ~= entity then
+            remove(slot)
+            obj = PlaceObject("AttachmentVisual")
+            obj:ChangeEntity(entity)
+            parts[slot] = obj
+        end
+        local managed = vis.jazzPreviewParts or {}
+        vis.jazzPreviewParts = managed
+        managed[slot] = true
+        obj.fx_actor_class = owner or obj.fx_actor_class
+        vis:Attach(obj,idx)
+        obj:SetAttachOffset(offset or point(0,0,0))
+        return obj
+    end
+    local function at(slot, entity, x, y, z, owner)
+        return attach(slot,entity,"Origin",point(x,y,z),owner)
+    end
+    local function selected(slot)
+        return (c[slot] or "") ~= ""
+    end
+    local function optic(x,y,z)
+        local art = componentArt(c.Scope,"Scope",id)
+        if art then at("Scope",art,x,y,z+(opticFoot[art] or 2),c.Scope) end
+    end
+    -- On/off variants share the housing, not the illumination effect.
+    if c.Side == "JAZZ_FlashlightOff" then
+        local on = WeaponComponents.JAZZ_Flashlight
+        for _, desc in ipairs(on and on.Visuals or empty_table) do
+            if desc:Match(id) then
+                local slot = desc.Slot
+                local art = componentArt(on.id,slot,id)
+                if art then attach(slot,art,slot,nil,c.Side) end
+            end
+        end
+    end
+    if id == "USAS12" then
+        -- Centre the visible bases over the flat section of the handle.
+        -- The lower projection of the 3x mesh extends past its base.
+        local z = c.Scope=="JAZZ_CombatScope_3x" and 162 or
+            c.Scope=="JAZZ_CombatScope_ACOG" and 167 or
+            c.Scope=="JAZZ_Scope_12x" and 168 or 170
+        optic(c.Scope=="JAZZ_Scope_12x" and 78 or 89,1,z)
+    elseif id == "GoldenGun" then
+        -- GoldEquip includes the scope in the mesh. Its modular counterpart
+        -- has separate spots for the chosen sight and its support.
+        if vis:GetEntity()=="Weapon_M14" then
+            attach("Stock","WeaponAttA_StockM14_Plastic","Stock")
+            attach("Magazine","WeaponAttA_MagazineM14_Standard","Magazine")
+            attach("Barrel","WeaponAttA_BarrelM14_Long","Barrel")
+            if selected("Scope") then
+                attach("Mount","WeaponAttA_MountM14","Mount")
+                optic(182,-1,125)
+            end
+            if selected("Muzzle") then
+                at("Muzzle",componentArt(c.Muzzle,"Muzzle",id) or "WeaponAttA_MuzzleM14",759,-2,96,c.Muzzle)
+            end
+        end
+    elseif id == "AA12" then
+        if selected("Rail") or selected("Scope") then
+            attach("Mount1","WeaponAttA_MountAA12_01","Mount1",point(24,0,0),c.Rail)
+            local top = parts.Scope
+            if IsValid(top) then
+                -- Fit the long visual to this short support. The stock mesh
+                -- otherwise crosses the rear upright in the side view.
+                if top:GetEntity() == "WeaponAttA_ScopeSniperX10" then
+                    top:SetScale(59)
+                    top:SetAttachOffset(point(0,0,-1))
+                else
+                    top:SetAttachOffset(point(-17,0,0))
+                end
+            end
+        else remove("Mount1") end
+    elseif id == "AK103" then
+        if c.Rail == "JAZZ_Rail_NATO_AK" then
+            attach("Mount","WeaponAttA_MountAK47","Mount",nil,c.Rail)
+            optic(54,0,101)
+        end
+    elseif id == "Galil_FlagHill" and selected("Scope") then
+        attach("Mount","WeaponAttA_MountGalil","Mount",nil,c.Scope)
+        optic(122,0,125)
+    elseif id == "M1A" then
+        local rail = selected("Rail") or selected("Scope")
+        if rail then
+            at("Mount","JAZZ_M14_OpticsMount",-70,0,-45,c.Rail)
+            optic(116,0,97)
+        end
+        if selected("Side") then
+            local side = at("Side",componentArt(c.Side,"Side",id),388,-46,58,c.Side)
+            if side then side:SetAttachAxis(point(4096,0,0)); side:SetAttachAngle(5400) end
+        end
+        local art = lowerArt[c.Under]
+        if art then
+            local top = c.Under == "JAZZ_Bipod_Under" and 2 or c.Under == "JAZZ_TacGrip_M14" and 1 or 6
+            at("Under",art,398,0,25-top,c.Under)
+        end
+    elseif id == "HK33" and selected("Under") then
+        local art=componentArt(c.Under,"Under",id)
+        if c.Under=="JAZZ_GrenadeLauncher" then art="WeaponAttA_GrenadeLauncherM14" end
+        if art then at("Under",art,c.Under=="JAZZ_GrenadeLauncher" and 397 or 339,0,39,c.Under) end
+    elseif id == "HK21" and c.Under == "JAZZ_TacGrip" then
+        attach("Under","WeaponAttA_VerticalGripGlock18","Under",nil,c.Under)
+    elseif id == "M21" or id == "M14SAW" then
+        -- Vanilla Mountside is a double strip which floats below this custom body.
+        remove("Mountside")
+        if IsValid(parts.Under) then
+            parts.Under:SetAttachOffset(point(-157,4,c.Under=="JAZZ_TacGrip_M14" and -4 or -8))
+        end
+        if IsValid(parts.Side) then parts.Side:SetAttachOffset(point(-207,-14,0)) end
+    elseif id == "JAZZ_M14_MkIII" then
+        if selected("Rail") then
+            attach("Mountside","WeaponAttA_SideMountM14","Mountside",point(0,26,16),c.Rail)
+        else remove("Mountside") end
+        if IsValid(parts.Under) and c.Under=="JAZZ_TacGrip_M14" then
+            parts.Under:SetAttachOffset(point(-12,0,9))
+        end
+    elseif id == "M60E4" then
+        if IsValid(parts.Under) then parts.Under:SetAttachOffset(point(0,0,16)) end
+        if selected("Scope") then optic(15,0,154) end
+    elseif id == "M16A2" and selected("RailSide") then
+        at("Mount3","WeaponAttA_MountFrontCAR15",529,24,73,c.RailSide)
+    elseif id == "PSG1" and selected("Rail") then
+        at("Mountfront","WeaponAttA_FrontMountM24",495,0,92,c.Rail)
+    elseif id == "UZI" and selected("Rail") then
+        attach("Mount2","WeaponAttA_MountUzi_02","Mount",nil,c.Rail)
+    elseif id == "Bereta92" and c.Magazine=="JAZZ_MagLarge_18_20" then
+        attach("Magazine","WeaponAttA_MagazineBeretta_02","Magazine",nil,c.Magazine)
+    elseif id == "Kimber" then
+        if c.Barrel=="JAZZ_BarrelNormal" and IsValid(parts.Muzzle) then
+            parts.Muzzle:SetAttachOffset(point(-59,0,0))
+        end
+        if IsValid(parts.Side) then
+            parts.Side:SetAttachAxis(point(4096,0,0))
+            parts.Side:SetAttachAngle(10800)
+            parts.Side:SetAttachOffset(point(-16,0,-2))
+        end
+    elseif id == "SWModel10" or id == "SWModel19" or id == "SWModel29" then
+        if selected("Side") and c.Barrel=="JAZZ_BarrelShort_Pistol" then
+            local x = id=="SWModel29" and 171 or id=="SWModel19" and 136 or 145
+            local side = at("Side",componentArt(c.Side,"Side",id),x,0,id=="SWModel19" and 42 or 51,c.Side)
+            if side then side:SetAttachAxis(point(4096,0,0)); side:SetAttachAngle(10800) end
+        end
+    elseif id == "FG42" and IsValid(parts.Scope) and parts.Scope:GetEntity()=="FG42SightsUF" then
+        parts.Scope:SetAttachOffset(point(0,0,-13))
+    elseif id == "AK105" and c.Magazine=="JAZZ_MagQuick_AK" and IsValid(parts.Under) then
+        parts.Under:SetAttachOffset(point(29,0,0))
+    elseif id == "HK23e" and selected("Scope") and IsValid(parts.Scope) then
+        -- Keep the rear edges of the long silhouettes clear of the raised
+        -- circular detail. Shorter variants retain their authored position.
+        local x = c.Scope=="JAZZ_Scope_12x" and 58 or
+            c.Scope=="JAZZ_Scope_Scout" and 56 or
+            c.Scope=="JAZZ_NightScope" and 34 or
+            c.Scope=="JAZZ_Scope_6x" and 40 or
+            c.Scope=="JAZZ_Reflex_Aimpoint5000" and 24
+        if x then parts.Scope:SetAttachOffset(point(x,0,0)) end
+        if c.Scope=="JAZZ_Scope_12x" then parts.Scope:SetScale(85) end
+    elseif (id=="MP5" or id=="MP5A2" or id=="MP5A4" or id=="MP5K" or id=="MP5SD")
+        and c.Under=="JAZZ_VerticalGrip" then
+        attach("Under","WeaponAttA_GripMP5","Under",point(0,0,-2),c.Under)
+    end
+    local layout=compactHosts[id]
+    if layout and c.Muzzle=="JAZZ_ImprovisedSuppressor" and IsValid(parts.Side) and IsValid(parts.Muzzle) then
+        local side=parts.Side
+        local offset=side:GetAttachOffset()
+        local short=id=="P226" and c.Barrel=="JAZZ_BarrelShort_Pistol"
+        side:SetAttachOffset(point(short and -23 or layout[1],offset:y(),offset:z()))
+        side:SetScale(short and 50 or layout[2])
+    end
+end
+
+local updateBaseArt = FirearmBase.UpdateVisualObj
+function FirearmBase:UpdateVisualObj(vis)
+    vis = vis or self.visual_obj
+    if not IsValid(vis) or vis.weapon ~= self then return end
+    local c = self.components or empty_table
+    local adjust = visualHosts[self.class] or compactHosts[self.class] or c.Side=="JAZZ_FlashlightOff"
+    -- Extra art has no descriptor to remove it on the next slot preview.
+    for slot in sorted_pairs(vis.jazzPreviewParts or empty_table) do
+        if IsValid(vis.parts[slot]) then DoneObject(vis.parts[slot]) end
+        vis.parts[slot] = nil
+    end
+    if vis.jazzPreviewParts then vis.jazzPreviewParts = nil end
+    local state
+    if self.class=="Korth" then
+        local ergo=c.Handgrip=="JAZZ_Handgrip_Ergo"
+        if c.Barrel=="JAZZ_BarrelNormal" then
+            state=ergo and "jazz_standard_ergo" or "jazz_standard"
+        else state=ergo and "jazz_ergo" or "idle" end
+    elseif self.class=="MK14EBR" then
+        state=c.Magazine=="JAZZ_MagSmall20_10_M14" and "jazz_shortmag" or "idle"
+    elseif self.class=="GoldenGun" then
+        local entity="Weapon_M14"
+        if vis:GetEntity()~=entity then vis:ChangeEntity(entity) end
+    end
+    if state and vis:HasState(state) and vis:GetStateText()~=state then vis:SetState(state) end
+    updateBaseArt(self,vis)
+    if adjust then
+        reconcileArt(self,vis)
+        self:UpdateColorMod(vis)
+        if self.class=="GoldenGun" and vis:GetEntity()=="Weapon_M14" then
+            local function gold(object)
+                if not IsValid(object) then return end
+                object:SetColorModifier(RGB(255,184,69))
+                for i=1,Min(const.MaxColorizationMaterials,object:GetMaxColorizationMaterials()) do
+                    object["SetEditableColor"..i](object,RGB(255,182,56))
+                    object["SetEditableMetallic"..i](object,80)
+                    object["SetEditableRoughness"..i](object,-30)
+                end
+            end
+            gold(vis)
+            for _,slot in ipairs({"Barrel","Mount","Magazine","Muzzle","Scope"}) do gold(vis.parts[slot]) end
+        end
+    end
+end
+
+
+-- Only the visible child is substituted. The FX actor and its lifetime stay
+-- with the stock game. Leave unknown replacements made by other mods intact.
+local throwableDisplay = {
+    TearGasGrenade={"Weapon_SmokeGrenade","Weapon_TearGasGrenade",RGB(177,147,193)},
+    ToxicGasGrenade={"Weapon_SmokeGrenade","Weapon_ToxicGasGrenade",RGB(58,112,72)},
+    ShapedCharge={"Weapon_FragGrenadeM67","MilitaryCamp_Grenade_01"},
+    Molotov={"Weapon_MolotovCocktail","JAZZ_DisplayProps"},
+}
+function OnMsg.ClassesBuilt()
+    local spawn=GrenadeVisual.GameInit
+    function GrenadeVisual:GameInit(...)
+        if spawn then spawn(self,...) end
+        local art=throwableDisplay[self.fx_actor_class]
+        if not art or not IsValidEntity(art[2]) then return end
+        for _,child in ipairs(self:GetAttaches() or empty_table) do
+            if child:GetEntity()==art[1] then
+                child:ChangeEntity(art[2])
+                if art[3] then child:SetColorModifier(art[3]) end
+                if art[2]=="JAZZ_DisplayProps" then child:SetState("bottle") end
+            end
+        end
+    end
+    local function display(self,owner,state)
+        if not IsValidEntity("JAZZ_DisplayProps") then
+            return MeleeWeapon.CreateVisualObj(self,owner)
+        end
+        local obj=self:CreateVisualObjEntity(owner,"JAZZ_DisplayProps")
+        if state~="idle" then obj:SetState(state) end
+        return obj
+    end
+    local function field(self,owner) return display(self,owner,"field") end
+    Bayonet.CreateVisualObj=field
+    Machete.CreateVisualObj=field
+    Machete_Balanced.CreateVisualObj=field
+    Machete_Sharpened.CreateVisualObj=field
+    function PierreMachete:CreateVisualObj(owner)
+        return display(self,owner,"pierre")
+    end
+    function GutHookKnife:CreateVisualObj(owner)
+        return display(self,owner,"idle")
+    end
+end
+
 -- JAZZ-WEAPON-PRESENTATION-001: align donor feed lips with the native magazine.
 -- Absolute offsets in millimetres; preserve the native feed-box centre and top.
 function AK103:UpdateVisualObj(vis)

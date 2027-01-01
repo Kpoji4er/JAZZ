@@ -260,7 +260,7 @@ N,AnchorID,SourceText,Russian,Notes
 259,890000000001153,S&W Model 52 .38 Special Pistol,S&W Model 52 .38 Special Pistol,technical-copy
 260,890000000001152,S&W Model 5906,S&W Model 5906,technical-copy
 261,890000000000503,S&W Model10 .38 Special,S&W Model10 .38 Special,technical-copy
-262,890000000000526,S*W Model19 .357 Combat Magnum,S*W Model19 .357 Combat Magnum,technical-copy
+262,890000000000526,S*W Model19 .357 Combat Magnum,S&W Model 19 .357 Combat Magnum,manual-translation
 263,389917013778,Scorpion,Scorpion,technical-copy
 264,890000000001128,Sea,Sea,technical-copy
 265,890000000000292,SECTOR <sector> STASH,SECTOR <sector> STASH,technical-copy
@@ -277,8 +277,8 @@ N,AnchorID,SourceText,Russian,Notes
 276,124159407418,Springfield 1903,Springfield 1903,technical-copy
 277,111366988214,Steyr Scout,Steyr Scout,technical-copy
 278,890000000000073,StG-44,StG-44,technical-copy
-279,890000000000501,SWModel19,SWModel19,technical-copy
-280,890000000000502,SWModel29,SWModel29,technical-copy
+279,890000000000501,SWModel19,S&W Model 19,manual-translation
+280,890000000000502,SWModel29,S&W Model 29,manual-translation
 281,529687283334,"The <em>""Ghost"" Butler</em> at the <em><SectorName('I16')></em> will be happy to learn that his former employer and friend is still alive","<em>Дворецкий «Призрак»</em> в <em><SectorName('I16')></em> будет рад узнать, что его бывший хозяин и друг ещё жив",manual-translation
 282,183850974191,"The <em>""ghost""</em> has hidden in the <em>cellar</em> of the <em><SectorName('I16')></em>",<em>«Призрак»</em> спрятался в <em>подвале</em> <em><SectorName('I16')></em>,manual-translation
 283,177888276268,The <em>bus gang</em> has arrived at the bus stop in the <em><SectorName('F9')></em>,<em>Автобусная банда</em> прибыла на остановку в <em><SectorName('F9')></em>,manual-translation
@@ -7775,7 +7775,7 @@ N,AnchorID,SourceText,Russian,Notes
 7774,890000000001255,"Высокоточный патрон, помимо прочего имеет хорошее пробитие и какую-никакую экспансивность, какой-то новодел, но мы ничего против не имеем, убивать надо эффективно.","Высокоточный патрон с хорошим пробитием и хоть какой-то экспансивностью. Новодел, но мы не против: убивать надо эффективно.",manual-reviewed-google
 7775,890000000001256,"Это папа калибра .308, патрон хоть и старый, но всё также опасен. Используется по сей день охотниками и ковбоями.","Старший родственник .308: патрон старый, но всё ещё опасный. До сих пор используется охотниками и ковбоями.",manual-reviewed-google
 7776,890000000001297,"Дорогой, мощный и бесполезный, подходит для боевиков, но не для войны.","Дорогой, мощный и бесполезный. Подходит для боевика, но не для войны.",manual-reviewed-google
-7777,890000000001323,"Лазер: плоский CTH до LaserDistance; полный бонус до LaserFullRange, дальше спад. NightOnly=1 — только ночь/подземелье.","Лазер: постоянный CTH до LaserDistance; полный бонус до LaserFullRange, затем спад. NightOnly=1 — только ночью или под землёй.",manual-translation
+7777,890000000001323,"Лазер: плоский CTH до LaserDistance; полный бонус до LaserFullRange, дальше спад. NightOnly=1 — только ночь/подземелье.",Подсветка даёт полный бонус вблизи. С расстоянием он уменьшается. У ночного варианта эффект действует только ночью или под землёй.,manual-translation
 7778,890000000001339,"Ручной пулемет ДП был принят на вооружение РККА в 1927 году и стал одним из первых оружейных образцов, созданных с нуля в молодом Советском государстве. С честью прошел всю Великую Отечественную Войну и уже давно отошел от дел, но тут его нашли вы.","Ручной пулемёт ДП приняли на вооружение РККА в 1927 году. Он стал одним из первых образцов, созданных с нуля в молодом Советском государстве, с честью прошёл всю Великую Отечественную и давно ушёл на покой. Но тут его нашли вы.",manual-reviewed-google
 7779,890000000001352,"Заклинивший автомат калашникова больше не выдуманная история, используйте так, чтобы никто не видел.","Заклинивший автомат Калашникова больше не выдумка. Пользуйтесь так, чтобы никто не видел.",manual-reviewed-google
 7780,890000000001385,Дробь,Дробины,manual-reviewed-google

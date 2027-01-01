@@ -6,6 +6,9 @@ local function present(w)
  local c=w.components or empty_table;local f=family(w)
  if f=='Standard' and c.Handguard=='JAZZ_MP5_HandguardRIS' then f='RIS' end
  w.Entity='JAZZ_MP5_'..f
+ local model=f=='SD' and MP5SD or f=='Short' and MP5K or c.Conversion=='JAZZ_MP5_TriggerA2' and MP5A2 or MP5A4
+ w.DisplayName=model.DisplayName
+ w.DisplayNamePlural=model.DisplayNamePlural or model.DisplayName
  local mag=c.Magazine=='JAZZ_MagDrum_30_50' and '50' or c.Magazine=='JAZZ_MagSmall30_15_MP5' and '15' or '30'
  w.Icon='Mod/e6L4ECj/WeaponIcons/MP5_'..f..'_'..(stocks[c.Stock] or 'Fixed')..'_'..mag..'.png'
  w.AvailableAttacks=c.Conversion=='JAZZ_MP5_TriggerA2' and {'AutoFire','SingleShot','RunAndGun','JAZZ_Zipper'} or {'BurstFire','AutoFire','SingleShot','RunAndGun','JAZZ_Zipper'}
@@ -57,7 +60,7 @@ function MP5:UpdateVisualObj(vis)
  -- The source parts share a common origin; never accumulate attachment offsets.
  for _,slot in ipairs({'Stock','Magazine','Rail'}) do if IsValid(parts[slot]) then parts[slot]:SetAttachOffset(point(0,0,0)) end end
  if IsValid(parts.Magazine) and c.Magazine=='JAZZ_MagSmall30_15_MP5' then parts.Magazine:SetAttachOffset(point(94,0,38)) end
- local z={JAZZ_Reflex_Aimpoint5000=16,JAZZ_Reflex_Closed=3,JAZZ_Reflex_Open=2,JAZZ_Reflex_M68=2,JAZZ_Reflex_Eotech=2,JAZZ_CombatScope_2x=5,JAZZ_CombatScope_FeroZ24=18,JAZZ_Scope_DA15_6x=5}
+ local z={JAZZ_Reflex_Aimpoint5000=7,JAZZ_Reflex_Closed=3,JAZZ_Reflex_Open=2,JAZZ_Reflex_M68=2,JAZZ_Reflex_Eotech=2,JAZZ_CombatScope_2x=5,JAZZ_CombatScope_FeroZ24=18,JAZZ_Scope_DA15_6x=5}
  if IsValid(parts.Scope) then parts.Scope:SetAttachOffset(point(0,0,z[c.Scope] or 0)) end
  -- The Glock-donor tactical grip has a lower clamp than the vertical grip.
  -- Measured RIS bottom 61.42 mm; donor top at this socket 56.86 mm.

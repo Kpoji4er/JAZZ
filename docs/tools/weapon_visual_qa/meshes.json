@@ -1,0 +1,152 @@
+{
+  "Bar_Bipod_Bar_BipFld.m.hgm": {
+    "before": "aba206faaf717fd8669097cf5c4eb7e8c7c26d6ab63971832884737fa6a0f1d3",
+    "after": "0b3dcd441a1789286dd8721c8149e6bb94f33da90bb673917c62059d15879956",
+    "triangles": 1808
+  },
+  "Bar_Bipod_Bar_BipUnfld.m.hgm": {
+    "before": "07b0957960f3b504ab60aab16c543b788021da7718052dc91dfd59b3ef215671",
+    "after": "45f79681b94c686bac1a1f3d4ae2f03e12d840a948399f64f225f0a238687b46",
+    "triangles": 1808
+  },
+  "DP27_Bipod_DP27_FldBip.m.hgm": {
+    "before": "4c6415c20e3c4a12ee9c820430f2f7c5607ecbe5170343e859b22aee9a8fc0a6",
+    "after": "39a2365eab1e9e5d3a905f644ec226501d7f7f3470bbf282171ee736a8c55da1",
+    "triangles": 908
+  },
+  "DP27_Bipod_DP27_UnfldBip.m.hgm": {
+    "before": "7b710ffdaed9c82dce487af6a6b97825ae10fe012522abdf235f6717ddede6df",
+    "after": "ea8642163c1a2054ba2832b1d3e2fa4fd13c98f62ea72b0127c7214c117a5b16",
+    "triangles": 908
+  },
+  "JAZZ_SIG_Carbine_Magazine_Mesh.m.hgm": {
+    "before": "7844e9e81e0c2170be930b611b0df0f624a260e23c02359df8b251dd6eb7db19",
+    "after": "8b315fe682e1298f80159f2acc9d5a42f266ec1605e9c17cd24d281721ebf0f4",
+    "triangles": 1352
+  },
+  "JAZZ_SIG_Carbine_Mesh.m.hgm": {
+    "before": "ed123ff7f65a80338e4250b3ba654dd0569d6f34d9e5c0eff0d69ba4a2768f14",
+    "after": "0016a92727265a3f7db78ebf5eb8ad33b3f7b1341ce7f98574a930da4de70e87",
+    "triangles": 13367
+  },
+  "JAZZ_SIG_Carbine_Stock_Mesh.m.hgm": {
+    "before": "c49ee1db5e07f754bcd566b616d8b1624549c0269f56ee41a57b9a6fe77a206e",
+    "after": "63842ad209d89e152a5849494e3c2fc0c75bfb66be6b2c057ee9e1bcf051c782",
+    "triangles": 839
+  },
+  "JAZZ_SIG_Rail_Mesh.m.hgm": {
+    "before": "964eff1ba4ba6e8f84afb649307bb36ed3f5bbb39198fb919c7e69d0db088210",
+    "after": "881f378b3ba612eef4cd2de174e57d68ddb7b317b9f3abf0fee02f98939e0cf2",
+    "triangles": 366
+  },
+  "JAZZ_SIG_Short_Magazine_Mesh.m.hgm": {
+    "before": "7844e9e81e0c2170be930b611b0df0f624a260e23c02359df8b251dd6eb7db19",
+    "after": "8b315fe682e1298f80159f2acc9d5a42f266ec1605e9c17cd24d281721ebf0f4",
+    "triangles": 1352
+  },
+  "JAZZ_SIG_Short_Mesh.m.hgm": {
+    "before": "2ddebc9ae9361eb40eeb6a48244cf25b8126a38f448f89ed70f22196525f8807",
+    "after": "eeb51500d1c2384ca94434193fff165fdd0bcb0a5612694e4bb598dbada74131",
+    "triangles": 13025
+  },
+  "JAZZ_SIG_Short_Stock_Mesh.m.hgm": {
+    "before": "c49ee1db5e07f754bcd566b616d8b1624549c0269f56ee41a57b9a6fe77a206e",
+    "after": "63842ad209d89e152a5849494e3c2fc0c75bfb66be6b2c057ee9e1bcf051c782",
+    "triangles": 839
+  },
+  "JAZZ_SIG_Sniper_Bipod_Mesh.m.hgm": {
+    "before": "d38d4b51693c799c45a4fa4adeec6f6e68b34ac64a512f467f51f2fbd3bc49bf",
+    "after": "ed52eae250c7d0b96f96c4897688f6d4d886744c053f1b608ffe5e862fa0ba06",
+    "triangles": 2135
+  },
+  "JAZZ_SIG_Sniper_Magazine_Mesh.m.hgm": {
+    "before": "7844e9e81e0c2170be930b611b0df0f624a260e23c02359df8b251dd6eb7db19",
+    "after": "8b315fe682e1298f80159f2acc9d5a42f266ec1605e9c17cd24d281721ebf0f4",
+    "triangles": 1352
+  },
+  "JAZZ_SIG_Sniper_Mesh.m.hgm": {
+    "before": "e102a8d4a7e7846f39ea3a1190025e80c802b7815726ecaa37176a79a8d718a5",
+    "after": "270bca677556cea1ed00e3860f9543b7c368597ec7d5e80e63bcc6d9329b8afd",
+    "triangles": 9356
+  },
+  "JAZZ_SIG_Sniper_Stock_Mesh.m.hgm": {
+    "before": "06613b39c98cb7a1008072ea28f52127bae3a24764ce21964d4002a1d85aec19",
+    "after": "462f0227965f8417fd20b196e061e3ffefe31fdeabffbc00f3593b2266c5c7da",
+    "triangles": 3219
+  },
+  "JAZZ_SIG_Standard_Bipod_Mesh.m.hgm": {
+    "before": "9d7238dfa7cb0d03f1bd362ac8657b8c2283f9de739ded95ffb53f3670c20b2c",
+    "after": "425189627a1e8b3e0a3b0fb5b9bb287e8cd03476f5fe26bdc3681fa55cc11305",
+    "triangles": 708
+  },
+  "JAZZ_SIG_Standard_Magazine_Mesh.m.hgm": {
+    "before": "7844e9e81e0c2170be930b611b0df0f624a260e23c02359df8b251dd6eb7db19",
+    "after": "8b315fe682e1298f80159f2acc9d5a42f266ec1605e9c17cd24d281721ebf0f4",
+    "triangles": 1352
+  },
+  "JAZZ_SIG_Standard_Mesh.m.hgm": {
+    "before": "acbb0303955d251546ad44358ee75224d4ae88a3ddc15b67a7e63f1032c8d7e5",
+    "after": "74bb12680c8685f661a49afa677d2a5788ed9b78e78488656ea1decb4cf4f0c0",
+    "triangles": 14311
+  },
+  "JAZZ_SIG_Standard_Stock_Mesh.m.hgm": {
+    "before": "c49ee1db5e07f754bcd566b616d8b1624549c0269f56ee41a57b9a6fe77a206e",
+    "after": "63842ad209d89e152a5849494e3c2fc0c75bfb66be6b2c057ee9e1bcf051c782",
+    "triangles": 839
+  },
+  "JAZZ_VKS_Mesh.m.hgm": {
+    "before": "9f93419b7e61e6bb9fb0371c45ec8e6bb9cf515c63ed9e6c057b3ed6ab8e3838",
+    "after": "353ed15edf01832f71855fa70860cd922f9f002e1b13b88217c03f954b8cd868",
+    "triangles": 128
+  },
+  "M60E3Bipod_M60E3Bipod.m.hgm": {
+    "before": "e1704f34b465caa994a05b58a952cc9865789a5ba5cd42159aadb9f4f0639737",
+    "after": "6b24e1baff0361fae14072087d3ddc765a45c34628b3de0342214851050f6a3d",
+    "triangles": 3109
+  },
+  "M60E3Bipod_M60E3BipodUnfld.m.hgm": {
+    "before": "7bc47e24cdebdde3b078580d985d44a5e68a697ab836469d26f53b9c6c78b365",
+    "after": "fc134fe8310e02030d1ce20156ef598e8eac6cdfde7b642952a7d29f9e95eab9",
+    "triangles": 3107
+  },
+  "M60E4Bipod_M60E4Bipod.m.hgm": {
+    "before": "0ffde67b824eb5fa7c2fbff44803de002105b0c0c327ae9d179464103b1bd6f8",
+    "after": "6de3c2c2879a7b9c3c6b6afbe2929df2bd94bcf5c0392cbf10206ab4b460d601",
+    "triangles": 922
+  },
+  "M60E4Bipod_M60E4BipodUnfld.m.hgm": {
+    "before": "aff5ab44ff3090104d1a2c3dceff955a157b3b0c84deb7dfa22b8b4128484b89",
+    "after": "79ef4f1fbef1fa5694a0173c3ebf268d9606f0d47e998332dbd7683e20001506",
+    "triangles": 922
+  },
+  "M60_Bipod_M60_Bipod.m.hgm": {
+    "before": "5179cb92782d0a5ec7927970ccf94ffd27a01810c4743ed142accb4aef74bbe7",
+    "after": "8d210ef6c75ba167e82e53d31cb497f2e446da2507317fd452247fe16d129404",
+    "triangles": 1284
+  },
+  "M60_Bipod_M60_BipodUnfld.m.hgm": {
+    "before": "ab5c4d629706a3c80e7661888ba179874ba8b15f142df9a238007ad39aed2139",
+    "after": "ab5c4d629706a3c80e7661888ba179874ba8b15f142df9a238007ad39aed2139",
+    "triangles": 0
+  },
+  "RPD_mag_def_RPD_mag_def.m.hgm": {
+    "before": "8c36b8c0cbe2816853660cde9c3aca16a419758875d55520c476c436a76209de",
+    "after": "4d6bfc3f3d113adf79441cc2b59a18bca58c39f5ee68e06b209a914dc441a4bb",
+    "triangles": 9230
+  },
+  "SVUBipod_SVUFoldBipod.m.hgm": {
+    "before": "18579848aee316ecdee1d0740b973fd3b1d59eb49bca4b87a5929fcf7b4ff860",
+    "after": "06e0c45914a155b367683fad14f875d0e359fbd2ed30df1fca13fdab57f129c3",
+    "triangles": 1747
+  },
+  "SVUBipod_SVUUnfoldBipod.m.hgm": {
+    "before": "e4e9af2401490bc00c154bb0b51d8d0f6008f8560a19baf713f8c2ae3bba396c",
+    "after": "7abb4a9f16cfd70596685969f310539986a04d596ee3c974d992757ddb49c42b",
+    "triangles": 1748
+  },
+  "U100_bipod_unfld_U100_bipod_unfld.m.hgm": {
+    "before": "e87f84bce1e42801604090bace6d0d13dc2bbfa4ea71d3ed5f3f07e139346b80",
+    "after": "7353ba2efc15bf9870a7f45373a3415219f0faf9a6c795fc50e9fe2981e95173",
+    "triangles": 492
+  }
+}

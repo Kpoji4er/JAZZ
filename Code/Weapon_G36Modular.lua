@@ -59,28 +59,37 @@ function G36:UpdateVisualObj(vis)
  end
  entity('Magazine',c.Magazine=='JAZZ_MagDrum_30_100_cumbersome' and 'JAZZ_G36_Drum' or 'JAZZ_G36_Magazine')
  local folded=c.Stock=='JAZZ_G36_StockFolded' or c.Stock=='JAZZ_StockFolded' or c.Stock=='JAZZ_StockLightFolded'
- entity('Stock',folded and 'JAZZ_G36_StockFolded' or 'JAZZ_G36_Stock')
+ if c.Stock=='JAZZ_StockHeavy' then entity('Stock','WeaponAttA_StockHKG36_03',point(-139,-4,110))
+ else entity('Stock',folded and 'JAZZ_G36_StockFolded' or 'JAZZ_G36_Stock') end
  if c.Muzzle=='JAZZ_G36_Muzzle' or c.Muzzle=='JAZZ_DefMuzzle' then entity('Muzzle','JAZZ_G36_'..f..'_Muzzle')
  elseif IsValid(p.Muzzle) then
   -- The authored flash hider is removed here. Seat replacement equipment on
   -- the bare barrel socket, not on the removed flash hider's forward tip.
-  p.Muzzle:SetAttachOffset(vis:GetSpotLocPos(vis:GetSpotBeginIndex('Muzzletip')))
+  local tip=vis:GetSpotBeginIndex('Muzzletip')
+  if tip~=-1 then vis:Attach(p.Muzzle,tip);p.Muzzle:SetAttachOffset(point(0,0,0)) end
  end
  entity('Mount','JAZZ_G36_'..(f=='Short' and 'Short' or 'Standard')..'_SideRails')
  local own=c.Scope=='JAZZ_G36_Ironsight' or c.Scope=='JAZZ_G36Sight' or c.Scope=='JAZZ_G36Scope'
  if own then
   entity('Scope',c.Scope=='JAZZ_G36_Ironsight' and 'JAZZ_G36_Rail' or 'JAZZ_G36_Optic',point(-70,0,-195))
- elseif IsValid(p.Scope) then p.Scope:SetAttachOffset(point(0,0,-20))
+ elseif IsValid(p.Scope) then
+  local long=c.Scope=='JAZZ_Scope_12x' or c.Scope=='JAZZ_NightScope' or c.Scope=='JAZZ_Scope_6x' or c.Scope=='JAZZ_Scope_Scout'
+  p.Scope:SetAttachOffset(point(long and -68 or -29,0,-18))
  end
  if IsValid(p.Rail) then
-  entity('Rail','JAZZ_G36_Rail');p.Rail:SetVisible(not own)
+  if own then DoneObject(p.Rail);p.Rail=nil
+  else entity('Rail','JAZZ_G36_Rail') end
  end
  if IsValid(p.Under) then
-  -- Both fore-ends bottom out at 81.85 mm. The tactical donor's clamp
-  -- reaches only 72.86 mm at the shared socket; other bases stay unchanged.
-  p.Under:SetAttachOffset(point(c.Under=='JAZZ_GrenadeLauncher' and f=='Short' and 80 or 0,0,c.Under=='JAZZ_TacGrip' and 10 or 0))
+  local launcher=c.Under=='JAZZ_GrenadeLauncher'
+  local height=(c.Under=='JAZZ_TacGrip' or launcher) and 12 or 8
+  p.Under:SetAttachOffset(point(launcher and f=='Short' and 80 or 0,0,height))
  end
- if IsValid(p.Side) then p.Side:SetAttachAxis(point(4096,0,0));p.Side:SetAttachAngle(5400) end
+ if IsValid(p.Side) then
+  -- Face the visible side housing away from the rail.
+  p.Side:SetAttachAxis(point(4096,0,0))
+  p.Side:SetAttachAngle(-5400)
+ end
 end
 G36c.Setcomponents=G36.Setcomponents
 G36c.SetWeaponComponent=G36.SetWeaponComponent

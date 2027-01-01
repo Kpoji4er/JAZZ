@@ -7,6 +7,21 @@ function OnMsg.ClassesBuilt()
  for _,id in ipairs({"CarlGustafM2","M1A1Bazooka","M72LAW","M202FLASH","RPG22"}) do
   g_Classes[id].UpdateRocket=internal_rocket
  end
+ -- The cabinet clone has a separate model. Its decorative part must not
+ -- spawn an OrdnanceVisual FX child in addition to the authored mesh.
+ function Panzerfaust3:UpdateVisualObj(vis)
+  if not vis or vis==self.visual_obj then return RocketLauncher.UpdateVisualObj(self,vis) end
+  if not IsValid(vis) or vis.weapon~=self then return end
+  Firearm.UpdateVisualObj(self,vis)
+  if IsValid(vis.jazzPreviewRound) then DoneObject(vis.jazzPreviewRound) end
+  vis.jazzPreviewRound=nil
+  if self.ammo and self.ammo.Amount>0 then
+   local part=PlaceObject("AttachmentVisual")
+   part:ChangeEntity("JAZZ_Panzerfaust3_Round")
+   vis:Attach(part,vis:GetSpotBeginIndex("Origin"))
+   vis.jazzPreviewRound=part
+  end
+ end
  function Panzerfaust3:UpdateRocket()
   local vis=self.visual_obj
   if not IsValid(vis) then return end

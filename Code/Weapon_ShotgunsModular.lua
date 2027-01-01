@@ -33,11 +33,20 @@ rawset(R870, "UpdateVisualObj", function(self, vis)
  present(self);vis=vis or self.visual_obj
  if not IsValid(vis) or vis.weapon~=self then return end
  if vis:GetEntity()~=self.Entity then vis:ChangeEntity(self.Entity) end
+ local tac=is_tactical(self)
+ local pistol=self.components.Stock=='JAZZ_R870_PistolStock'
+ if tac then
+  local compact=self.components.Barrel=='JAZZ_R870_BarrelShort'
+  local state=compact and (pistol and 'jazz_compact_pistol' or 'jazz_compact') or (pistol and 'jazz_pistol' or 'idle')
+  if vis:HasState(state) and vis:GetStateText()~=state then vis:SetState(state) end
+ end
  FirearmBase.UpdateVisualObj(self,vis)
  for _,slot in ipairs({'Barrel','Stock','Handguard'}) do
   local part=(vis.parts or empty_table)[slot]
   if IsValid(part) then
-   if is_tactical(self) then DoneObject(part);vis.parts[slot]=nil
+   if tac and pistol and slot=='Stock' and vis:HasState('jazz_pistol') then
+    vis:Attach(part,vis:GetSpotBeginIndex('Origin'));part:SetAttachOffset(point(-24,0,24))
+   elseif tac then DoneObject(part);vis.parts[slot]=nil
    else vis:Attach(part,vis:GetSpotBeginIndex('Origin'));part:SetAttachOffset(point(0,0,0)) end
   end
  end

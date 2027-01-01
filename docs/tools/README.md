@@ -1,5 +1,11 @@
 # `docs/tools` — скрипты агентов и аудита
 
+## Повторная проверка моделей в окне модификаций
+
+- `weapon_visual_qa/orientation.py` проверяет игровые HGM по `meshes.json`. Для воспроизведения правки из исходных файлов укажите `--source <папка Meshes> --output <новая папка>`. Нужны NumPy и SciPy.
+- `weapon_visual_qa/variants.py --source <папка Entities> --output <новая папка>` собирает варианты Korth, Mk 14 EBR и R870 и проверяет исходный HK69A1. Уже исправленный HK69A1 пропускается. Скрипты не устанавливают результат.
+- `weapon_visual_qa/props.py --source <папка Entities> --output <новая папка>` создаёт четыре декоративные модели и описание `JAZZ_DisplayProps.ent`. Использует существующий материал KorthRev, изменения в исходную папку не пишет.
+
 - `_clean_pasgt_meshy.py`: Blender `-- --input GLB --output DIR`; удаляет топологически изолированные плавники Meshy, сваривает совпадающие вершины, локально сглаживает поверхность с пределом 0,4% высоты и вызывает `prepare_export_mesh`. Сохраняет исходные loop UV, отдельные PASGT.blend/GLB, cleanup.json и manifest для `render_meshy_armor.py --interior`; исходник не меняет.
 
 - `_check_convoy_lifecycle.py`: `python docs/tools/_check_convoy_lifecycle.py` (requires `lupa`); executes production convoy Lua with deterministic engine stubs. Checks blocked routes, old-save recovery, cargo refunds, HQ reserve cleanup and dispatch reuse; does not edit saves.

@@ -90,7 +90,13 @@ local function visuals(self,vis)
  end
  if IsValid(parts.Scope) then
   local crest=family_name=="SIG" and 131.9 or f=="Mini" and 129.782 or 136.91
-  parts.Scope:SetAttachOffset(point(0,0,crest-150+(optic_z[c.Scope] or 2)))
+  local shift=f=="Mini" and c.Scope=="JAZZ_CombatScope_2x" and 44 or 0
+  if c.Scope=="JAZZ_Scope_12x" then
+   -- Keep both ends of the visual on the short rail.
+   parts.Scope:SetScale(f=="Mini" and 84 or 100)
+   if f=="Mini" then shift=30;crest=crest-1 end
+  end
+  parts.Scope:SetAttachOffset(point(shift,0,crest-150+(optic_z[c.Scope] or 2)))
  end
 end
 for _,cls in ipairs(hosts) do cls.Setcomponents=setcomponents;cls.SetWeaponComponent=setcomponent;cls.UpdateVisualObj=visuals end

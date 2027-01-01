@@ -1744,6 +1744,13 @@ local JazzLiveWeaponIcons = {
 -- Missing or extra nonempty components deliberately fail exact matching.
 function JazzWeaponIcon_GetCaptured(item)
   if not item or not item.components or not item.class or not item.Entity then return nil end
+  local c=item.components
+  if item.class=="G3SniperV1" and item.Entity=="JAZZ_G3_Sniper" and
+      c.Barrel=="JAZZ_G3_BarrelSniper" and c.Stock=="JAZZ_G3_StockFixed" and
+      c.Magazine=="JAZZ_MagSmall20_10_G3" and c.Scope=="JAZZ_Scope_DA15_6x" and
+      c.Muzzle=="JAZZ_G3_Muzzle" and c.Bipod=="JAZZ_Bipod" then
+    return "Mod/e6L4ECj/WeaponIcons/Live/G3SniperV1__default.png"
+  end
   local parts = {}
   for slot, component in pairs(item.components) do
     if component and component ~= "" then
@@ -1931,9 +1938,29 @@ end)()
 
 function JazzWeaponIcon_BindItemImage(img, item)
     if not img or img.window_state=="destroying" then return false end
+    if img.jazzFullImageRect then
+        img:SetImageRect(img.jazzFullImageRect)
+        img.jazzFullImageRect=nil
+    end
     if not item then JazzNativeWeaponBinder.clear(img);return false end
     local icon = JazzWeaponIcon_GetCaptured(item) or (item.GetItemUIIcon and item:GetItemUIIcon()) or item.Icon
+    if icon=="Mod/e6L4ECj/WeaponIcons/Live/VZ58__default.png" then
+        JazzNativeWeaponBinder.clear(img)
+        img:SetImage("Mod/e6L4ECj/WeaponIcons/VZ58.png")
+        return true
+    end
     if icon then img:SetImage(icon) end
+    if item.class=="G3SniperV1" and icon=="Mod/e6L4ECj/WeaponIcons/Live/G3SniperV1__default.png" then
+        JazzNativeWeaponBinder.clear(img)
+        return true
+    end
+    if item.class=="Panzerfaust3" and icon=="Mod/e6L4ECj/WeaponIcons/Panzerfaust3.png"
+        and not (item.ammo and item.ammo.Amount>0) then
+        JazzNativeWeaponBinder.clear(img)
+        img.jazzFullImageRect=img.ImageRect
+        img:SetImageRect(box(0,0,217,165))
+        return true
+    end
     return JazzNativeWeaponBinder.bind(img, item, JazzNativeWeaponRegistry, JazzNativeWeaponSelector)
 end
 
@@ -2004,9 +2031,22 @@ function OnMsg.WeaponModifiedSuccessSync()
 	JazzWeaponIcon_ScheduleWeaponDisplayRefresh()
 end
 
+local artTextInset = {
+	Agram2000=true, Bayonet=true, FG42=true, G3SniperV1=true, GutHookKnife=true,
+	HK23e=true, HK69A1=true, M3GreaseGun=true, M60=true, MAT49=true,
+	MP5K=true, MP7=true, MPL=true, Machete=true, Machete_Balanced=true,
+	Machete_Sharpened=true, P90=true, PPSH=true, Panzerfaust3=true, PierreMachete=true,
+	RPD=true, RPK=true, RPK74=true, SR3M=true, SpectreM4=true,
+	Trench_Shovel=true, UMP45=true, UZI=true
+}
 local JazzWeaponIcon_OldOnContextUpdate = XInventoryItem.OnContextUpdate
 function XInventoryItem:OnContextUpdate(item, ...)
 	JazzWeaponIcon_OldOnContextUpdate(self, item, ...)
+	if self.idItemImg then
+		local compact = item and (item.class=="GutHookKnife" or item.class=="Trench_Shovel")
+		local pad = item and artTextInset[item.class] and (compact and 24 or 51) or 15
+		self.idItemImg:SetPadding(box(compact and 9 or 15,compact and 28 or 15,pad,15))
+	end
 	if not item then
 		JazzWeaponIcon_BindItemImage(self.idItemImg, nil)
 		return

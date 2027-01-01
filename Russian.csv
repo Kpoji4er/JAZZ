@@ -5876,8 +5876,8 @@ Move to a new location and then shoot the closest enemy.","<em>Раз в ход<
 890000000000498,Colt M1917 .45 Service Revolver,Colt M1917 .45 Service Revolver,,jazz:InventoryItem/ColtM1917.lua:14 | jazz:items.lua:17797
 890000000000499,Korth Revolver,Korth Revolver,,jazz:InventoryItem/Korth.lua:14 | jazz:items.lua:18257
 890000000000500,Manurhin MR 73,Manurhin MR 73,,jazz:InventoryItem/MR73.lua:14 | jazz:items.lua:17980
-890000000000501,SWModel19,SWModel19,,jazz:InventoryItem/SWModel19.lua:14 | jazz:items.lua:17849
-890000000000502,SWModel29,SWModel29,,jazz:InventoryItem/SWModel29.lua:14 | jazz:items.lua:18048
+890000000000501,SWModel19,S&W Model 19,,jazz:InventoryItem/SWModel19.lua:14 | jazz:items.lua:17849
+890000000000502,SWModel29,S&W Model 29,,jazz:InventoryItem/SWModel29.lua:14 | jazz:items.lua:18048
 890000000000503,S&W Model10 .38 Special,S&W Model10 .38 Special,,jazz:InventoryItem/SWModel10.lua:14 | jazz:items.lua:17605
 890000000000504,Webley Mk VI,Webley Mk VI,,jazz:InventoryItem/Webley.lua:14 | jazz:items.lua:17920
 890000000000505,Welrod,Welrod,,jazz:InventoryItem/Welrod.lua:14 | jazz:items.lua:15784
@@ -5934,8 +5934,8 @@ Move to a new location and then shoot the closest enemy.","<em>Раз в ход<
 890000000000522,Colt M1917 .45 Service Revolver,Colt M1917 .45 Service Revolver,,jazz:InventoryItem/ColtM1917.lua:13 | jazz:items.lua:17796
 890000000000523,Korth Revolver,Korth Revolver,,jazz:InventoryItem/Korth.lua:13 | jazz:items.lua:18256
 890000000000524,Manurhin MR 73,Manurhin MR 73,,jazz:InventoryItem/MR73.lua:13 | jazz:items.lua:17979
-890000000000525,SWModel29,SWModel29,,jazz:InventoryItem/SWModel29.lua:13 | jazz:items.lua:18047
-890000000000526,S*W Model19 .357 Combat Magnum,S*W Model19 .357 Combat Magnum,,jazz:InventoryItem/SWModel19.lua:13 | jazz:items.lua:17848
+890000000000525,SWModel29,S&W Model 29,,jazz:InventoryItem/SWModel29.lua:13 | jazz:items.lua:18047
+890000000000526,S*W Model19 .357 Combat Magnum,S&W Model 19 .357 Combat Magnum,,jazz:InventoryItem/SWModel19.lua:13 | jazz:items.lua:17848
 890000000000527,S&W Model10 .38 Special,S&W Model10 .38 Special,,jazz:InventoryItem/SWModel10.lua:13 | jazz:items.lua:17604
 890000000000528,Webley Mk VI,Webley Mk VI,,jazz:InventoryItem/Webley.lua:13 | jazz:items.lua:17919
 890000000000529,Welrod,Welrod,,jazz:InventoryItem/Welrod.lua:13 | jazz:items.lua:15783
@@ -6524,7 +6524,7 @@ Move to a new location and then shoot the closest enemy.","<em>Раз в ход<
 Я хотел перехватить этот отряд, но вы успели перебить основную часть. Хорошая работа","Я всё думал, сколько людей ещё потеряет Легион, прежде чем поймёт: в этих джунглях его кто-то очень не любит.
 Я собирался перехватить этот отряд, но вы успели перебить большую часть. Хорошая работа.",,jazz-maps:items.lua:31264
 890000000001321,"Пулемет? Ой-ля-ля, вот это я понимаю!","Пулемет? Ой-ля-ля, вот это я понимаю!",,jazz-maps:items.lua:28379
-890000000001323,"Лазер: плоский CTH до LaserDistance; полный бонус до LaserFullRange, дальше спад. NightOnly=1 — только ночь/подземелье.","Лазер: постоянный CTH до LaserDistance; полный бонус до LaserFullRange, затем спад. NightOnly=1 — только ночью или под землёй.",,jazz:items.lua:32120
+890000000001323,"Лазер: плоский CTH до LaserDistance; полный бонус до LaserFullRange, дальше спад. NightOnly=1 — только ночь/подземелье.",Подсветка даёт полный бонус вблизи. С расстоянием он уменьшается. У ночного варианта эффект действует только ночью или под землёй.,,jazz:items.lua:32120
 890000000001324,"Разблокирует режим <em>Стрельбы очередями</em> ","Разблокирует режим <em>Стрельбы очередями</em> ",,jazz:items.lua:32115
 890000000001325,Ах! Пулемет и Фидель станут лучшими друзья.,Ах! Пулемет и Фидель станут лучшими друзья.,,jazz-maps:items.lua:28354
 890000000001328,"Играем грубо, да? Ну, у меня полный карман хлопушек спецом для таких контуженных!","Играем грубо, да? Ну, у меня полный карман хлопушек спецом для таких контуженных!",,jazz-maps:items.lua:25445

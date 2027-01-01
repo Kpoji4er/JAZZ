@@ -1051,13 +1051,13 @@ N,AnchorID,SourceText,English,Notes
 1050,890000000000498,Colt M1917 .45 Service Revolver,Colt M1917 .45 Service Revolver,technical-copy
 1051,890000000000499,Korth Revolver,Korth Revolver,technical-copy
 1052,890000000000500,Manurhin MR 73,Manurhin MR 73,technical-copy
-1053,890000000000501,SWModel19,SWModel19,technical-copy
-1054,890000000000502,SWModel29,SWModel29,technical-copy
+1053,890000000000501,SWModel19,S&W Model 19,manual-translation
+1054,890000000000502,SWModel29,S&W Model 29,manual-translation
 1055,890000000000503,S&W Model10 .38 Special,S&W Model10 .38 Special,technical-copy
 1056,890000000000504,Webley Mk VI,Webley Mk VI,technical-copy
 1057,890000000000505,Welrod,Welrod,technical-copy
 1058,890000000000506,Если промахнусь - это будет залёт!,"If I miss, my ass will be hanging in the breeze!",vanilla-reverse
-1059,890000000000526,S*W Model19 .357 Combat Magnum,S*W Model19 .357 Combat Magnum,technical-copy
+1059,890000000000526,S*W Model19 .357 Combat Magnum,S&W Model 19 .357 Combat Magnum,manual-translation
 1060,890000000000530,"Рон... милый... прости, что покидаю тебя первой...","Ron... I'm sorry, honey... I have to be the one who leaves first...",vanilla-reverse
 1061,890000000000534,Предатерей надо вешать!,Traitors should hang!,old-bilingual-source
 1062,890000000000535,Что? Ты меня подставлять?,What? Why you be jammin' on me?,vanilla-reverse
@@ -8927,7 +8927,7 @@ Task: <task>",manual-translation
 8924,890000000001255,"Высокоточный патрон, помимо прочего имеет хорошее пробитие и какую-никакую экспансивность, какой-то новодел, но мы ничего против не имеем, убивать надо эффективно.","A precision round with good penetration and at least some expansion. A modern reproduction, but we have no objection; killing should be efficient.",manual-reviewed-google
 8925,890000000001256,"Это папа калибра .308, патрон хоть и старый, но всё также опасен. Используется по сей день охотниками и ковбоями.","The .308's older cousin: an old round, but dangerous still. Hunters and cowboys use it to this day.",manual-reviewed-google
 8926,890000000001297,"Дорогой, мощный и бесполезный, подходит для боевиков, но не для войны.","Expensive, powerful, and pointless. Suited to an action movie, not a war.",manual-reviewed-google
-8927,890000000001323,"Лазер: плоский CTH до LaserDistance; полный бонус до LaserFullRange, дальше спад. NightOnly=1 — только ночь/подземелье.","Laser: flat CTH out to LaserDistance; full bonus through LaserFullRange, then falloff. NightOnly=1 — night or underground only.",manual-translation
+8927,890000000001323,"Лазер: плоский CTH до LaserDistance; полный бонус до LaserFullRange, дальше спад. NightOnly=1 — только ночь/подземелье.",The bonus is strongest at close range and falls off with distance. The night variant only works at night or underground.,manual-translation
 8928,890000000001339,"Ручной пулемет ДП был принят на вооружение РККА в 1927 году и стал одним из первых оружейных образцов, созданных с нуля в молодом Советском государстве. С честью прошел всю Великую Отечественную Войну и уже давно отошел от дел, но тут его нашли вы.",The DP light machine gun entered Red Army service in 1927 and was among the first weapons designed from scratch by the young Soviet state. It served with distinction through World War II and retired long ago—until you found it.,manual-reviewed-google
 8929,890000000001352,"Заклинивший автомат калашникова больше не выдуманная история, используйте так, чтобы никто не видел.",A jammed Kalashnikov is no longer a myth. Just make sure nobody sees you using it.,manual-reviewed-google
 8930,890000000001385,Дробь,Pellets,manual-reviewed-google

@@ -1,5 +1,9 @@
 # Weapons and components
 
+## Inspecting a weapon
+
+Rotate the SIG to see the outside of the stock from both sides. The Korth preview shows each barrel and grip combination. On the Mk 14 EBR, the shorter magazine sits closer to the body. Flashlight options in the workshop now say whether the light is on or off.
+
 The M14 and M21 are one rifle on the existing models. The sniper kit costs 1000 parts, fits the existing ART scope, renames the rifle M-21, switches it to the sniper class, disables automatic fire, and raises grouping to 45. The shop keeps the M14. The modify cabinet has not been checked in game yet.
 
 

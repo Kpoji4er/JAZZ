@@ -418,6 +418,351 @@ function ModifyWeaponDlg:PayCosts(costs)
 	return VanillaPayCosts(self, filtered)
 end
 
+-- Weapon art is selected per host. The generic inventory component icon is
+-- still the fallback for unknown combinations and for other mods.
+local kitArt = {
+    JAZZ_SIG_BarrelStandard="SIG_Standard_Standard_Plain_Standard",
+    JAZZ_SIG_BarrelShort="SIG_Short_Standard_Plain_Standard",
+    JAZZ_SIG_BarrelCarbine="SIG_Carbine_Standard_Plain_Standard",
+    JAZZ_SIG_BarrelSniper="SIG_Sniper_Standard_Plain_Standard",
+    JAZZ_AEK_762="AEK973S", JAZZ_AEK_545="AEK971",
+    JAZZ_MP5_BarrelShort="MP5_Short_Cap_30", JAZZ_MP5_BarrelNormal="MP5_Standard_Fixed_30",
+    JAZZ_MP5_BarrelSD="MP5_SD_Fixed_30", JAZZ_MP5_HandguardRIS="MP5_RIS_Fixed_30",
+    JAZZ_MP5_HandguardStandard="MP5_Standard_Fixed_30", JAZZ_MP5_StockCap="MP5_Standard_Cap_30",
+    JAZZ_MP5_StockFixed="MP5_Standard_Fixed_30", JAZZ_MP5_StockRetracted="MP5_Standard_Retracted_30",
+    JAZZ_MP5_StockSliding="MP5_Standard_Sliding_30", JAZZ_MP5_Muzzle="MP5_Standard_Fixed_30",
+    JAZZ_MP5_TriggerA2="MP5_Standard_Fixed_30", JAZZ_MP5_TriggerA4="MP5_Standard_Sliding_30",
+    JAZZ_G36_BarrelNormal="G36_Standard", JAZZ_G36_BarrelShort="G36_Short",
+    JAZZ_G36_BarrelMG="G36_MG", JAZZ_G36Scope="G36_Standard", JAZZ_G36_Ironsight="G36_Short",
+    JAZZ_G3_BarrelShort="G3_Short_Retracted", JAZZ_G3_BarrelSniper="G3_Sniper_Fixed",
+    JAZZ_G3_BarrelNormal="G3_Standard_Fixed", JAZZ_G3_StockRetracted="G3_Standard_Retracted",
+    JAZZ_G3_StockTelescopic="G3_Standard_Telescopic", JAZZ_G3_StockFixed="G3_Standard_Fixed",
+    JAZZ_Beryl_BarrelMini="Beryl_Mini_Frame_Plain_Standard",
+    JAZZ_Beryl_UnderGL="Beryl_Standard_Frame_GL_Standard",
+    JAZZ_SCAR_H="SCAR_H_Standard", JAZZ_SCAR_L="SCAR_L_Standard", JAZZ_SCAR_SSR="SCAR_SSR",
+    JAZZ_SCAR_BarrelShort="SCAR_L_Short", JAZZ_SCAR_BarrelLong="SCAR_L_Long",
+    JAZZ_SCAR_BarrelNormal="SCAR_L_Standard", JAZZ_R870_TacticalKit="R870Tactical",
+    JAZZ_R870_BarrelShort="R870_Short_Stock", JAZZ_R870_Barrel="R870_Normal_Stock",
+    JAZZ_R870_Stock="R870_Normal_Stock", JAZZ_R870_PistolStock="R870_Normal_Pistol",
+    JAZZ_K98_ModernKit="K98_Modern",
+    JAZZ_Mosin1891="MOSIN_1891", JAZZ_MosinM38="MOSIN_M38", JAZZ_MosinObrez="MOSIN_Obrez",
+}
+-- A full kit thumbnail must keep the neighbouring options of this item.
+-- Read the presentation image only. No inventory objects are changed here.
+local function kitPicture(item, weapon)
+    local id, slot = item.id, item.Slot
+    local base = kitArt[id]
+    local path = weapon and weapon.Icon
+    if not base or type(path) ~= "string" then return base end
+    local series, kind, stock, suffix = path:match("/WeaponIcons/(%w+)_(%w+)_(%w+)([_%w]*)%.png$")
+    if (series ~= "G3" and series ~= "MP5" and series ~= "R870") or base:sub(1, #series + 1) ~= series .. "_" then return base end
+    if slot == "Barrel" then
+        kind = base:match("^%w+_(%w+)_")
+        if series == "G3" then
+            if kind == "Sniper" then stock = "Fixed"
+            elseif kind == "Short" and stock == "Fixed" then stock = "Telescopic" end
+        elseif series == "MP5" and kind == "Standard" and weapon.components and weapon.components.Handguard == "JAZZ_MP5_HandguardRIS" then
+            kind = "RIS"
+        end
+    elseif slot == "Stock" then
+        local choice = base:match("^%w+_%w+_(%w+)")
+        if series == "G3" and ((kind == "Sniper" and choice ~= "Fixed") or (kind == "Short" and choice == "Fixed")) then return base end
+        stock = choice
+    elseif slot == "Handguard" and (kind == "Standard" or kind == "RIS") then
+        kind = id == "JAZZ_MP5_HandguardRIS" and "RIS" or "Standard"
+    end
+    return series .. "_" .. kind .. "_" .. stock .. suffix
+end
+
+local partArt = {
+    JAZZ_SIG_Rail="Rails/WeaponAttA_MountUzi_01",
+    JAZZ_Beryl_Rail="Rails/AKSeriaMount", JAZZ_Dovetail_AK="Rails/WeaponAttA_MountAK47",
+    JAZZ_Handguard_RIS="Handguard/JAZZ_HK33HandguardMod",
+    JAZZ_FNFAL_TacHandguard="Handguard/JAZZ_HK33HandguardMod",
+    JAZZ_MagDrum_30_50="Magazine/HK33_MagDrum", JAZZ_MagDrum_30_100_HK33="Magazine/HK33_MagDrum",
+    JAZZ_MagDrum_30_100_cumbersome="Magazine/HK33_MagDrum", JAZZ_MagLarge_25_USAS="Magazine/Thompson_MagDrum",
+    JAZZ_MagQuick_G36="Magazine/G36_Mag30", JAZZ_MagSmall20_10_G3="Magazine/VSS_Mag10",
+    JAZZ_MagSmall30_20="Magazine/Mini14_Mag20", JAZZ_MagNormalFine_PISTOL_9="Magazine/P226_Mag15",
+    JAZZ_Handgrip_Ergo="Handgrip/P226_Handgrip_Ergo_v2",
+    JAZZ_Handgrip_Default="Handgrip/P226_Handgrip_Default",
+    JAZZ_Conversion_Garand="Rails/G3Mount", JAZZ_Conversion_Gewehr="Rails/ValVSSMount",
+    JAZZ_Conversion_Springfield="Rails/ValVSSMount",
+    JAZZ_Conversion_STG="Rails/G3Mount", JAZZ_Conversion_G43="Rails/G3Mount",
+    JAZZ_Conversion_SVT="Rails/ValVSSMount", JAZZ_Conversion_Mosin="Rails/ValVSSMount",
+}
+local chipArt = {
+    JAZZ_FlashlightOff="FlashlightOff", JAZZ_Flashlight="JAZZ_Flashlight",
+    JAZZ_StockNo="JAZZ_StockNo", JAZZ_AKSU_VerticalGrip="JAZZ_AKSU_VerticalGrip",
+}
+-- Use the existing side photograph when the common preset shows a different
+-- silhouette. Rectangles are source pixels and affect only this popup.
+local details = {
+    VZ58={
+        JAZZ_StockHeavy={0,29,91,117}, JAZZ_Handguard_RIS={174,12,252,93},
+        JAZZ_VerticalGrip={195,58,226,94}, JAZZ_MagQuick={131,60,211,145},
+        JAZZ_Handgrip_Ergo={90,58,125,102},
+    },
+    M2Carbine={JAZZ_StockLightUnFolded={0,26,123,148}, JAZZ_StockNo={0,33,96,136}},
+    Ithaca={JAZZ_StockNo={0,27,97,133}},
+    UZI={JAZZ_StockNormal={0,7,146,150}},
+    M1A={JAZZ_HandguardM1ARail={134,20,243,125}},
+    Galil={Galil_Handguard_Default={145,23,231,110}},
+    AKSU={JAZZ_AKSU_VerticalGrip={224,39,274,108}},
+    FNFAL={JAZZ_SuppressorImproved={259,48,324,113}},
+    FiveSeven={JAZZ_PistolSuppressor={86,5,162,80}},
+    USP45={JAZZ_PistolSuppressor={87,6,162,81}},
+    MP7={JAZZ_PistolSuppressor={231,14,324,110}},
+    Korth={JAZZ_Handgrip_Ergo={0,26,63,108}},
+    MR73={JAZZ_Handgrip_Ergo={0,28,65,108}},
+    G36={JAZZ_G36Scope={100,0,174,65},JAZZ_MagQuick_G36={144,68,218,151}},
+    M4A1={JAZZ_Handguard_RIS={159,8,252,100}},
+    M16A4={JAZZ_Handguard_RIS={151,7,247,101}},
+}
+local function hostPicture(host,id)
+    if host=="G36c" and id=="JAZZ_G36Scope" then host="G36" end
+    local rect=details[host] and details[host][id]
+    if rect then return host.."__"..WeaponComponents[id].Slot.."-"..id,rect end
+end
+local defaultArt = GetWeaponComponentIcon
+function GetWeaponComponentIcon(item, weapon)
+    local id, host = item.id, weapon and weapon.class
+    local live = hostPicture(host,id)
+    if live then return "Mod/e6L4ECj/WeaponIcons/Live/"..live..".png" end
+    if kitArt[id] then return "Mod/e6L4ECj/WeaponIcons/"..kitPicture(item, weapon)..".png" end
+    local pic = partArt[id]
+    if id=="JAZZ_StockNormal" and host=="UZI" then pic="Stock/UZI_Stock" end
+    if id=="JAZZ_MagDrum_30_100_G3" then pic="Magazine/HK33_MagDrum" end
+    if id=="JAZZ_MG5_Scope" then pic="Optics/2x" end
+    if id=="JAZZ_StockHeavy" and (host=="G36" or host=="G36c") then pic="Stock/G36_Stock_Normal" end
+    if id=="JAZZ_MagDrum_30_50" and host=="UZI" then pic="Magazine/UZI_MagDrum" end
+    if id=="JAZZ_Handgrip_Ergo" and (host=="P210" or host=="P226") then pic=nil end
+    if pic then return "Mod/e6L4ECj/WeaponComponents/"..pic..".png" end
+    if chipArt[id] then return "Mod/e6L4ECj/Icons/Upgrades/Chips/"..chipArt[id]..".png" end
+    local path = defaultArt(item,weapon)
+    if (not path or path=="") and item.Slot=="Handguard" then
+        return "Mod/e6L4ECj/WeaponComponents/Handguard/JAZZ_HK33Handguard.png"
+    end
+    return path
+end
+
+-- Only the captions in the popup are qualified. The stored presets keep
+-- their original translation IDs and the actor stays in its selected state.
+local mountLabels = {
+    JAZZ_Conversion_STG="ZF4", JAZZ_Conversion_G43="ZF4",
+    JAZZ_Conversion_SVT="PU", JAZZ_Conversion_Mosin="PU",
+    JAZZ_Conversion_Gewehr="ZF", JAZZ_Conversion_Springfield="Springfield",
+    JAZZ_Conversion_Garand="Garand",
+}
+local function previewCaption(menu)
+    local state = menu.previewState or empty_table
+    local item = state.rollover or state.selected
+    if type(item)~="table" then return end
+    local label
+    if item.id=="JAZZ_FlashlightOff" or item.id=="JAZZ_Flashlight" then
+        label = T{986684088828, "<desc> (<flags>)", desc=item.DisplayName,
+            flags=item.id=="JAZZ_FlashlightOff" and T(549548241533,"Off") or T(336462699824,"On")}
+    elseif item.id=="JAZZ_FNFAL_TacHandguard" and WeaponComponents.JAZZ_Handguard_RIS then
+        label = WeaponComponents.JAZZ_Handguard_RIS.DisplayName
+    elseif mountLabels[item.id] then
+        label = T{986684088828, "<desc> (<flags>)", desc=T(267247026099,"Mount"),
+            flags=Untranslated(mountLabels[item.id])}
+    end
+    if label and menu.idPreview then
+        local title = menu.idPreview:ResolveId("idTitle")
+        if title then title:SetText(label) end
+    end
+end
+
+-- Fit the initial preview in the area clear of the property column and slot
+-- strip. Use projected bounds, including attachments. Leave user zoom alone.
+local function fitPreview(dlg,model)
+    if not IsValid(model) or model~=dlg.weaponModel or model:GetParent()~=g_Cabinet or
+        dlg.currentZoom~=dlg.minZoom or not IsValid(g_Cabinet) then return end
+    local screen=UIL.GetScreenSize()
+    local w,h=screen:x(),screen:y()
+    local original=model.jazzPreviewOrigin
+    if not original then
+        original={scale=model:GetScale(),offset=model:GetAttachOffset()}
+        model.jazzPreviewOrigin=original
+    end
+    -- Both a long and a short variant start from the same unmodified scale.
+    model:SetScale(original.scale)
+    model:SetAttachOffset(original.offset)
+    local points={}
+    local left,right
+    local function include(object)
+        if not IsValid(object) or not object:GetVisible() or object:GetEntity()=="" then return end
+        local bounds=object:GetEntityBBox()
+        if not bounds then return end
+        for _,x in ipairs({bounds:minx(),bounds:maxx()}) do
+            for _,y in ipairs({bounds:miny(),bounds:maxy()}) do
+                for _,z in ipairs({bounds:minz(),bounds:maxz()}) do
+                    local p=object:GetRelativePoint(x,y,z)
+                    local u=g_Cabinet:GetLocalPoint(p):x()
+                    left=Min(left or u,u)
+                    right=Max(right or u,u)
+                    points[#points+1]=p
+                end
+            end
+        end
+    end
+    include(model)
+    for _,part in pairs(model.parts or empty_table) do include(part) end
+    include(model.jazzPreviewRound)
+    if not left then return end
+    -- Some entities have no Center marker. Use the midpoint of the whole
+    -- silhouette as the cabinet pivot, including its visible attachments.
+    local shift=point((left+right)/2,0,0)
+    local delta=g_Cabinet:GetRelativePoint(shift)-g_Cabinet:GetPos()
+    local offset=original.offset-shift
+    local factor=1000
+    local lower = dlg.idChoicePopup and 175 or 243
+    for _,p in ipairs(points) do
+        local _,pt=GameToScreen(p-delta)
+        if pt then
+            local dx,dy=abs(pt:x()-w/2),pt:y()-h/2
+            if dx>0 then factor=Min(factor,MulDivRound(w,235,dx)) end
+            if dy>0 then factor=Min(factor,MulDivRound(h,lower,dy)) end
+        end
+    end
+    local scale=Max(35,MulDivRound(original.scale,factor,1000))
+    model:SetAttachOffset(MulDivRound(offset,scale,original.scale))
+    model:SetScale(scale)
+    -- The slot pointer is drawn in the dialog background. Moving a 3D
+    -- object alone leaves its old screen position in the cached UI.
+    dlg:Invalidate()
+end
+-- Use the actual translated XText height. In a long list the native
+-- property panel can end below the bottom edge of the screen.
+local function fitEffectText(dlg)
+    local props = dlg.idWeaponProps
+    local list = props and props[1]
+    local note = list and list[#list]
+    if not note or note.TextStyle ~= "WeaponModExtraModifications" then return end
+    local screen = UIL.GetScreenSize()
+    local bottom = MulDivRound(screen:y(), 915, 1000)
+    local base = note.parent.scale:x()
+    local room = Min(470, MulDivRound(screen:x(), 188, base))
+    local function resize(width, ratio)
+        local logical = MulDivRound(width, 1000, ratio)
+        note:SetMaxWidth(logical)
+        note:SetMinWidth(logical)
+        note:SetScaleModifier(point(ratio, ratio))
+    end
+    -- Restore the original type size on a shorter hover. Keep the right
+    -- edge fixed when making more space for wrapped lines.
+    if note.ScaleModifier:x() ~= 1000 or note.MaxWidth ~= 400 then
+        resize(400, 1000)
+        WaitNextFrame(1)
+    end
+    for ratio = 1000, 750, -50 do
+        if props[1] ~= list or list[#list] ~= note then return end
+        if note.box:miny() > 0 and note.box:miny() + note.text_height <= bottom then return end
+        resize(room, ratio)
+        WaitNextFrame(1)
+    end
+end
+
+local updateProps = ModifyWeaponDlg.UpdateWeaponProps
+function ModifyWeaponDlg:UpdateWeaponProps(...)
+    updateProps(self,...)
+    local model=self.weaponModel
+    if not IsValid(model) then return end
+    if self:GetThread("jazz_fit_preview") then self:DeleteThread("jazz_fit_preview") end
+    self:CreateThread("jazz_fit_preview",function()
+        -- Fit a changed preview on its first rendered frame. Only the
+        -- initial view needs a second pass once the camera has settled.
+        local opening=not model.jazzPreviewOrigin
+        WaitNextFrame(1)
+        fitPreview(self,model)
+        fitEffectText(self)
+        if opening then
+            Sleep(240)
+            fitPreview(self,model)
+        end
+    end)
+end
+
+-- The stock popup centres its description on the hovered button, often
+-- covering that very part. Reserve the left column for the description.
+-- The row stays above the selected slot, with the right column unobscured.
+local function placeChoicePopup(menu, dlg)
+    local card, row = menu.idPreview, menu.idList
+    if not card or not row or card.parent ~= row.parent then return end
+    local area = menu.GetSafeAreaBox
+    local left, _, right = area(menu)
+    local screen = UIL.GetScreenSize()
+    local gap = ScaleXY(menu.scale, 10, 0)
+    local props = dlg.idWeaponProps
+    if not props or props.box:minx() <= left then return end
+    left = Max(left, MulDivRound(screen:x(), 38, 1000))
+    right = Min(right, props.box:minx() - gap)
+    if right - left < ScaleXY(card.scale, card.MaxWidth, 0) then return end
+    local width = MulDivRound(right - left, 1000, card.parent.scale:x())
+    card.parent:SetMinWidth(width)
+    menu.GetSafeAreaBox = function(popup)
+        local x, y, x2, y2 = area(popup)
+        local x1 = Min(left, Max(x, x2 - popup.measure_width))
+        return x1, y, Min(x2, Max(right, x1 + popup.measure_width)), y2
+    end
+    local layout = menu.OnLayoutComplete
+    menu.OnLayoutComplete = function(popup)
+        layout(popup)
+        local anchor, b = popup:GetAnchor(), row.box
+        local start = popup.box:minx()
+        local x = anchor:minx() + (anchor:sizex() - b:sizex()) / 2
+        x = Max(start, Min(x, popup.box:maxx() - b:sizex()))
+        row:SetBox(x, b:miny(), b:sizex(), b:sizey(), true)
+    end
+    -- Clicking through the empty space still closes the menu and the
+    -- model remains draggable. Preserve normal button and gamepad focus.
+    menu.PointInWindow = function(_, pt)
+        return row:MouseInWindow(pt) or card:MouseInWindow(pt)
+    end
+    return true
+end
+
+-- Compare the two laid-out panels, including the translated description
+-- and owner label. Long kits can fill the space left by a short tooltip.
+local function fitChoiceCard(menu, dlg)
+    local card = menu.idPreview
+    card:SetMargins(box(0, 0, 0, 0))
+    if menu:GetThread("jazz_card_fit") then menu:DeleteThread("jazz_card_fit") end
+    local original = card.jazzOriginalWidth or card.MaxWidth
+    card.jazzOriginalWidth = original
+    local function resize(ratio)
+        local width = MulDivRound(original, 1000, ratio)
+        card:SetMaxWidth(width)
+        card:SetMinWidth(width)
+        card:SetScaleModifier(point(ratio, ratio))
+    end
+    if card.ScaleModifier:x() ~= 1000 then resize(1000) end
+    if not card:GetVisible() then return end
+    menu:CreateThread("jazz_card_fit", function()
+        for ratio = 950, 750, -50 do
+            WaitNextFrame(1)
+            local props = dlg.idWeaponProps
+            local info = props and props.parent and props.parent[1]
+            if not info or info == props or menu.idPreview ~= card or not card:GetVisible() then return end
+            if card.box:miny() >= info.box:maxy() + 8 then return end
+            resize(ratio)
+        end
+        -- At minimum text scale some kits still overlap the owner line.
+        -- Use the empty space next to the buttons after layout settles.
+        WaitNextFrame(1)
+        local props = dlg.idWeaponProps
+        local info = props and props.parent and props.parent[1]
+        local row = menu.idList
+        if not row or not info or info == props or menu.idPreview ~= card or not card:GetVisible() then return end
+        local b, choices = card.box, row.box
+        local shift = info.box:maxy() + 10 - b:miny()
+        if shift > 0 and b:maxx() + 8 <= choices:minx() and b:maxy() + shift <= choices:maxy() then
+            local margin = MulDivRound(shift, 1000, card.scale:y())
+            card:SetMargins(box(0, margin, 0, -margin))
+        end
+    end)
+end
+
 -- Hide folded craft options in the modify popup (fold/unfold stays a combat toggle).
 function WeaponComponentWindowClass:ToggleOptions()
 	local modifyWeaponDlg = self:ResolveId("node")
@@ -440,9 +785,51 @@ function WeaponComponentWindowClass:ToggleOptions()
 		popup_ctx = SubContext(self.context, { slot = slot_view })
 	end
 	local ctxMenu = XTemplateSpawn("WeaponModChoicePopup", modifyWeaponDlg, popup_ctx)
+    local leftCard = placeChoicePopup(ctxMenu, modifyWeaponDlg)
 	ctxMenu:SetZOrder(999)
 	ctxMenu:SetAnchor(self.box)
 	ctxMenu:Open()
+    local show = ctxMenu.ModifyPartPreview
+    ctxMenu.ModifyPartPreview = function(popup, ...)
+        show(popup, ...)
+        if leftCard then fitChoiceCard(popup, modifyWeaponDlg) end
+        previewCaption(popup)
+    end
+    for _, button in ipairs(ctxMenu.idList or empty_table) do
+        local _,rect=hostPicture(modifyWeaponDlg.weaponClone and modifyWeaponDlg.weaponClone.class,button.itemId)
+        if button.itemId=="JAZZ_G36_Ironsight" then rect={120,22,257,61} end
+        if rect and button.idIcon then
+            button.idIcon:SetImageRect(box(rect[1],rect[2],rect[3],rect[4]))
+            button.idIcon:SetImageFit("smallest")
+            button.idIcon:SetPadding(box(4,3,4,17))
+        elseif kitArt[button.itemId] and button.idIcon then
+            button.idIcon:SetImageFit("width")
+        end
+        -- A resource icon inherits its inventory size (108 x 110) unless
+        -- bounded here. Keep its original affordability tint, clear of the art.
+        local cost = button.idSpecialPartCost
+        if cost and cost:GetVisible() then
+            local pic = cost:GetImage()
+            if pic == "Mod/e6L4ECj/Icons/Items/JAZZ_BarrelParts.png" or pic == "Mod/e6L4ECj/Icons/Items/JAZZ_ScopeParts.png" then
+                cost:SetHAlign("right")
+                cost:SetMargins(box(0, 1, 1, 0))
+                cost:SetMaxWidth(26)
+                cost:SetMaxHeight(26)
+                cost:SetImageFit("smallest")
+            end
+        end
+        if button.itemId == "JAZZ_MP5_TriggerA2" or button.itemId == "JAZZ_MP5_TriggerA4" then
+            -- The two presets share a silhouette. Display their existing
+            -- localized names in the free corner above the thumbnail.
+            local badge = XText:new({
+                HAlign = "left", VAlign = "top", Margins = box(5, 1, 0, 0),
+                TextStyle = "PDARolloverTextBold", Translate = true,
+                HandleMouse = false, ChildrenHandleMouse = false,
+            }, button)
+            badge:SetText(WeaponComponents[button.itemId].DisplayName)
+            badge:Open()
+        end
+    end
 	ctxMenu.OnDelete = function()
 		if not modifyWeaponDlg.context then
 			return
@@ -491,8 +878,95 @@ local function JAZZ_ModifyUiSpotPos(obj, names)
 	end
 end
 
+-- Several kits share a model origin across meshes. Other previews move
+-- the selected part relative to its socket. Draw the line to the visible
+-- detail in the cabinet, leaving world models and their sockets alone.
+local kitPointerSlots = {
+    Stock=true, Magazine=true, Muzzle=true, Bipod=true, Rail=true,
+}
+local function previewPointer(model, slot)
+    if not IsValid(g_Cabinet) or not IsValid(model) or model:GetParent() ~= g_Cabinet then return end
+    local entity = model:GetEntity()
+    if slot == "Conversion" and entity:match("^MOSIN_") then
+        -- The PU option has no separate mesh until an optic is selected.
+        local spot = JAZZ_ModifyUiSpotPos(model, {"Scope"})
+        local body = model:GetEntityBBox()
+        if spot and body then
+            local p = model:GetLocalPoint(spot)
+            return model:GetRelativePoint(p:x(), p:y(), body:minz() + MulDivRound(body:sizez(), 4, 5))
+        end
+    end
+    local kit = entity:match("^JAZZ_(%w+)")
+    if slot == "Barrel" and (kit == "G36" or entity == "JAZZ_AEK973S") then
+        -- This kit replaces the whole silhouette. Point inside the body,
+        -- clear of the adjacent side option and the edge of the image.
+        local grip = JAZZ_ModifyUiSpotPos(model, {"Hand_l_grip"})
+        local body = model:GetEntityBBox()
+        if grip and body then
+            local p = model:GetLocalPoint(grip)
+            return model:GetRelativePoint(MulDivRound(p:x(), 3, 4), p:y(),
+                p:z() + MulDivRound(body:maxz() - p:z(), 1, 4))
+        end
+    end
+    if kit == "MP5" then
+        if slot == "Handguard" then return JAZZ_ModifyUiSpotPos(model, {"Hand_l_grip"}) end
+        if slot == "Conversion" then return JAZZ_ModifyUiSpotPos(model, {"Trigger"}) end
+    end
+    local parts = model.parts or empty_table
+    local part = parts[slot]
+    local components = model.weapon and model.weapon.components
+    if entity == "USAS12" and slot == "Scope" and not IsValid(part) then
+        -- The empty choice has no socket. Point at the top of the handle.
+        return model:GetRelativePoint(89, 1, 162)
+    end
+    local bipod = slot == "Under" and components and components.Under == "JAZZ_Bipod_Under"
+    if bipod and IsValid(parts.Bipod) then part = parts.Bipod end
+    local shared = kit == "G3" or kit == "G36" or kit == "MP5" or kit == "SIG"
+    local onKit = shared and (kitPointerSlots[slot] or (kit == "G36" and slot == "Scope"))
+    if (entity == "JAZZ_R870_Body" and (slot == "Barrel" or slot == "Stock")) or
+        (entity == "M2Carbine" and slot == "Muzzle") or
+        (entity == "Weapon_RPK74" and slot == "Barrel") or
+        (entity == "M92" and slot == "Magazine") then onKit = true end
+    if not IsValid(part) or not part:GetVisible() or part:GetEntity() == "" then
+        if onKit and slot == "Muzzle" then return JAZZ_ModifyUiSpotPos(model, {"Muzzletip","Muzzle"}) end
+        return
+    end
+    local mesh = part:GetEntity()
+    if mesh == "JAZZ_VZ58_StockModern" or mesh == "JAZZ_VZ58_MagQuick" or mesh == "UziWoodenStock" then
+        onKit = true
+    end
+    if not onKit and not bipod then
+        if not (model.jazzPreviewParts and model.jazzPreviewParts[slot]) and
+            kit ~= "M14" and not (model.weapon and model.weapon.class == "Kimber") then return end
+        local off = part:GetAttachOffset()
+        if off:x() == 0 and off:y() == 0 and off:z() == 0 then return end
+    end
+    local bounds = part:GetEntityBBox()
+    if not bounds then return end
+    -- Stay on the solid edges of open frames instead of their empty centre.
+    local x, z = 50, 50
+    if bipod or mesh == "JAZZ_SIG_Sniper_Bipod" then z = 93
+    elseif entity == "Weapon_RPK74" and slot == "Barrel" then x, z = 67, 29
+    elseif entity == "M92" and slot == "Magazine" then z = 65
+    elseif mesh == "JAZZ_VZ58_MagQuick" then x, z = 36, 50
+    elseif mesh == "JAZZ_VZ58_StockModern" then x, z = 5, 50
+    elseif mesh == "UziWoodenStock" then x, z = 27, 52
+    elseif entity == "JAZZ_R870_Body" and slot == "Barrel" then x, z = 78, 70
+    elseif mesh == "JAZZ_R870_PistolStock" then x, z = 26, 44
+    elseif mesh == "JAZZ_R870_Stock" then x, z = 17, 46
+    elseif slot == "Stock" then x, z = 5, 62
+    elseif slot == "Scope" then
+        if mesh == "JAZZ_G36_Rail" then z = 43
+        elseif mesh == "JAZZ_G36_Optic" then x, z = 16, 64 end
+    end
+    return part:GetRelativePoint(bounds:minx() + MulDivRound(bounds:sizex(), x, 100),
+        (bounds:miny() + bounds:maxy()) / 2, bounds:minz() + MulDivRound(bounds:sizez(), z, 100))
+end
+
 local JAZZ_GetWeaponSpotPosForModifyUI = GetWeaponSpotPosForModifyUI
 function GetWeaponSpotPosForModifyUI(weaponModel, drawToSpot)
+	local target = previewPointer(weaponModel, drawToSpot)
+	if target then return target end
 	local names = JAZZ_RailUiSpots[drawToSpot]
 	if names then
 		local pos = JAZZ_ModifyUiSpotPos(weaponModel, names)
