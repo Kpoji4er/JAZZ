@@ -169,7 +169,8 @@ jobs:
   verify_downloads:
     if: ${{ inputs.verify_downloads }}
     name: Verify existing release downloads
-    runs-on: ubuntu-latest
+    # Python 3.12.10 has a Linux x64 build for 24.04.
+    runs-on: ubuntu-24.04
     permissions:
       # Draft release assets require write-level repository access.
       contents: write

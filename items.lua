@@ -53744,7 +53744,7 @@ PlaceObj('WeaponComponentVisual', {
 							id = "JAZZ_MagLarge_50",
 						}),
 						PlaceObj('ModItemWeaponComponent', {
-							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_MagDrum_30_100.png",
+							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_MagDrum_30-100.png",
 							Cost = 50,
 							DisplayName = T(494349827673, --[[ModItemWeaponComponent JAZZ_MagDrum_30_100_G3 DisplayName]] "Бубен"),
 							Icon = "UI/Icons/Upgrades/galil_magazine_large",
@@ -53791,7 +53791,7 @@ PlaceObj('WeaponComponentVisual', {
 							id = "JAZZ_MagDrum_30_100_G3",
 						}),
 						PlaceObj('ModItemWeaponComponent', {
-							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_MagDrum_30_100.png",
+							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_MagDrum_30-100.png",
 							Cost = 50,
 							DisplayName = T(494349827673, --[[ModItemWeaponComponent JAZZ_MagDrum_30_100_HK33 DisplayName]] "Бубен"),
 							Icon = "UI/Icons/Upgrades/galil_magazine_large",
@@ -57202,7 +57202,7 @@ PlaceObj('WeaponComponentVisual', {
 							id = "JAZZ_MagDrum_30_50",
 						}),
 						PlaceObj('ModItemWeaponComponent', {
-							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_MagDrum_35_71.png",
+							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_MagDrum_35-71.png",
 							Cost = 50,
 							DisplayName = T(475365498057, --[[ModItemWeaponComponent JAZZ_MagDrum_35_71 DisplayName]] "Бубен"),
 							Icon = "UI/Icons/Upgrades/galil_magazine_large",
@@ -57346,7 +57346,7 @@ PlaceObj('WeaponComponentVisual', {
 							id = "JAZZ_MagDrum_30_75",
 						}),
 						PlaceObj('ModItemWeaponComponent', {
-							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_MagDrum_30_100.png",
+							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_MagDrum_30-100.png",
 							Cost = 50,
 							DisplayName = T(494349827673, --[[ModItemWeaponComponent JAZZ_MagDrum_30_100 DisplayName]] "Бубен"),
 							Icon = "UI/Icons/Upgrades/galil_magazine_large",
@@ -57454,7 +57454,7 @@ PlaceObj('WeaponComponentVisual', {
 							id = "JAZZ_MagDrum_30_100_cumbersome",
 						}),
 						PlaceObj('ModItemWeaponComponent', {
-							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_MagBelt_40_100.png",
+							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_MagBelt_40-100.png",
 							Cost = 50,
 							DisplayName = T(325946124810, --[[ModItemWeaponComponent JAZZ_MagBelt_40_100 DisplayName]] "Короб"),
 							Icon = "UI/Icons/Upgrades/galil_magazine_large",
@@ -57522,7 +57522,7 @@ PlaceObj('WeaponComponentVisual', {
 							id = "JAZZ_MagBelt_40_100",
 						}),
 						PlaceObj('ModItemWeaponComponent', {
-							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_MagBelt_100_200.png",
+							ChipIcon = "Mod/e6L4ECj/Icons/Upgrades/Chips/JAZZ_MagBelt_100-200.png",
 							Cost = 100,
 							DisplayName = T(504310573707, --[[ModItemWeaponComponent JAZZ_MagBelt_100_200 DisplayName]] "Увеличенный короб"),
 							Icon = "UI/Icons/Upgrades/galil_magazine_large",

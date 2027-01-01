@@ -2,6 +2,29 @@
 import tempfile,zipfile,random
 from pathlib import Path
 from _prepare_release_assets import distribute
+from _pack_suite_release import check_item_resources, collect_files, parse_ignore_files
+
+
+with tempfile.TemporaryDirectory(prefix='jazz-release-items-') as temp:
+    root = Path(temp)
+    metadata = (Path(__file__).resolve().parents[2] / 'metadata.lua').read_text(encoding='utf-8-sig')
+    ignore = parse_ignore_files(metadata)
+    for path in ('tmp/output.png', '.tmp/scratch.png', 'Sounds/tmp/sample.opus', 'Icons/mag-100.png'):
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_bytes(b'sample')
+    items = root / 'items.lua'
+    items.write_text('"Mod/e6L4ECj/Sounds/tmp/sample.opus", "Mod/e6L4ECj/Icons/mag-100.png"')
+    files = collect_files(root, ignore)
+    assert root / 'tmp/output.png' not in files and root / '.tmp/scratch.png' not in files
+    check_item_resources(root, files, 'e6L4ECj')
+    for missing in ('Sounds/tmp/sample.opus', 'Icons/mag-100.png'):
+        try:
+            check_item_resources(root, [p for p in files if p != root / missing], 'e6L4ECj')
+        except RuntimeError as exc:
+            assert missing in str(exc)
+        else:
+            raise AssertionError('missing resource accepted: ' + missing)
+print('PASS: TMP sounds, root scratch exclusion and items.lua resources')
 
 with tempfile.TemporaryDirectory(prefix='jazz-release-parts-') as temp:
     root=Path(temp);archive=root/'package.zip'

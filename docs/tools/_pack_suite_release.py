@@ -239,6 +239,18 @@ def collect_files(root: Path, ignore_patterns: list[str]) -> list[Path]:
     return files
 
 
+def check_item_resources(root: Path, files: list[Path], mod_id: str) -> None:
+    """Check literal core image and sound paths against the filtered file list."""
+    items = (root / "items.lua").read_text(encoding="utf-8-sig")
+    references = re.findall(
+        rf"""["']Mod/{re.escape(mod_id)}/([^"'\r\n]+\.(?:png|opus))["']""", items, re.I
+    )
+    packaged = {path.relative_to(root).as_posix().casefold() for path in files}
+    missing = sorted({path for path in references if path.casefold() not in packaged})
+    if missing:
+        raise RuntimeError(f"Missing {len(missing)} items.lua resources in ZIP: " + ", ".join(missing[:20]))
+
+
 def write_zip(zip_path: Path, folder: str, files: list[Path], root: Path) -> None:
     zip_path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
@@ -299,6 +311,8 @@ def build_one(spec: dict, repo: Path, sha: str, out_dir: Path, tag: str, stage_r
     stage = stage_root / spec["folder"]
     materialize(repo, sha, stage)
     files = collect_files(stage, ignore)
+    if spec["folder"] == "jazz":
+        check_item_resources(stage, files, spec["mod_id"])
     artifact = f"{spec['artifact_prefix']}-{tag}.zip"
     zip_path = out_dir / artifact
     write_zip(zip_path, spec["folder"], files, stage)

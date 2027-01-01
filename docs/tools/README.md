@@ -1108,6 +1108,7 @@ Feedback round 2: `_weapon_feedback_chainmail.py` продлевает суще�
 
 
 - `_prepare_release_assets.py` / `_test_release_assets.py`: независимые ZIP-части больших релизных пакетов, distribution manifest и проверка байтов/лимита.
+- Сборщик комплекта проверяет прямые ссылки на PNG и OPUS из основного items.lua после фильтрации файлов. Тест упаковки сохраняет Sounds/tmp и исключает корневые tmp и .tmp.
 - `weapon_layer_icons/edit_ak103_magazines.py`: официальный editor save списка магазинов АК-103 и барабана-донора АКМ, immutable baseline; `normalize_editor_save.py --ak103-magazines` сохраняет scoped delta.
 
 ### Installed soft contour and AK-family review (6235)
