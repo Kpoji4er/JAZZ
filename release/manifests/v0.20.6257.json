@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "release_version": {
+    "display": "0.20-6257",
+    "tag": "v0.20.6257",
+    "source": "Kpoji4er/JAZZ@8bf1afbf53801b254484698d65775c919ded38ce:metadata.lua",
+    "version_major": 0,
+    "version_minor": 20,
+    "revision": 6257
+  },
+  "game": {
+    "lua_revision": 233360,
+    "saved_with_revision": 366685
+  },
+  "commonlib": {
+    "version": "1.11",
+    "build": 1080,
+    "commit": "714168d1657a62eda80fce0b5390641f7d259f23"
+  },
+  "packages": [
+    {
+      "name": "JAZZ",
+      "repository": "Kpoji4er/JAZZ",
+      "mod_id": "e6L4ECj",
+      "commit": "8bf1afbf53801b254484698d65775c919ded38ce",
+      "version_major": 0,
+      "version_minor": 20,
+      "version": 6257,
+      "metadata_display": "0.20-6257",
+      "artifact": "JAZZ-v0.20.6257.zip",
+      "sha256": "d7cdd795a9ac8db9038cc54ad9eb1b431217bda6e30fe2a3ea08116d5aa4244f"
+    },
+    {
+      "name": "JAZZ-assets",
+      "repository": "Kpoji4er/JAZZ-assets",
+      "mod_id": "pDGDhr",
+      "commit": "2fd632bcb77d392b0cb490e66cf0f2286aba83be",
+      "version_major": 0,
+      "version_minor": 2,
+      "version": 668,
+      "metadata_display": "0.02-668",
+      "artifact": "JAZZ-assets-v0.20.6257.zip",
+      "sha256": "b8ae9ba76d72632e43a2e3ce88b9a2796e42c0e1c5d89602c888f8be4291766b"
+    },
+    {
+      "name": "JAZZ-maps",
+      "repository": "Kpoji4er/JAZZ-maps",
+      "mod_id": "FhNNYd",
+      "commit": "1bfa274ef38e29fa3f936a66d5c122e43348528f",
+      "version_major": 1,
+      "version_minor": 7,
+      "version": 5205,
+      "metadata_display": "1.07-5205",
+      "artifact": "JAZZ-maps-v0.20.6257.zip",
+      "sha256": "c81f85518503f32eb20f0fb409cf9a6d84a731cab912d913af39ddb87ddc710b"
+    },
+    {
+      "name": "JAZZ-units",
+      "repository": "Kpoji4er/JAZZ-units",
+      "mod_id": "Dv3mFVN",
+      "commit": "d4cdcba9065b756fdf1a049e877ceeb24e588343",
+      "version_major": 0,
+      "version_minor": 19,
+      "version": 2345,
+      "metadata_display": "0.19-2345",
+      "artifact": "JAZZ-units-v0.20.6257.zip",
+      "sha256": "24cd6d0811f8daa2ef6f60413a4b6bc9fe09dbc5aa031599ecf7af1416c0ef7a"
+    }
+  ],
+  "distribution": [
+    {
+      "package": "JAZZ",
+      "artifacts": [
+        {
+          "artifact": "JAZZ-v0.20.6257.zip",
+          "sha256": "d7cdd795a9ac8db9038cc54ad9eb1b431217bda6e30fe2a3ea08116d5aa4244f",
+          "bytes": 135910250
+        }
+      ]
+    },
+    {
+      "package": "JAZZ-assets",
+      "artifacts": [
+        {
+          "artifact": "JAZZ-assets-v0.20.6257-part01.zip",
+          "sha256": "86e30f0e8f078d805a5b338d40b76f79c07e878e760b2c7a0a6500f98f4dd90c",
+          "bytes": 1608327262
+        },
+        {
+          "artifact": "JAZZ-assets-v0.20.6257-part02.zip",
+          "sha256": "3509291c6ca18e8335feb97c2f08b2c6744594d417413f5fd78d24132281cae1",
+          "bytes": 1303482123
+        }
+      ]
+    },
+    {
+      "package": "JAZZ-maps",
+      "artifacts": [
+        {
+          "artifact": "JAZZ-maps-v0.20.6257.zip",
+          "sha256": "c81f85518503f32eb20f0fb409cf9a6d84a731cab912d913af39ddb87ddc710b",
+          "bytes": 308182940
+        }
+      ]
+    },
+    {
+      "package": "JAZZ-units",
+      "artifacts": [
+        {
+          "artifact": "JAZZ-units-v0.20.6257.zip",
+          "sha256": "24cd6d0811f8daa2ef6f60413a4b6bc9fe09dbc5aa031599ecf7af1416c0ef7a",
+          "bytes": 275284420
+        }
+      ]
+    }
+  ]
+}
