@@ -3,6 +3,7 @@
 .agents/tmp*
 .agents/tmp-*/
 .tmp/
+/tmp/
 .tmp_*
 codex_worktrees/
 .ja3-root.local
